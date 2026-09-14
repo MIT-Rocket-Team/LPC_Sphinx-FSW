@@ -38,7 +38,10 @@ int main() {
     host_runtime.state_machine_ctx = &host_sm;
     host_runtime.io = &io;
     host_runtime.request_transition = (StateTransitionRequestFn)host_state_machine_request_transition; 
+    host_runtime.get_state = (CurrentStateGetFn)host_state_machine_get_state; 
     host_runtime.enable_threads = false; // this is kinda stupid rn 
+
+    state_setup(&host_runtime); 
 
     host_state_machine_request_transition(&host_sm, &idle_state); 
 

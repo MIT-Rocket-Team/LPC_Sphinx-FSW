@@ -13,6 +13,7 @@ void stm_main(void) {
     StmStateMachine stm_sm;
     stm_state_machine_init(&stm_sm);
     stm_sm.runtime = &stm_runtime; 
+
     
     // configure IO layer to be fed into runtime
     #ifdef HIL_SIM
@@ -33,7 +34,10 @@ void stm_main(void) {
     stm_runtime.state_machine_ctx = &stm_sm;
     stm_runtime.io = &io; 
     stm_runtime.request_transition = (StateTransitionRequestFn)stm_state_machine_request_transition;
+    stm_runtime.get_state = (CurrentStateGetFn)stm_state_machine_get_state; 
     stm_runtime.enable_threads = true; 
+
+    state_setup(&stm_runtime); 
 
 
     StmThreadConfig thread_20hz = {0};

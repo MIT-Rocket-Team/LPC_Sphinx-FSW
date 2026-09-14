@@ -1,21 +1,43 @@
 #include "states_config.h"
 #include "alg_altimeter_read.h"
- 
-extern Algorithm alt_read_algorithm;
+#include "alg_generic_pid_update.h"
+
+// algorithms (may need to move to separate file)
+Algorithm alg_altim_read; 
+Algorithm alg_some_pid; 
+Algorithm alg_some_other_pid; 
 
 State idle_state = {
     .algorithms = {
-        &alt_read_algorithm
+        &alg_altim_read
     },
     .algorithm_count = 1, 
-    .alg_enabled = 0xFF
+    .alg_enabled = 0xFF, 
+    .state_id = STATE_IDLE
 };
 
 
 State flight_state = {
     .algorithms = {
-        &alt_read_algorithm
+        &alg_altim_read
     },
     .algorithm_count = 1, 
-    .alg_enabled = 0xFF
+    .alg_enabled = 0xFF, 
+    .state_id = STATE_FLIGHT
 };
+
+void state_setup(PlatformRuntime *runtime) {
+    // init algorithms
+    alt_read_init(&alg_altim_read); 
+    // TODO: this is just a mockup of how this will look like
+    generic_pid_update_init(&alg_some_pid, NULL); 
+    generic_pid_update_init(&alg_some_other_pid, NULL); 
+
+    // more setup if we'd like (ie. global state)
+}
+
+State* state_check_for_transitions(PlatformRuntime *runtime, State *curState) {
+    if (curState == NULL) return &idle_state; 
+    // if (state_equal(curState, STATE_FLIGHT)) {}
+    return NULL; 
+}

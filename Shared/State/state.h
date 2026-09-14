@@ -12,6 +12,7 @@ typedef struct {
     Algorithm *algorithms[MAX_ALGORITHMS];
     size_t algorithm_count;
     uint16_t alg_enabled;  // bitfield of algorithm enables (based on MAX_ALGORITHMS)
+    uint16_t state_id; 
 } State;
 
 // state helpers
@@ -23,5 +24,13 @@ bool state_alg_get_enabled(State* state, uint8_t idx);
 void state_start(PlatformRuntime *runtime, State *state);
 void state_loop(PlatformRuntime *runtime, uint8_t thread_idx, State *state);
 void state_stop(PlatformRuntime *runtime, State *state);
+
+// functions to be implemented by state_config.c
+void state_setup(PlatformRuntime *runtime); 
+State* state_check_for_transitions(PlatformRuntime *runtime, State *curState); 
+
+
+// state helpers
+bool state_equal(State* state, uint16_t id);
 
 #endif

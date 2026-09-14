@@ -24,7 +24,17 @@ void stm_state_machine_request_transition(StmStateMachine *sm, State *next) {
     osMutexRelease(sm->mutex);
 }
 
+State* stm_state_machine_get_state(StmStateMachine *sm) {
+    return sm->current_state; 
+}
+
 void stm_state_machine_master_loop(StmStateMachine *sm) {
+
+    State* potential_next_state = state_check_for_transitions(sm->runtime, sm->current_state); 
+    if (potential_next_state != NULL) {
+        stm_state_machine_request_transition(sm, potential_next_state); 
+    }
+
     State *next = NULL;
 
     if (sm == NULL) {

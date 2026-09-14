@@ -3,9 +3,7 @@
 
 #include "algorithm.h"
 
-typedef struct {
-
-} AltReadContext; 
+void alt_read_init(Algorithm* alg); 
 
 void alt_read_start(Algorithm *self, PlatformRuntime *runtime); 
 void alt_read_loop(Algorithm *self, PlatformRuntime *runtime); 

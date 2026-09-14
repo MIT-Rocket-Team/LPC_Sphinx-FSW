@@ -28,6 +28,7 @@ void stm_state_machine_init(StmStateMachine *sm);
 
 // request transition layer for state machine interface
 void stm_state_machine_request_transition(StmStateMachine *sm, State *next);
+State* stm_state_machine_get_state(StmStateMachine *sm); 
 
 // void stm_state_machine_master_loop(StmStateMachine *sm);
 // void stm_state_machine_worker_loop(StmStateMachine *sm, uint8_t thread_idx);

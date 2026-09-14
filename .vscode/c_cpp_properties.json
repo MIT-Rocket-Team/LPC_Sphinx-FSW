@@ -24,6 +24,7 @@
                 "Platform/Host",
                 "Platform/Host/State",
                 "App/Algorithm/altimeter",
+                "App/Algorithm/pid",
                 "App/data",
                 "App/config",
                 "EmbeddedLapack/"

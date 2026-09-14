@@ -11,7 +11,8 @@ struct Algorithm {
     void (*loop)(Algorithm *self, PlatformRuntime *runtime);
     void (*stop)(Algorithm *self, PlatformRuntime *runtime);
 
-    void *context;
+    void *context; // working context for the algorithm, can be modified
+    const void* params; // parameters passed into the specific algorithm object
     uint8_t thread_idx;
 };
 

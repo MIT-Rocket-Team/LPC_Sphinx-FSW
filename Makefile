@@ -186,6 +186,7 @@ C_INCLUDES =  \
 -IShared/IO \
 -IShared/State \
 -IApp/Algorithm/altimeter \
+-IApp/Algorithm/pid \
 -IApp/config \
 -IApp/data \
 -IEmbeddedLapack \

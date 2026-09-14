@@ -65,3 +65,8 @@ void state_stop(PlatformRuntime *runtime, State *state) {
         }
     }
 }
+
+
+bool state_equal(State* state, uint16_t id) {
+    return state->state_id == id; 
+}

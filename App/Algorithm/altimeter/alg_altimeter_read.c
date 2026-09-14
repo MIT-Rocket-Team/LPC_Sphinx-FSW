@@ -10,14 +10,15 @@
 #include "FreeRTOS.h"
 #endif
 
-AltReadContext alt_read_ctx = {}; 
-Algorithm alt_read_algorithm = {
-    .start = alt_read_start, 
-    .loop = alt_read_loop, 
-    .stop = alt_read_stop, 
-    .context = &alt_read_ctx, 
-    .thread_idx = 1
-}; 
+void alt_read_init(Algorithm* alg) {
+    alg->start = alt_read_start; 
+    alg->loop = alt_read_loop; 
+    alg->stop = alt_read_stop;
+    // no context, no params 
+    alg->context = NULL; 
+    alg->params = NULL; 
+    alg->thread_idx = 1; 
+}
 
 void alt_read_start(Algorithm *self, PlatformRuntime *runtime) {}
 

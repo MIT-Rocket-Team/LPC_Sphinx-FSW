@@ -22,12 +22,18 @@ ifeq ($(findstring Windows_NT,$(OS)),Windows_NT)
     MKDIR   := mkdir
     FIX_SL  = $(subst /,\,$1)
     PLATFORM_DEF := -DWIN
+else ifeq ($(OS),Darwin)
+    TARGET := $(NAME)
+    RM      := rm -rf
+    MKDIR   := mkdir -p
+    FIX_SL  = $1
+    PLATFORM_DEF := -DMACOS -DUNIX
 else
     TARGET  := $(NAME)
     RM      := rm -rf
     MKDIR   := mkdir -p
     FIX_SL  = $1
-    PLATFORM_DEF := -DUNIX
+    PLATFORM_DEF := -DLINUX -DUNIX
 endif
 
 ######################################
@@ -91,6 +97,7 @@ C_INCLUDES = \
 -IShared/IO \
 -IShared/State \
 -IApp/Algorithm/altimeter \
+-IApp/Algorithm/pid \
 -IApp/config \
 -IApp/data \
 -IPlatform/Host \
@@ -102,7 +109,7 @@ C_INCLUDES = \
 CFLAGS += $(C_DEFS) $(C_INCLUDES) $(OPT) -Wall -fdata-sections -ffunction-sections
 
 ifeq ($(DEBUG), 1)
-CFLAGS += -g -gdwarf-2
+    CFLAGS += -g -gdwarf-2
 endif
 
 # Generate dependency information
@@ -116,7 +123,14 @@ CFLAGS += -Wno-unused-function -Wno-address
 #######################################
 LIBS = -lm
 LIBDIR = 
-LDFLAGS = $(LIBDIR) $(LIBS) -Wl,-Map=$(BUILD_DIR)/$(NAME).map,--cref
+ifeq ($(OS),Darwin)
+    # Apple ld64
+    LDFLAGS += -Wl,-dead_strip
+    LDFLAGS += -Wl,-map,$(BUILD_DIR)/$(NAME).map
+else
+    # GNU ld
+    LDFLAGS = $(LIBDIR) $(LIBS) -Wl,-Map=$(BUILD_DIR)/$(NAME).map,--cref
+endif
 
 # Omit --gc-sections on macOS since the Apple linker handles dead code stripping differently
 ifneq ($(OS),Darwin)

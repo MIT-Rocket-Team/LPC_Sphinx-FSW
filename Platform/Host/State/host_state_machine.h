@@ -13,5 +13,6 @@ typedef struct {
 void loop_host_state_machine(HostStateMachine* context); 
 
 void host_state_machine_request_transition(HostStateMachine* context, State* new_state); 
+State* host_state_machine_get_state(HostStateMachine* context); 
 
 #endif
