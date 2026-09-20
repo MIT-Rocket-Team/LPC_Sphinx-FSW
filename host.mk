@@ -98,6 +98,7 @@ C_INCLUDES = \
 -IShared/State \
 -IApp/Algorithm/altimeter \
 -IApp/Algorithm/pid \
+-IApp/Algorithm/magnetometer \
 -IApp/config \
 -IApp/data \
 -IPlatform/Host \

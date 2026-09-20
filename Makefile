@@ -158,7 +158,10 @@ C_DEFS =  \
 -DUSE_HAL_DRIVER \
 -DSTM32H750xx  \
 -DFREERTOS_ENABLED \
--DSTM32H750xx 
+-DSTM32H750xx \
+-DMMC5983MA_USE_SPI
+# TODO: add -DMMC5983MA_CS_PORT=GPIOx -DMMC5983MA_CS_PIN=GPIO_PIN_n once the
+# magnetometer chip select is confirmed against the schematic
 # -DSIM
 
 
@@ -182,11 +185,13 @@ C_INCLUDES =  \
 -IPlatform/STM/bmp5 \
 -IPlatform/STM/State \
 -IPlatform/STM/vl53l1x \
+-IPlatform/STM/mmc5983ma \
 -IShared/Algorithm \
 -IShared/IO \
 -IShared/State \
 -IApp/Algorithm/altimeter \
 -IApp/Algorithm/pid \
+-IApp/Algorithm/magnetometer \
 -IApp/config \
 -IApp/data \
 -IEmbeddedLapack \

@@ -1,2 +1,11 @@
 build/
 build-host/
+
+# local reference docs (datasheets etc.)
+MMC5983MA_RevA_4-3-19.pdf
+
+# macOS
+.DS_Store
+
+# python virtualenv
+.venv/

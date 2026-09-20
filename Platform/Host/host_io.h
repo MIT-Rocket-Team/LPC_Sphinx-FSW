@@ -11,4 +11,7 @@ int8_t altimeter_read(AltimeterReadings* readings);
 int8_t altimeter_tof_init(); 
 int8_t altimeter_tof_read(AltimeterReadings* readings); 
 
+int8_t magnetometer_init(); 
+int8_t magnetometer_read(MagnetometerReadings* readings); 
+
 #endif

@@ -13,7 +13,15 @@ typedef struct {
 } AltimeterReadings; 
 
 typedef struct {
+    double mag_x_gauss;
+    double mag_y_gauss; 
+    double mag_z_gauss; 
+    bool mag_available; 
+} MagnetometerReadings; 
+
+typedef struct {
     AltimeterReadings *raw_alti_readings; 
+    MagnetometerReadings *raw_mag_readings; 
 } SphinxData; 
 
 extern SphinxData sphinx_data; 

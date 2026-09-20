@@ -29,7 +29,10 @@ int main() {
         .altimeter_read = altimeter_read, 
         
         .altimeter_tof_init = altimeter_tof_init,
-        .altimeter_tof_read = altimeter_tof_read
+        .altimeter_tof_read = altimeter_tof_read, 
+
+        .magnetometer_init = magnetometer_init, 
+        .magnetometer_read = magnetometer_read
     }; 
     // calls all the init() methods in io
     sphinx_io_init(&io); 

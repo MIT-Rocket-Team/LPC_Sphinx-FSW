@@ -5,6 +5,7 @@
 
 #include "bmp5_drv.h"
 #include "vl53l1x_drv.h"
+#include "mmc5983ma_drv.h"
 void stm_main(void) {
     // highest-level platform runtime context, providing bindings for everything we need
     PlatformRuntime stm_runtime = {0}; 
@@ -25,7 +26,10 @@ void stm_main(void) {
             .altimeter_read = bmp5_read_altitude, 
             
             .altimeter_tof_init = tof_config,
-            .altimeter_tof_read = tof_read_altitude
+            .altimeter_tof_read = tof_read_altitude, 
+
+            .magnetometer_init = mag_config, 
+            .magnetometer_read = mag_read_field
         }; 
     #endif
     sphinx_io_init(&io); 

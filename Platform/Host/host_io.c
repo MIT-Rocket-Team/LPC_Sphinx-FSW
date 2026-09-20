@@ -23,3 +23,14 @@ int8_t altimeter_tof_read(AltimeterReadings* readings) {
     return 0; 
 
 }
+
+int8_t magnetometer_init() {
+    printf("magnetometer init\r\n"); 
+    return 0; 
+
+}
+int8_t magnetometer_read(MagnetometerReadings* readings) {
+    printf("magnetometer reading...\r\n"); 
+    return 0; 
+
+}

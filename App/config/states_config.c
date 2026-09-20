@@ -1,17 +1,20 @@
 #include "states_config.h"
 #include "alg_altimeter_read.h"
+#include "alg_magnetometer_read.h"
 #include "alg_generic_pid_update.h"
 
 // algorithms (may need to move to separate file)
 Algorithm alg_altim_read; 
+Algorithm alg_mag_read; 
 Algorithm alg_some_pid; 
 Algorithm alg_some_other_pid; 
 
 State idle_state = {
     .algorithms = {
-        &alg_altim_read
+        &alg_altim_read, 
+        &alg_mag_read
     },
-    .algorithm_count = 1, 
+    .algorithm_count = 2, 
     .alg_enabled = 0xFF, 
     .state_id = STATE_IDLE
 };
@@ -19,9 +22,10 @@ State idle_state = {
 
 State flight_state = {
     .algorithms = {
-        &alg_altim_read
+        &alg_altim_read, 
+        &alg_mag_read
     },
-    .algorithm_count = 1, 
+    .algorithm_count = 2, 
     .alg_enabled = 0xFF, 
     .state_id = STATE_FLIGHT
 };
@@ -29,6 +33,7 @@ State flight_state = {
 void state_setup(PlatformRuntime *runtime) {
     // init algorithms
     alt_read_init(&alg_altim_read); 
+    mag_read_init(&alg_mag_read); 
     // TODO: this is just a mockup of how this will look like
     generic_pid_update_init(&alg_some_pid, NULL); 
     generic_pid_update_init(&alg_some_other_pid, NULL); 
