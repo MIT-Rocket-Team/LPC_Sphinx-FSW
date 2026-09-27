@@ -1,11 +1,12 @@
 #include "states_config.h"
 #include "alg_altimeter_read.h"
 #include "alg_generic_pid_update.h"
+#include "config.h"
 
 // algorithms (may need to move to separate file)
 Algorithm alg_altim_read; 
 Algorithm alg_some_pid; 
-Algorithm alg_some_other_pid; 
+Algorithm alg_altimeter_pid; 
 
 State idle_state = {
     .algorithms = {
@@ -30,8 +31,8 @@ void state_setup(PlatformRuntime *runtime) {
     // init algorithms
     alt_read_init(&alg_altim_read); 
     // TODO: this is just a mockup of how this will look like
-    generic_pid_update_init(&alg_some_pid, NULL); 
-    generic_pid_update_init(&alg_some_other_pid, NULL); 
+    generic_pid_update_init(&alg_some_pid, NULL, NULL); 
+    generic_pid_update_init(&alg_altimeter_pid, &altitude_controller_configs, NULL); 
 
     // more setup if we'd like (ie. global state)
 }
