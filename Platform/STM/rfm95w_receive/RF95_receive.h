@@ -1,27 +1,4 @@
-/*==============================================================================================================
- * To use this library a buffer called LoRa_buff has been created
- * and we'll have to configure the parameters for LoRa in the RF95_Init()
-
-1. include the declaration "extern uint8_t LoRa_buff[RH_RF95_FIFO_SIZE];" in the main.c.
-
-2. Follow these steps for the sending/reception of data:
-
-	-----------Send Mode-------------
-	RF95_Init();
-	strcpy(LoRa_buff, "Test to send"); //It is necessary to use the buffer LoRa_buff and the function strcpy to
-									   //copy the data to the buffer, if not the program will send nothing.
-
-	RF95_send(LoRa_buff);
-	----------------------------------
-
-	-----------Reception Mode-------------
-	RF95_Init();
-	RF95_setModeRx_Continuous();
-
-	RF95_receive(LoRa_buff);
-	----------------------------------
-
-==============================================================================================================*/
+/* Configure one RF95_Radio instance per physical module. */
 
 
 
@@ -31,15 +8,9 @@
 #include "main.h"
 #include "stm32h7xx_hal.h"
 #include <stdio.h>
-#include <stdlib.h>
+#include <stdlib.h> 
 #include <stdbool.h>
 #include <string.h>
-
-// CS/RST pins
-#define LoRa_CS_GPIO_Port GPIOE
-#define LoRa_CS_Pin GPIO_PIN_4
-#define LoRa_RESET_GPIO_Port GPIOD
-#define LoRa_RESET_Pin GPIO_PIN_3
 
 // Modifiers for read and send
 #define W	0x80
@@ -257,16 +228,16 @@
 
 typedef enum
 {
-	Bw125Cr45Sf128 = 0,	   ///< Bw = 125 kHz, Cr = 4/5, Sf = 128chips/symbol, CRC on. Default medium range
-	Bw500Cr45Sf128,	           ///< Bw = 500 kHz, Cr = 4/5, Sf = 128chips/symbol, CRC on. Fast+short range
-	Bw31_25Cr48Sf512,	   ///< Bw = 31.25 kHz, Cr = 4/8, Sf = 512chips/symbol, CRC on. Slow+long range
-	Bw125Cr48Sf4096,           ///< Bw = 125 kHz, Cr = 4/8, Sf = 4096chips/symbol, CRC on. Slow+long range
-	IH_Bw125Cr45Sf128,  ///< Bw = 125 kHz, Cr = 4/5, Sf = 128chips/symbol, CRC on. Default medium range + Implicit Header
+	Bw125Cr45Sf128 = 0,	   ///< Bw = 125 kHz, Cr = 4/5, Sf = (2^7)128chips/symbol, CRC on. Default medium range
+	Bw500Cr45Sf128,	           ///< Bw = 500 kHz, Cr = 4/5, Sf = (2^7)128chips/symbol, CRC on. Fast+short range
+	Bw31_25Cr48Sf512,	   ///< Bw = 31.25 kHz, Cr = 4/8, Sf = (2^9)512chips/symbol, CRC on. Slow+long range
+	Bw125Cr48Sf4096,           ///< Bw = 125 kHz, Cr = 4/8, Sf = (2^12)4096chips/symbol, CRC on. Slow+long range
+	IH_Bw125Cr45Sf128,  ///< Bw = 125 kHz, Cr = 4/5, Sf = (2^7)128chips/symbol, CRC on. Default medium range + Implicit Header
 } ModemConfigChoice;
 
 typedef enum
 {
-RHModeInitialising = 0, ///< Transport is initialising. Initial default value until init() is called..
+RHModeInitializing = 0, ///< Transport is initialising. Initial default value until init() is called..
 RHModeSleep,            ///< Transport hardware is in low power sleep mode (if supported)
 RHModeIdle,             ///< Transport is idle.
 RHModeTx,               ///< Transport is in the process of transmitting a message.
@@ -274,56 +245,71 @@ RHModeRx,                ///< Transport is in the process of receiving a message
 RHModeCad,
 } RHMode;
 
-HAL_StatusTypeDef RF95_write(char reg, char wValue);
-HAL_StatusTypeDef RF95_write_burst(char reg, const uint8_t* data, int length);
-char RF95_read(char reg);
-HAL_StatusTypeDef RF95_read_burst(char reg, char* buffer, int length);
+typedef struct
+{
+	SPI_HandleTypeDef *spi;
+	GPIO_TypeDef *cs_port;
+	uint16_t cs_pin;
+	GPIO_TypeDef *reset_port;
+	uint16_t reset_pin;
+	RHMode mode;
+	uint16_t cad_timeout;
+	char tx_header_to;
+} RF95_Radio;
+
+void RF95_RadioConfigure(RF95_Radio *radio, SPI_HandleTypeDef *spi,
+						 GPIO_TypeDef *cs_port, uint16_t cs_pin,
+						 GPIO_TypeDef *reset_port, uint16_t reset_pin);
+
+HAL_StatusTypeDef RF95_write(RF95_Radio *radio, char reg, char wValue);
+HAL_StatusTypeDef RF95_write_burst(RF95_Radio *radio, char reg, const uint8_t* data, int length);
+char RF95_read(RF95_Radio *radio, char reg);
+HAL_StatusTypeDef RF95_read_burst(RF95_Radio *radio, char reg, char* buffer, int length);
 
 //=====Init and configuration=====//
-bool RF95_Init(void);
-void RF95_Reset(void);
-bool RF95_setModemConfig(ModemConfigChoice index);
-void RF95_setPreambleLength(uint16_t bytes);
-void RF95_setTxPower(int8_t power, bool useRFO);
-bool RF95_setFrequency(float centre);
+bool RF95_Init(RF95_Radio *radio);
+void RF95_Reset(RF95_Radio *radio);
+bool RF95_setModemConfig(RF95_Radio *radio, ModemConfigChoice index);
+void RF95_setPreambleLength(RF95_Radio *radio, uint16_t bytes);
+void RF95_setTxPower(RF95_Radio *radio, int8_t power, bool useRFO);
+bool RF95_setFrequency(RF95_Radio *radio, float centre);
 
 //=====Send and receive=====//
-bool RF95_receive(uint8_t* buf);
-bool RF95_receive_Timeout(uint8_t* buf, uint16_t timeout);
-bool RF95_send(uint8_t* data, int len);
+bool RF95_receive(RF95_Radio *radio, uint8_t* buf);
+bool RF95_receive_Timeout(RF95_Radio *radio, uint8_t* buf, uint16_t timeout);
+bool RF95_send(RF95_Radio *radio, uint8_t* data, int len);
 
 //=====Control=====//
-bool RF95_available(void);
-bool RF95_available_Timeout(uint16_t timeout);
-bool RF95_available_Timeout(uint16_t timeout);
-bool RF95_waitPacketSent(void);
-bool RF95_waitCAD(void);
+bool RF95_available(RF95_Radio *radio);
+bool RF95_available_Timeout(RF95_Radio *radio, uint16_t timeout);
+bool RF95_waitPacketSent(RF95_Radio *radio);
+bool RF95_waitCAD(RF95_Radio *radio);
 
 //=====Modes Configuration=====//
-void RF95_setModeIdle(void);
-bool RF95_sleep(void);
-void RF95_setModeRx_Continuous(void);
-void RF95_setModeRx_Single(void);
-void RF95_setModeTx(void);
-void RF95_setModeCAD(void);
+void RF95_setModeIdle(RF95_Radio *radio);
+bool RF95_sleep(RF95_Radio *radio);
+void RF95_setModeRx_Continuous(RF95_Radio *radio);
+void RF95_setModeRx_Single(RF95_Radio *radio);
+void RF95_setModeTx(RF95_Radio *radio);
+void RF95_setModeCAD(RF95_Radio *radio);
 
 
 //=====Check flags=====//
-bool RF95_Check_RxTimeout(void);
-bool RF95_Check_RxDone(void);
-bool RF95_Check_PayloadCRCError(void);
-bool RF95_Check_ValidHeader(void);
-bool RF95_Check_TxDone(void);
-bool RF95_Check_CADDone(void);
-bool RF95_Check_FhssChannelChange(void);
-bool RF95_Check_CADDetect(void);
-void RF95_Clear_IRQ(void);
+bool RF95_Check_RxTimeout(RF95_Radio *radio);
+bool RF95_Check_RxDone(RF95_Radio *radio);
+bool RF95_Check_PayloadCRCError(RF95_Radio *radio);
+bool RF95_Check_ValidHeader(RF95_Radio *radio);
+bool RF95_Check_TxDone(RF95_Radio *radio);
+bool RF95_Check_CADDone(RF95_Radio *radio);
+bool RF95_Check_FhssChannelChange(RF95_Radio *radio);
+bool RF95_Check_CADDetect(RF95_Radio *radio);
+void RF95_Clear_IRQ(RF95_Radio *radio);
 
-bool RF95_Check_ModemClear(void);
-bool RF95_Check_HeaderInfoValid(void);
-bool RF95_Check_RxOnGoing(void);
-bool RF95_Check_SignalSyncronized(void);
-bool RF95_Check_SignalDetect(void);
+bool RF95_Check_ModemClear(RF95_Radio *radio);
+bool RF95_Check_HeaderInfoValid(RF95_Radio *radio);
+bool RF95_Check_RxOnGoing(RF95_Radio *radio);
+bool RF95_Check_SignalSyncronized(RF95_Radio *radio);
+bool RF95_Check_SignalDetect(RF95_Radio *radio);
 
 
 //=====CRC calculation=====//

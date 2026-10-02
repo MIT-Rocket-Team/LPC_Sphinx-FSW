@@ -1,13 +1,6 @@
 #include "RF95.h"
-extern SPI_HandleTypeDef hspi1;
 
-RHMode _mode;
-uint16_t _cad_timeout = 100;  // Reduced from 10000ms to 100ms
 uint8_t LoRa_buff[RH_RF95_FIFO_SIZE] = {0};
-
-#if Header == Header_used
-char _txHeaderTo = 0;
-#endif
 
 char MODEM_CONFIG_TABLE[5][3] =
 {
@@ -15,87 +8,107 @@ char MODEM_CONFIG_TABLE[5][3] =
     { 0x72,   0x74,    0x00}, // Bw125Cr45Sf128 (the chip default)
     { 0x92,   0x74,    0x00}, // Bw500Cr45Sf128
     { 0x48,   0x94,    0x00}, // Bw31_25Cr48Sf512
-    { 0x78,   0xc4,    0x00}, // Bw125Cr48Sf4096
-		{ 0x73,   0x74,    0x00}, // IH_Bw125Cr45Sf128 (the chip default + Implicit header)
+    { 0x78,   0xc4,    0x00}, // Bw125Cr48Sf4096 (stronger error correction, slower, more)
+	{ 0x73,   0x74,    0x00}, // IH_Bw125Cr45Sf128 (the chip default + Implicit header)
 };
 
-HAL_StatusTypeDef err;
-HAL_StatusTypeDef RF95_write(char reg, char wValue)
+void RF95_RadioConfigure(RF95_Radio *radio, SPI_HandleTypeDef *spi,
+						 GPIO_TypeDef *cs_port, uint16_t cs_pin,
+						 GPIO_TypeDef *reset_port, uint16_t reset_pin)
+{
+	radio->spi = spi;
+	radio->cs_port = cs_port;
+	radio->cs_pin = cs_pin;
+	radio->reset_port = reset_port;
+	radio->reset_pin = reset_pin;
+	radio->mode = RHModeInitializing;
+	radio->cad_timeout = 100;
+	radio->tx_header_to = 0;
+	HAL_GPIO_WritePin(cs_port, cs_pin, GPIO_PIN_SET);
+}
+
+HAL_StatusTypeDef RF95_write(RF95_Radio *radio, char reg, char wValue)
 {
 	char buff[2]={0};
+	HAL_StatusTypeDef err;
 	
 	buff[0] = W | reg;
 	buff[1] = wValue;
 
-	HAL_GPIO_WritePin(LoRa_CS_GPIO_Port, LoRa_CS_Pin, GPIO_PIN_RESET);
-	err = HAL_SPI_Transmit(&hspi1, (uint8_t*)&buff, 2, 100);
-	HAL_GPIO_WritePin(LoRa_CS_GPIO_Port, LoRa_CS_Pin, GPIO_PIN_SET);
+	HAL_GPIO_WritePin(radio->cs_port, radio->cs_pin, GPIO_PIN_RESET);
+	err = HAL_SPI_Transmit(radio->spi, (uint8_t*)&buff, 2, 100);
+	HAL_GPIO_WritePin(radio->cs_port, radio->cs_pin, GPIO_PIN_SET);
 	
 	return err;
 }
 
 
-HAL_StatusTypeDef RF95_write_burst(char reg, const uint8_t* data, int length)
+HAL_StatusTypeDef RF95_write_burst(RF95_Radio *radio, char reg, const uint8_t* data, int length)
 {
 	uint8_t cmd = W | reg;
 	HAL_StatusTypeDef err;
 	
-	HAL_GPIO_WritePin(LoRa_CS_GPIO_Port, LoRa_CS_Pin, GPIO_PIN_RESET);
-	HAL_SPI_Transmit(&hspi1, (uint8_t*)&cmd, 1, 100);
-	err = HAL_SPI_Transmit(&hspi1, (uint8_t*)data, length, 100);
-	HAL_GPIO_WritePin(LoRa_CS_GPIO_Port, LoRa_CS_Pin, GPIO_PIN_SET);
+	HAL_GPIO_WritePin(radio->cs_port, radio->cs_pin, GPIO_PIN_RESET);
+	HAL_SPI_Transmit(radio->spi, (uint8_t*)&cmd, 1, 100);
+	err = HAL_SPI_Transmit(radio->spi, (uint8_t*)data, length, 100);
+	HAL_GPIO_WritePin(radio->cs_port, radio->cs_pin, GPIO_PIN_SET);
 	
 	return err;
 }
 
 
-char RF95_read(char reg)
+char RF95_read(RF95_Radio *radio, char reg)
 {
 	char buff = R & reg;
 
-	HAL_GPIO_WritePin(LoRa_CS_GPIO_Port, LoRa_CS_Pin, GPIO_PIN_RESET);
-	HAL_SPI_Transmit(&hspi1, (uint8_t*)&buff, 1, 100);
-	HAL_SPI_Receive(&hspi1, (uint8_t*)&buff, 1, 100);
-	HAL_GPIO_WritePin(LoRa_CS_GPIO_Port, LoRa_CS_Pin, GPIO_PIN_SET);
+	HAL_GPIO_WritePin(radio->cs_port, radio->cs_pin, GPIO_PIN_RESET);
+	HAL_SPI_Transmit(radio->spi, (uint8_t*)&buff, 1, 100);
+	HAL_SPI_Receive(radio->spi, (uint8_t*)&buff, 1, 100);
+	HAL_GPIO_WritePin(radio->cs_port, radio->cs_pin, GPIO_PIN_SET);
 	
 	return buff;
 }
 
 
-HAL_StatusTypeDef RF95_read_burst(char reg, char* buffer, int length)
+HAL_StatusTypeDef RF95_read_burst(RF95_Radio *radio, char reg, char* buffer, int length)
 {
 	buffer[0] = R & reg;
 	HAL_StatusTypeDef err;
 	
-	HAL_GPIO_WritePin(LoRa_CS_GPIO_Port, LoRa_CS_Pin, GPIO_PIN_RESET);
-	HAL_SPI_Transmit(&hspi1, (uint8_t*)buffer, 1, 100);
-	err = HAL_SPI_Receive(&hspi1, (uint8_t*)buffer, length, 100);
-	HAL_GPIO_WritePin(LoRa_CS_GPIO_Port, LoRa_CS_Pin, GPIO_PIN_SET);
+	HAL_GPIO_WritePin(radio->cs_port, radio->cs_pin, GPIO_PIN_RESET);
+	HAL_SPI_Transmit(radio->spi, (uint8_t*)buffer, 1, 100);
+	err = HAL_SPI_Receive(radio->spi, (uint8_t*)buffer, length, 100);
+	HAL_GPIO_WritePin(radio->cs_port, radio->cs_pin, GPIO_PIN_SET);
 	
 	return err;
 }
 
 
-void RF95_Reset(void)
+void RF95_Reset(RF95_Radio *radio)
 {
-	HAL_GPIO_WritePin(LoRa_RESET_GPIO_Port, LoRa_RESET_Pin, GPIO_PIN_RESET);
+	HAL_GPIO_WritePin(radio->reset_port, radio->reset_pin, GPIO_PIN_RESET);
 	HAL_Delay(20);
-	HAL_GPIO_WritePin(LoRa_RESET_GPIO_Port, LoRa_RESET_Pin, GPIO_PIN_SET);
+	HAL_GPIO_WritePin(radio->reset_port, radio->reset_pin, GPIO_PIN_SET);
 }
 
-uint8_t rbuff = 0;
-bool RF95_Init(void)
+bool RF95_Init(RF95_Radio *radio)
 {
-	RF95_Reset();
+	uint8_t rbuff;
+
+	if (radio == NULL || radio->spi == NULL || radio->cs_port == NULL ||
+		radio->cs_pin == 0 || radio->reset_port == NULL || radio->reset_pin == 0)
+		return false;
+
+	RF95_Reset(radio);
 
 	// Set sleep mode, so we can also set LORA mode:
-	RF95_sleep();
+	RF95_sleep(radio);
 	
-    RF95_write(RH_RF95_REG_01_OP_MODE, RH_RF95_LONG_RANGE_MODE);
+    RF95_write(radio, RH_RF95_REG_01_OP_MODE, RH_RF95_LONG_RANGE_MODE);
     HAL_Delay(100); // Wait for sleep mode to take over from say, CAD
 
     // Check we are in sleep mode, with LORA set
-		rbuff = RF95_read(RH_RF95_REG_01_OP_MODE);
+		rbuff = RF95_read(radio, RH_RF95_REG_01_OP_MODE);
     if (rbuff != (RH_RF95_LONG_RANGE_MODE))
     {
         return false; // No device present?
@@ -104,8 +117,8 @@ bool RF95_Init(void)
     // Set up FIFO
     // We configure so that we can use the entire 256 byte FIFO for either receive
     // or transmit, but not both at the same time
-    RF95_write(RH_RF95_REG_0E_FIFO_TX_BASE_ADDR, 0);
-    RF95_write(RH_RF95_REG_0F_FIFO_RX_BASE_ADDR, 0);
+	RF95_write(radio, RH_RF95_REG_0E_FIFO_TX_BASE_ADDR, 0);
+	RF95_write(radio, RH_RF95_REG_0F_FIFO_RX_BASE_ADDR, 0);
 
     // Packet format is preamble + explicit-header + payload + crc
     // Explicit Header Mode
@@ -113,51 +126,51 @@ bool RF95_Init(void)
     // RX mode is implmented with RXCONTINUOUS
     // max message data length is 255 - 4 = 251 octets
 
-    RF95_setModeIdle();
+	RF95_setModeIdle(radio);
 
     // Set up default configuration
     // No Sync Words in LORA mode.
-	RF95_setModemConfig(Bw125Cr45Sf128); // Radio default
-    RF95_setPreambleLength(8); // Default is 8
+	RF95_setModemConfig(radio, Bw125Cr45Sf128); // Radio default
+    RF95_setPreambleLength(radio, 8); // Default is 8
     // An innocuous ISM frequency, same as RF22's
-    RF95_setFrequency(868.0);
+	RF95_setFrequency(radio, 868.0);
     // Lowish power
-    RF95_setTxPower(50, false);
+	RF95_setTxPower(radio, 50, false);
 
     return true;
 }
 
 
-bool RF95_setModemConfig(ModemConfigChoice index)
+bool RF95_setModemConfig(RF95_Radio *radio, ModemConfigChoice index)
 {
-	RF95_write(RH_RF95_REG_1D_MODEM_CONFIG1, MODEM_CONFIG_TABLE[index][0]);
-	RF95_write(RH_RF95_REG_1E_MODEM_CONFIG2, MODEM_CONFIG_TABLE[index][1]);
-	RF95_write(RH_RF95_REG_26_MODEM_CONFIG3, MODEM_CONFIG_TABLE[index][2]);
+	RF95_write(radio, RH_RF95_REG_1D_MODEM_CONFIG1, MODEM_CONFIG_TABLE[index][0]);
+	RF95_write(radio, RH_RF95_REG_1E_MODEM_CONFIG2, MODEM_CONFIG_TABLE[index][1]);
+	RF95_write(radio, RH_RF95_REG_26_MODEM_CONFIG3, MODEM_CONFIG_TABLE[index][2]);
 
     return true;
 }
 
 
-void RF95_setPreambleLength(uint16_t bytes)
+void RF95_setPreambleLength(RF95_Radio *radio, uint16_t bytes)
 {
-    RF95_write(RH_RF95_REG_20_PREAMBLE_MSB, bytes >> 8);
-    RF95_write(RH_RF95_REG_21_PREAMBLE_LSB, bytes & 0xff);
+	RF95_write(radio, RH_RF95_REG_20_PREAMBLE_MSB, bytes >> 8);
+	RF95_write(radio, RH_RF95_REG_21_PREAMBLE_LSB, bytes & 0xff);
 }
 
 
-bool RF95_setFrequency(float centre)
+bool RF95_setFrequency(RF95_Radio *radio, float centre)
 {
     // Frf = FRF / FSTEP
-	uint64_t frf = (uint64_t)((centre * 1000000.0f) / RH_RF95_FSTEP);
-    RF95_write(RH_RF95_REG_06_FRF_MSB, (frf >> 16) & 0xff);
-    RF95_write(RH_RF95_REG_07_FRF_MID, (frf >> 8) & 0xff);
-    RF95_write(RH_RF95_REG_08_FRF_LSB, frf & 0xff);
+	uint64_t frf = (uint64_t)((centre * 1000000.0f) / RH_RF95_FSTEP); // division of the carrier frequency into discrete steps
+	RF95_write(radio, RH_RF95_REG_06_FRF_MSB, (frf >> 16) & 0xff); 
+	RF95_write(radio, RH_RF95_REG_07_FRF_MID, (frf >> 8) & 0xff);
+	RF95_write(radio, RH_RF95_REG_08_FRF_LSB, frf & 0xff);
 
     return true;
 }
 
 
-void RF95_setTxPower(int8_t power, bool useRFO)
+void RF95_setTxPower(RF95_Radio *radio, int8_t power, bool useRFO)
 {
     // Sigh, different behaviours depending on whther the module use PA_BOOST or the RFO pin
     // for the transmitter output
@@ -165,7 +178,7 @@ void RF95_setTxPower(int8_t power, bool useRFO)
     {
         if (power > 14)power = 14;
         if (power < -1)power = -1;
-        RF95_write(RH_RF95_REG_09_PA_CONFIG, RH_RF95_MAX_POWER | (power + 1));
+		RF95_write(radio, RH_RF95_REG_09_PA_CONFIG, RH_RF95_MAX_POWER | (power + 1));
     }
     else
     {
@@ -173,16 +186,15 @@ void RF95_setTxPower(int8_t power, bool useRFO)
         if (power < 5)power = 5;
 
         // For RH_RF95_PA_DAC_ENABLE, manual says '+20dBm on PA_BOOST when OutputPower=0xf'
-        // RH_RF95_PA_DAC_ENABLE actually adds about 3dBm to all power levels. We will us it
-        // for 21 and 23dBm
+        // RH_RF95_PA_DAC_ENABLE actually adds about 3dBm to all power levels. We will use it for 21 and 23dBm
         if (power > 20)
         {
-            RF95_write(RH_RF95_REG_4D_PA_DAC, RH_RF95_PA_DAC_ENABLE);
+			RF95_write(radio, RH_RF95_REG_4D_PA_DAC, RH_RF95_PA_DAC_ENABLE);
             power -= 3;
         }
         else
         {
-            RF95_write(RH_RF95_REG_4D_PA_DAC, RH_RF95_PA_DAC_DISABLE);
+			RF95_write(radio, RH_RF95_REG_4D_PA_DAC, RH_RF95_PA_DAC_DISABLE);
         }
 
         // RFM95/96/97/98 does not have RFO pins connected to anything. Only PA_BOOST
@@ -191,33 +203,33 @@ void RF95_setTxPower(int8_t power, bool useRFO)
         // The documentation is pretty confusing on this topic: PaSelect says the max power is 20dBm,
         // but OutputPower claims it would be 17dBm.
         // My measurements show 20dBm is correct
-        RF95_write(RH_RF95_REG_09_PA_CONFIG, RH_RF95_PA_SELECT | (power-5));
+		RF95_write(radio, RH_RF95_REG_09_PA_CONFIG, RH_RF95_PA_SELECT | (power-5));
     }
 }
 
 
-bool RF95_receive(uint8_t* data)
+bool RF95_receive(RF95_Radio *radio, uint8_t* data)
 {
 	int len = 0;
 	
-	if(_mode == RHModeRx)
+	if(radio->mode == RHModeRx)
 	{
-		while(!RF95_available()){}
+		while(!RF95_available(radio)){}
 
-		if(RF95_Check_PayloadCRCError())
+		if(RF95_Check_PayloadCRCError(radio))
 			return false;
 		
 
-		len = RF95_read(RH_RF95_REG_13_RX_NB_BYTES);
+		len = RF95_read(radio, RH_RF95_REG_13_RX_NB_BYTES);
 
 		// Reset the fifo read ptr to the beginning of the packet
-		RF95_write(RH_RF95_REG_0D_FIFO_ADDR_PTR, RF95_read(RH_RF95_REG_10_FIFO_RX_CURRENT_ADDR));
+		RF95_write(radio, RH_RF95_REG_0D_FIFO_ADDR_PTR, RF95_read(radio, RH_RF95_REG_10_FIFO_RX_CURRENT_ADDR));
 		
-		RF95_read_burst(RH_RF95_REG_00_FIFO, (char*)data, len);	
+		RF95_read_burst(radio, RH_RF95_REG_00_FIFO, (char*)data, len);	
 
-		RF95_setModeIdle();
+		RF95_setModeIdle(radio);
 			
-		RF95_Clear_IRQ();
+		RF95_Clear_IRQ(radio);
 
 		return true;
 	}
@@ -226,33 +238,33 @@ bool RF95_receive(uint8_t* data)
 }
 
 
-bool RF95_receive_Timeout(uint8_t* buf, uint16_t timeout)
+bool RF95_receive_Timeout(RF95_Radio *radio, uint8_t* buf, uint16_t timeout)
 {
 	int len = 0;
 
-	if(_mode == RHModeRx)
+	if(radio->mode == RHModeRx)
 	{
-		if(!RF95_available_Timeout(timeout))
+		if(!RF95_available_Timeout(radio, timeout))
 		{
 			return false;
 		}
 
-		if(RF95_Check_PayloadCRCError())
+		if(RF95_Check_PayloadCRCError(radio))
 			return false;
 
 
-		len = RF95_read(RH_RF95_REG_13_RX_NB_BYTES);
+		len = RF95_read(radio, RH_RF95_REG_13_RX_NB_BYTES);
 
 		// Reset the fifo read ptr to the beginning of the packet
-		RF95_write(RH_RF95_REG_0D_FIFO_ADDR_PTR, RF95_read(RH_RF95_REG_10_FIFO_RX_CURRENT_ADDR));
+		RF95_write(radio, RH_RF95_REG_0D_FIFO_ADDR_PTR, RF95_read(radio, RH_RF95_REG_10_FIFO_RX_CURRENT_ADDR));
 
-		RF95_read_burst(RH_RF95_REG_00_FIFO, (char*)buf, len);
+		RF95_read_burst(radio, RH_RF95_REG_00_FIFO, (char*)buf, len);
 
-		RF95_setModeIdle();
+		RF95_setModeIdle(radio);
 
-		RF95_Clear_IRQ();
+		RF95_Clear_IRQ(radio);
 
-		if(RF95_Check_PayloadCRCError())
+		if(RF95_Check_PayloadCRCError(radio))
 		{
 			return false;
 		}
@@ -266,40 +278,40 @@ bool RF95_receive_Timeout(uint8_t* buf, uint16_t timeout)
 }
 
 
-bool RF95_send(uint8_t* data, int len)
+bool RF95_send(RF95_Radio *radio, uint8_t* data, int len)
 {
 	// int len = strlen((char*)data);
 
 	#if Header == Header_used
-	uint16_t header_len = sizeof(_txHeaderTo);
+	uint16_t header_len = sizeof(radio->tx_header_to);
 	#endif
 	
     if (len > RH_RF95_MAX_MESSAGE_LEN)
 			return false;
 
-    RF95_waitPacketSent(); // Make sure we dont interrupt an outgoing message
-    RF95_setModeIdle();
+	RF95_waitPacketSent(radio); // Make sure we dont interrupt an outgoing message
+	RF95_setModeIdle(radio);
 		
-	if (!RF95_waitCAD())
+	if (!RF95_waitCAD(radio))
 		return false;  // Check channel activity
 
-	RF95_setModeIdle();
+	RF95_setModeIdle(radio);
 
     // Position at the beginning of the FIFO
-    RF95_write(RH_RF95_REG_0D_FIFO_ADDR_PTR, 0);
+	RF95_write(radio, RH_RF95_REG_0D_FIFO_ADDR_PTR, 0);
 
     // The headers
 	#if Header == Header_used
-	RF95_write(RH_RF95_REG_00_FIFO, _txHeaderTo);
+	RF95_write(radio, RH_RF95_REG_00_FIFO, radio->tx_header_to);
 	#endif
 
     // The message data
-	RF95_write_burst(RH_RF95_REG_00_FIFO, data, len);
+	RF95_write_burst(radio, RH_RF95_REG_00_FIFO, data, len);
 		
 	#if Header == No_header
-	RF95_write(RH_RF95_REG_22_PAYLOAD_LENGTH, len);
+	RF95_write(radio, RH_RF95_REG_22_PAYLOAD_LENGTH, len);
 	#else
-	RF95_write(RH_RF95_REG_22_PAYLOAD_LENGTH, len + header_len);
+	RF95_write(radio, RH_RF95_REG_22_PAYLOAD_LENGTH, len + header_len);
 	#endif
 		
 	// uint8_t rBuff[15] = {0};
@@ -307,19 +319,19 @@ bool RF95_send(uint8_t* data, int len)
 	// RF95_write(RH_RF95_REG_0D_FIFO_ADDR_PTR, lenght_);
 	// RF95_read_burst(RH_RF95_REG_00_FIFO,(char*)rBuff, len);
 
-    RF95_setModeTx(); // Start the transmitter
-	while(!RF95_Check_TxDone()){}
+	RF95_setModeTx(radio); // Start the transmitter
+	while(!RF95_Check_TxDone(radio)){}
 		
-	RF95_setModeIdle();
+	RF95_setModeIdle(radio);
 
-	RF95_Clear_IRQ();
+	RF95_Clear_IRQ(radio);
     return true;
 }
 
 
-bool RF95_waitCAD(void)
+bool RF95_waitCAD(RF95_Radio *radio)
 {
-	if (!_cad_timeout)
+	if (!radio->cad_timeout)
 		return true;
 
     // Wait for any channel activity to finish or timeout
@@ -328,12 +340,12 @@ bool RF95_waitCAD(void)
     // 100 - 1000 ms
     // 10 sec timeout
 			
-	RF95_setModeCAD();
+	RF95_setModeCAD(radio);
 		
     unsigned long t = HAL_GetTick();
-    while (!RF95_Check_CADDone())
+	while (!RF95_Check_CADDone(radio))
     {
-      if (HAL_GetTick() - t > _cad_timeout) 
+	  if (HAL_GetTick() - t > radio->cad_timeout) 
 	     return false;
     }
 
@@ -341,29 +353,29 @@ bool RF95_waitCAD(void)
 }
 
 
-bool RF95_waitPacketSent(void)
+bool RF95_waitPacketSent(RF95_Radio *radio)
 {
-    if (_mode == RHModeTx)
+	if (radio->mode == RHModeTx)
     {
-    	while(!RF95_Check_TxDone());
+		while(!RF95_Check_TxDone(radio));
     }
 
     return true;
 }
 
 
-bool RF95_available(void)
+bool RF95_available(RF95_Radio *radio)
 {	
-	while(!RF95_Check_RxDone())
+	while(!RF95_Check_RxDone(radio))
 	{
 		
 	}
 
-	if(RF95_Check_PayloadCRCError())
+	if(RF95_Check_PayloadCRCError(radio))
 		return false;
 
 	#if Header == Header_used
-	if(RF95_Check_ValidHeader())
+	if(RF95_Check_ValidHeader(radio))
 		return true;
 	else
 		return false;
@@ -373,21 +385,21 @@ bool RF95_available(void)
 }
 
 
-bool RF95_available_Timeout(uint16_t timeout)
+bool RF95_available_Timeout(RF95_Radio *radio, uint16_t timeout)
 {
 	unsigned long t = HAL_GetTick();
 
-	while(!RF95_Check_RxDone())
+	while(!RF95_Check_RxDone(radio))
 	{
 		if (HAL_GetTick() - t > timeout)
 			return false;
 	}
 
-	if(RF95_Check_PayloadCRCError())
+	if(RF95_Check_PayloadCRCError(radio))
 		return false;
 
 	#if Header == Header_used
-	if(RF95_Check_ValidHeader())
+	if(RF95_Check_ValidHeader(radio))
 		return true;
 	else
 		return false;
@@ -397,125 +409,125 @@ bool RF95_available_Timeout(uint16_t timeout)
 }
 
 
-void RF95_setModeCAD(void)
+void RF95_setModeCAD(RF95_Radio *radio)
 {
-	if (_mode != RHModeCad)
+	if (radio->mode != RHModeCad)
 	{
-			RF95_write(RH_RF95_REG_01_OP_MODE, RH_RF95_MODE_CAD);
-			RF95_write(RH_RF95_REG_40_DIO_MAPPING1, 0x80); // Interrupt on CadDone
-			_mode = RHModeCad;
+			RF95_write(radio, RH_RF95_REG_01_OP_MODE, RH_RF95_MODE_CAD);
+			RF95_write(radio, RH_RF95_REG_40_DIO_MAPPING1, 0x80); // Interrupt on CadDone
+			radio->mode = RHModeCad; // RH: Radio Head, C library for wireless communication
+
 	}
 }
 
-uint8_t aux = 0;
-void RF95_setModeIdle(void)
+void RF95_setModeIdle(RF95_Radio *radio)
 {
-//	uint8_t aux = 0;
-    if (_mode != RHModeIdle)
+	uint8_t aux;
+    if (radio->mode != RHModeIdle)
     {
-				aux = RF95_read(RH_RF95_REG_01_OP_MODE);
+				aux = RF95_read(radio, RH_RF95_REG_01_OP_MODE);
 				aux &= 0xF8;
 				aux |= RH_RF95_MODE_STDBY;
-        RF95_write(RH_RF95_REG_01_OP_MODE, aux);
-        _mode = RHModeIdle;
+        RF95_write(radio, RH_RF95_REG_01_OP_MODE, aux);
+		radio->mode = RHModeIdle;
     }
 }
 
 
-bool RF95_sleep(void)
+bool RF95_sleep(RF95_Radio *radio)
 {
-//	uint8_t aux = 0;
-    if (_mode != RHModeSleep)
+	uint8_t aux;
+    if (radio->mode != RHModeSleep)
     {
-				aux = RF95_read(RH_RF95_REG_01_OP_MODE);
+				aux = RF95_read(radio, RH_RF95_REG_01_OP_MODE);
 				aux &= 0xF8;
 				aux |= RH_RF95_MODE_SLEEP;
-        RF95_write(RH_RF95_REG_01_OP_MODE, aux);
-        _mode = RHModeSleep;
+		RF95_write(radio, RH_RF95_REG_01_OP_MODE, aux);
+		radio->mode = RHModeSleep;
     }
     return true;
 }
 
 
-void RF95_setModeRx_Single(void)
+void RF95_setModeRx_Single(RF95_Radio *radio)
 {
-//	uint8_t aux = 0;
-    if (_mode != RHModeRx)
+	uint8_t aux;
+    if (radio->mode != RHModeRx)
     {
-				aux = RF95_read(RH_RF95_REG_01_OP_MODE);
+				aux = RF95_read(radio, RH_RF95_REG_01_OP_MODE);
 				aux &= 0xF8;
 				aux |= RH_RF95_MODE_RXSINGLE;
-        RF95_write(RH_RF95_REG_01_OP_MODE, aux);
-        RF95_write(RH_RF95_REG_40_DIO_MAPPING1, 0x00); // Interrupt on RxDone
-        _mode = RHModeRx;
+		RF95_write(radio, RH_RF95_REG_01_OP_MODE, aux);
+		RF95_write(radio, RH_RF95_REG_40_DIO_MAPPING1, 0x00); // Interrupt on RxDone
+		radio->mode = RHModeRx;
     }
 }
 
 
-void RF95_setModeRx_Continuous(void)
+void RF95_setModeRx_Continuous(RF95_Radio *radio)
 {
-//	uint8_t aux = 0;
-    if (_mode != RHModeRx)
+	uint8_t aux;
+    if (radio->mode != RHModeRx)
     {
-				aux = RF95_read(RH_RF95_REG_01_OP_MODE);
+				aux = RF95_read(radio, RH_RF95_REG_01_OP_MODE);
 				aux &= 0xF8;
 				aux |= RH_RF95_MODE_RXCONTINUOUS;
-        RF95_write(RH_RF95_REG_01_OP_MODE, aux);
-        RF95_write(RH_RF95_REG_40_DIO_MAPPING1, 0x00); // Interrupt on RxDone
-        _mode = RHModeRx;
+		RF95_write(radio, RH_RF95_REG_01_OP_MODE, aux);
+		RF95_write(radio, RH_RF95_REG_40_DIO_MAPPING1, 0x00); // Interrupt on RxDone
+		radio->mode = RHModeRx;
     }
 }
 
 
-void RF95_setModeTx(void)
+void RF95_setModeTx(RF95_Radio *radio)
 {
-//	uint8_t aux = 0;
-    if (_mode != RHModeTx)
+	uint8_t aux;
+    if (radio->mode != RHModeTx)
     {
-				aux = RF95_read(RH_RF95_REG_01_OP_MODE);
+				aux = RF95_read(radio, RH_RF95_REG_01_OP_MODE);
 				aux &= 0xF8;
 				aux |= RH_RF95_MODE_TX;
-        RF95_write(RH_RF95_REG_01_OP_MODE, aux);
-        RF95_write(RH_RF95_REG_40_DIO_MAPPING1, 0x40); // Interrupt on TxDone
-        _mode = RHModeTx;
+		RF95_write(radio, RH_RF95_REG_01_OP_MODE, aux);
+		RF95_write(radio, RH_RF95_REG_40_DIO_MAPPING1, 0x40); // Interrupt on TxDone
+		radio->mode = RHModeTx;
     }
 }
 
 
-bool RF95_Check_RxTimeout(void)
+bool RF95_Check_RxTimeout(RF95_Radio *radio)
 {
 	char reg_read = 0;
-	reg_read = RF95_read(RH_RF95_REG_12_IRQ_FLAGS);
+	reg_read = RF95_read(radio, RH_RF95_REG_12_IRQ_FLAGS);
 	reg_read = (reg_read & RH_RF95_RX_TIMEOUT) >> 7;
 	
 	return reg_read;
 }
 
 
-bool RF95_Check_RxDone(void)
+bool RF95_Check_RxDone(RF95_Radio *radio)
 {
 	char reg_read = 0;
-	reg_read = RF95_read(RH_RF95_REG_12_IRQ_FLAGS);
+	reg_read = RF95_read(radio, RH_RF95_REG_12_IRQ_FLAGS);
 	reg_read = (reg_read & RH_RF95_RX_DONE) >> 6;
 	
 	return reg_read;
 }
 
 
-bool RF95_Check_PayloadCRCError(void)
+bool RF95_Check_PayloadCRCError(RF95_Radio *radio)
 {
 	char reg_read = 0;
-	reg_read = RF95_read(RH_RF95_REG_12_IRQ_FLAGS);
+	reg_read = RF95_read(radio, RH_RF95_REG_12_IRQ_FLAGS);
 	reg_read = (reg_read & RH_RF95_PAYLOAD_CRC_ERROR) >> 5;
 	
 	return reg_read;
 }
 
 
-bool RF95_Check_ValidHeader(void)
+bool RF95_Check_ValidHeader(RF95_Radio *radio)
 {
 	char reg_read = 0;
-	reg_read = RF95_read(RH_RF95_REG_12_IRQ_FLAGS);
+	reg_read = RF95_read(radio, RH_RF95_REG_12_IRQ_FLAGS);
 	
 	reg_read = (reg_read & RH_RF95_VALID_HEADER) >> 4;
 
@@ -523,10 +535,10 @@ bool RF95_Check_ValidHeader(void)
 }
 
 
-bool RF95_Check_TxDone(void)
+bool RF95_Check_TxDone(RF95_Radio *radio)
 {
 	char reg_read = 0;
-	reg_read = RF95_read(RH_RF95_REG_12_IRQ_FLAGS);
+	reg_read = RF95_read(radio, RH_RF95_REG_12_IRQ_FLAGS);
 	
 	reg_read = (reg_read & RH_RF95_TX_DONE) >> 3;
 
@@ -534,90 +546,90 @@ bool RF95_Check_TxDone(void)
 }
 
 
-bool RF95_Check_CADDone(void)
+bool RF95_Check_CADDone(RF95_Radio *radio)
 {
 	char reg_read = 0;
-	reg_read = RF95_read(RH_RF95_REG_12_IRQ_FLAGS);
+	reg_read = RF95_read(radio, RH_RF95_REG_12_IRQ_FLAGS);
 	reg_read = (reg_read & RH_RF95_CAD_DONE) >> 2;
 
 	return reg_read;
 }
 
-bool RF95_Check_FhssChannelChange(void)
+bool RF95_Check_FhssChannelChange(RF95_Radio *radio)
 {
 	char reg_read = 0;
-	reg_read = RF95_read(RH_RF95_REG_12_IRQ_FLAGS);
+	reg_read = RF95_read(radio, RH_RF95_REG_12_IRQ_FLAGS);
 	reg_read = (reg_read & RH_RF95_FHSS_CHANGE_CHANNEL) >> 1;
 	
 	return reg_read;
 }
 
 
-bool RF95_Check_CADDetect(void)
+bool RF95_Check_CADDetect(RF95_Radio *radio)
 {
 	char reg_read = 0;
-	reg_read = RF95_read(RH_RF95_REG_12_IRQ_FLAGS);
+	reg_read = RF95_read(radio, RH_RF95_REG_12_IRQ_FLAGS);
 	reg_read = (reg_read & RH_RF95_CAD_DETECTED);
 	
 	return reg_read;
 }
 
 
-void RF95_Clear_IRQ(void)
+void RF95_Clear_IRQ(RF95_Radio *radio)
 {
 	uint8_t irq_flags = 0;
 	
-	RF95_write(RH_RF95_REG_12_IRQ_FLAGS, 0xFF);
+	RF95_write(radio, RH_RF95_REG_12_IRQ_FLAGS, 0xFF);
 	
-	irq_flags = RF95_read(RH_RF95_REG_12_IRQ_FLAGS);
+	irq_flags = RF95_read(radio, RH_RF95_REG_12_IRQ_FLAGS);
 	if(irq_flags != 0)
-		RF95_write(RH_RF95_REG_12_IRQ_FLAGS, 0xFF);
+		RF95_write(radio, RH_RF95_REG_12_IRQ_FLAGS, 0xFF);
 }
 
 
-bool RF95_Check_ModemClear(void)
+bool RF95_Check_ModemClear(RF95_Radio *radio)
 {
 	char reg_read = 0;
-	reg_read = RF95_read(RH_RF95_REG_18_MODEM_STAT);
+	reg_read = RF95_read(radio, RH_RF95_REG_18_MODEM_STAT);
 	reg_read = (reg_read & RH_RF95_MODEM_STATUS_CLEAR) >> 4;
 	
 	return reg_read;
 }
 
 
-bool RF95_Check_HeaderInfoValid(void)
+bool RF95_Check_HeaderInfoValid(RF95_Radio *radio)
 {
 	char reg_read = 0;
-	reg_read = RF95_read(RH_RF95_REG_18_MODEM_STAT);
+	reg_read = RF95_read(radio, RH_RF95_REG_18_MODEM_STAT);
 	reg_read = (reg_read & RH_RF95_MODEM_STATUS_HEADER_INFO_VALID) >> 3;
 
 	return reg_read;
 }
 
 
-bool RF95_Check_RxOnGoing(void)
+bool RF95_Check_RxOnGoing(RF95_Radio *radio)
 {
 	char reg_read = 0;
-	reg_read = RF95_read(RH_RF95_REG_18_MODEM_STAT);
+	reg_read = RF95_read(radio, RH_RF95_REG_18_MODEM_STAT);
 	reg_read = (reg_read & RH_RF95_MODEM_STATUS_RX_ONGOING) >> 2;
 
 	return reg_read;
 }
 
-bool RF95_Check_SignalSyncronized(void)
+bool RF95_Check_SignalSyncronized(RF95_Radio *radio)
 {
 	char reg_read = 0;
-	reg_read = RF95_read(RH_RF95_REG_18_MODEM_STAT);
+	reg_read = RF95_read(radio, RH_RF95_REG_18_MODEM_STAT);
 	reg_read = (reg_read & RH_RF95_MODEM_STATUS_SIGNAL_SYNCHRONIZED) >> 1;
 	
 	return reg_read;
 }
 
 
-bool RF95_Check_SignalDetect(void)
+bool RF95_Check_SignalDetect(RF95_Radio *radio)
 {
 	char reg_read = 0;
-	reg_read = RF95_read(RH_RF95_REG_18_MODEM_STAT);
+	reg_read = RF95_read(radio, RH_RF95_REG_18_MODEM_STAT);
 	reg_read = (reg_read & RH_RF95_MODEM_STATUS_SIGNAL_DETECTED);
 	
 	return reg_read;
