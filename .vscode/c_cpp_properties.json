@@ -27,7 +27,13 @@
                 "App/Algorithm/pid",
                 "App/data",
                 "App/config",
-                "EmbeddedLapack/"
+                "App/utils",
+                "EmbeddedLapack/",
+                "EmbeddedLapack/LinearAlgebra",
+                "App/Algorithm/kalman_accel",
+                "App/Algorithm/kalman_altim",
+                "App/Algorithm/kalman_gps",
+                "App/Algorithm/kalman_magn"
             ],
             "defines": [
                 "FREERTOS_ENABLED",
