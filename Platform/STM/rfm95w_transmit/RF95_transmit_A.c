@@ -1,7 +1,19 @@
-#include "RF95_transmit.h"
+#include "RF95_transmit_A.h"
+#include <stm32f100xb.h>
+
+float Frequency_A = 924.0;
+float Frequency_B = 868.0;
+
+#if defined(Board_A) //to be fill in with board name
+	Frequency = Frequency_A;
+#else
+	Frequency = Frequency_B;
+#endif
+
 
 uint8_t LoRa_buff[RH_RF95_FIFO_SIZE] = {0};
 
+	
 char MODEM_CONFIG_TABLE[5][3] =
 {
     //  1d,     1e,      26
@@ -134,7 +146,7 @@ bool RF95_Init(RF95_Radio *radio)
     // different modem config if there's interference
     RF95_setPreambleLength(radio, 8); // Default is 8
     // An innocuous ISM frequency, same as RF22's
-	RF95_setFrequency(radio, 868.0); // TODO: Maybe change to 
+	RF95_setFrequency(radio, Frequency); // Defined at the start - to be modified 
     // different frequency if there's interference
     // Lowish power
 	RF95_setTxPower(radio, 50, false);

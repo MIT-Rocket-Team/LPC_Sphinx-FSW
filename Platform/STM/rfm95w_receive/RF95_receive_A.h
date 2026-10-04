@@ -11,6 +11,7 @@
 #include <stdlib.h> 
 #include <stdbool.h>
 #include <string.h>
+#include <stm32f100xb.h>
 
 // Modifiers for read and send
 #define W	0x80

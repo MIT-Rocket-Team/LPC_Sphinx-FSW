@@ -1,6 +1,14 @@
-#include "RF95_receive.h"
+#include "RF95_receive_A.h"
 
 uint8_t LoRa_buff[RH_RF95_FIFO_SIZE] = {0};
+float Frequency_A = 924.0;
+float Frequency_B = 868.0;
+
+#if defined(Board_A) //to be fill in with board name
+	Frequency = Frequency_A;
+#else
+	Frequency = Frequency_B;
+#endif
 
 char MODEM_CONFIG_TABLE[5][3] =
 {
@@ -133,7 +141,7 @@ bool RF95_Init(RF95_Radio *radio)
 	RF95_setModemConfig(radio, Bw125Cr45Sf128); // Radio default
     RF95_setPreambleLength(radio, 8); // Default is 8
     // An innocuous ISM frequency, same as RF22's
-	RF95_setFrequency(radio, 868.0);
+	RF95_setFrequency(radio, Frequency); //Defined at the start - to be modified 
     // Lowish power
 	RF95_setTxPower(radio, 50, false);
 
