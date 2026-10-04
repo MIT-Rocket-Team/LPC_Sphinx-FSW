@@ -40,4 +40,45 @@ typedef struct {
 
 extern SphinxData sphinx_data; 
 
+
+
+// Telemetry readout
+struct sensor_data_telemetry {
+    // sensor data
+    int16_t altitude_bmp;	// altitude_bmp = altitude (m) * 10
+    int16_t altitude_tof;	// altitude_tof = altitude (mm)
+    int16_t gyro_lsm[3];	// gyro_lsm = gyro (millideg/sec) / 70
+    int16_t accel_lsm[3];	// accel_lsm = accel (millig) / 0.122
+    int16_t mag_lis[3];     // mag_lis = magnetometer (normalized: -1, 1) * 2^10
+    int8_t gyro_bno[3];	    // gyro_bno = gyro (degrees)
+
+    double lat_cd;		    // lat_cd = latitude (non-RTK)
+    double lon_cd;		    // lon_cd = longitude (non-RTK)
+    double lat_rtk;		    // lat_rtk = latitude (RTK)
+    double lon_rtk;	        // lon_rtk = longitude (RTK)
+
+    double bmp_lpf;         // meters
+    double gyro_lpf[3];     // deg / s
+    double attitude_lpf[4]; // quaternion
+
+    double thrust; 
+    double moment; 
+    double beta_y_deg; 
+    double beta_z_deg; 
+
+    uint16_t props_top_pwm; // pwm (1000-2500)
+    uint16_t props_btm_pwm; // pwm (1000-2500)
+    uint16_t tvc_y_deg; // degs
+    uint16_t tvc_z_deg; // degs
+    
+    // telemetry-specific data
+    uint8_t temp;		    // temp = power board core temp (C) * 255 / 64
+    uint8_t batt_voltage; 	// batt_voltage = battery voltage (V) * 255 / 16
+    uint8_t servo_voltage;	// servo_voltage = servo voltage (V) * 255 / 8
+
+    uint8_t health;          // health = 8-bit health indicator: GPS RTK BMP TOF LSM LIS BNO AUX
+    uint8_t count;
+} __attribute__((packed));
+
+
 #endif
