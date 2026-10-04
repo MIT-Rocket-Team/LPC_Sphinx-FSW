@@ -28,6 +28,17 @@ typedef struct {
 } ImuReadings;
 
 typedef struct {
+    double north_m;          // metres north of the origin (computed by the GPS reader)
+    double east_m;           // metres east of the origin
+    uint8_t fix_quality;     // NMEA GGA field 6: 0 = no fix, 1 = GPS, 2 = DGPS, 4 = RTK fixed, 5 = RTK float
+    uint8_t num_sats;
+    double hdop;
+    // bool fresh;              // TODO: add this back in when we have a way to check if the GPS has new data
+
+} GpsReadings;
+
+
+typedef struct {
     AltimeterReadings *raw_alti_readings; 
 
     VehicleState *state_est;  // estimate, written by the EKF
@@ -35,6 +46,7 @@ typedef struct {
 
     ImuReadings *imu_readings; // IMU readings, read by the EKF
     struct control_output *controller_output; // control output, read by the EKF
+    GpsReadings *gps_readings; // GPS readings, read by the EKF
 } SphinxData; 
 
 

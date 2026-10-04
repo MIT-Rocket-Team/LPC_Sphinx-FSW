@@ -8,7 +8,8 @@ const GenericPIDConfig altitude_controller_configs = {
 
 
 // TODO: tune these values, these are copied from v1
-// vehicle constants (from v1 core.c ACTUATOR_CHARACTERISTICS)
+
+// IMU Constants
 const struct system_characteristics vehicle_chars = {
     .c = 1.12,
     .kt = 2.28e-5,
@@ -42,4 +43,11 @@ const double kalman_initial_cov_diag[9] = { 1, 1, 1, 0.1, 0.1, 0.1, 0.01, 0.01, 
 const KalmanAccelConfig kalman_accel_config = {
     .config = &kalman_conf,
     .chars = &vehicle_chars
+};
+
+// GPS EKF config
+const KalmanGpsConfig kalman_gps_config = {
+    .config = &kalman_conf
+    // .min_fix_quality = 1,   // 1 = standard GPS fix or better
+    // .min_sats = 4           // TODO: tune
 };

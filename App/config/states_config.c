@@ -4,12 +4,15 @@
 #include "config.h"
 #include "kalman_accel.h"
 #include "sphinx_data.h"
+#include "kalman_gps.h"
+
 
 // algorithms (may need to move to separate file)
 Algorithm alg_altim_read; 
 Algorithm alg_some_pid; 
 Algorithm alg_altimeter_pid; 
 Algorithm alg_kalman_accel; 
+Algorithm alg_kalman_gps;
 
 kalman_state ekf_state;
 
@@ -44,6 +47,7 @@ void state_setup(PlatformRuntime *runtime) {
     for (int i = 0; i < 9; i++) ekf_state.covariance[i * 9 + i] = kalman_initial_cov_diag[i];
     // Init Kalman accel read alg
     accel_read_init(&alg_kalman_accel, &ekf_state, &kalman_accel_config, sphinx_data.controller_output); // Note: PID needs to be implemented
+    gps_read_init(&alg_kalman_gps, &ekf_state, &kalman_gps_config, sphinx_data.gps_readings);
 
 
     // TODO: this is just a mockup of how this will look like
