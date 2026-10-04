@@ -2,7 +2,7 @@
 #include "quaternion.h"
 #include "kalman_utils.h"
 
-void init_kalman_state(kalman_state* state_to_init, State* system_state) {
+void init_kalman_state(kalman_state* state_to_init, VehicleState* system_state) { 
     state_to_init->cur_state = system_state; 
     memset(state_to_init->covariance, 0, sizeof(state_to_init->covariance)); 
 }

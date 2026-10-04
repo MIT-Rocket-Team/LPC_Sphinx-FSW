@@ -1,9 +1,20 @@
 #ifndef __KALMAN_ACCEL_H__
 #define __KALMAN_ACCEL_H__
+#include "algorithm.h"
 #include "kalman.h"
 
+// define struct to pass in control_output and system_characteristics to kalman accel 
+typedef struct {
+    const kalman_config *config;
+    const struct system_characteristics *chars; 
+} KalmanAccelConfig;
 
-void add_accel_input(kalman_config* config, kalman_state* state, struct control_output* controller_output, struct system_characteristics* chars, int32_t* accel_lsm_new);
+void accel_read_init(Algorithm* alg, kalman_state* state, const KalmanAccelConfig* accel_config, struct control_output* controller_output); 
+
+
+void accel_read_start(Algorithm *self, PlatformRuntime *runtime); 
+void accel_read_loop(Algorithm *self, PlatformRuntime *runtime); 
+void accel_read_stop(Algorithm *self, PlatformRuntime *runtime);
 
 
 #endif

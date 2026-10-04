@@ -3,6 +3,14 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include "drivers.h"
+
+// new vehicle state which was State in pid.h
+typedef struct {
+    double px, py, pz;
+    double vx, vy, vz;
+    double qw, qx, qy, qz;
+} VehicleState;
 
 // sensor structs
 typedef struct {
@@ -13,8 +21,22 @@ typedef struct {
 } AltimeterReadings; 
 
 typedef struct {
+    int32_t accel_mg[3];     // LSM6DSO accel (milli-g), body frame
+    int32_t gyro_mdps[3];    // LSM6DSO gyro (millideg/s), body frame
+    // bool accel_fresh;     // TODO: add this back in when we have a way to check if the IMU has new data
+    // bool gyro_fresh;
+} ImuReadings;
+
+typedef struct {
     AltimeterReadings *raw_alti_readings; 
+
+    VehicleState *state_est;  // estimate, written by the EKF
+    VehicleState *state_ref;  // setpoint, read by the controllers
+
+    ImuReadings *imu_readings; // IMU readings, read by the EKF
+    struct control_output *controller_output; // control output, read by the EKF
 } SphinxData; 
+
 
 extern SphinxData sphinx_data; 
 

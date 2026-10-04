@@ -2,7 +2,25 @@
 #include "kalman_utils.h"
 
 
-void add_gps_input(kalman_config* config, kalman_state* state, double latitude, double longitude) {
+void gps_read_init(Algorithm* alg, kalman_config* config, kalman_state* state) { // TODO: add pointer to latitude and longitude readings
+    alg->start = gps_read_start; 
+    alg->loop = gps_read_loop; 
+    alg->stop = gps_read_stop;
+
+    alg->configs = config;
+    alg->context = state;
+    alg->params = NULL;
+
+    alg->thread_idx = 1; 
+}
+
+void gps_read_start(Algorithm *self, PlatformRuntime *runtime) {}
+
+void gps_read_loop(Algorithm *self, PlatformRuntime *runtime, double latitude, double longitude) {
+    kalman_config* config = (kalman_config*)self->configs;
+    kalman_state* state = (kalman_state*)self->context;
+
+
     double y_k[2] = {latitude, longitude}; // TODO: verify this calc
 
     double q_k[4] = {state->cur_state->qw, state->cur_state->qx, state->cur_state->qy, state->cur_state->qz}; 
@@ -124,3 +142,5 @@ void add_gps_input(kalman_config* config, kalman_state* state, double latitude, 
     memcpy(state->covariance, P_new, sizeof(state->covariance)); 
 
 }
+
+void gps_read_stop(Algorithm *self, PlatformRuntime *runtime) {}

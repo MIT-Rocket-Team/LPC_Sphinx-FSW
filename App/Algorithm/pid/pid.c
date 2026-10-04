@@ -1,7 +1,6 @@
 #include "pid.h"
 #include "quaternion.h"
-#include "core.h"
-#include "../LinearAlgebra/declareFunctions.h"
+#include "declareFunctions.h"
 
 
 PID_state make_pid_state(const PID_config config) {
@@ -23,7 +22,7 @@ int init_controller_state(Controller_state* state,
     const PID_config* y_tilt_config, 
     const PID_config* z_tilt_config, 
     const PID_config* roll_config, 
-    State* state_ref, State* state_est) {
+    VehicleState* state_ref, VehicleState* state_est) {
     if (state_ref == NULL || state_est == NULL) return -1; 
 
 
@@ -39,7 +38,7 @@ int init_controller_state(Controller_state* state,
 }
 
 
-double update_pid_altitude(PID_state* pid_state, State* state_ref, State* state_est, double dt) {
+double update_pid_altitude(PID_state* pid_state, VehicleState* state_ref, VehicleState* state_est, double dt) {
 
     PID_config *config = &pid_state->config; 
 
@@ -88,7 +87,7 @@ double update_pid_altitude(PID_state* pid_state, State* state_ref, State* state_
     return clipped_output; 
 }
 
-double update_pid_tilt(PID_state* pid_state, double v_error, double thrust, double gyro_reading, State* state_ref, State* state_est, double dt) {
+double update_pid_tilt(PID_state* pid_state, double v_error, double thrust, double gyro_reading, VehicleState* state_ref, VehicleState* state_est, double dt) {
 
     PID_config *config = &pid_state->config; 
 
@@ -118,7 +117,7 @@ double update_pid_tilt(PID_state* pid_state, double v_error, double thrust, doub
     return clipped_output; 
 }
 
-double update_pid_roll(PID_state* pid_state, double v1_error, double gyro_x, State* state_ref, State* state_est, double dt) {
+double update_pid_roll(PID_state* pid_state, double v1_error, double gyro_x, VehicleState* state_ref, VehicleState* state_est, double dt) {
     
     PID_config *config = &pid_state->config; 
 

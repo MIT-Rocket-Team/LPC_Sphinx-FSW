@@ -1,7 +1,9 @@
 #include "estimator.h"
-#include "../LinearAlgebra/declareFunctions.h"
+#include "declareFunctions.h"
 #include "quaternion.h"
 #include <math.h>
+
+#define PI 3.14159265358979323846
 
 void init_lpf_state(LPF_state* state) {
     state->attitude_lpf[0] = 1; 

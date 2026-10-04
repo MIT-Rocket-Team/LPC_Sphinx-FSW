@@ -196,7 +196,7 @@ C_INCLUDES =  \
 -IApp/Algorithm/kalman_altim \
 -IApp/Algorithm/kalman_gps \
 -IApp/Algorithm/kalman_magn \
--IEmbeddedLapack/LinearAlgebra/Include \
+-IEmbeddedLapack/LinearAlgebra \
 
 
 -Im

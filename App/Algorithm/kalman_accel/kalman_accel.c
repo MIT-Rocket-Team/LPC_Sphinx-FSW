@@ -1,8 +1,37 @@
 #include "kalman_accel.h"
 #include "kalman_utils.h"
+#include "sphinx_data.h"
+#include "platform_runtime.h"
 
 
-void add_accel_input(kalman_config* config, kalman_state* state, struct control_output* controller_output, struct system_characteristics* chars, int32_t* accel_lsm_new) {
+void accel_read_init(Algorithm* alg, kalman_state* state,  const KalmanAccelConfig* accel_config, struct control_output* controller_output) {
+    alg->start = accel_read_start; 
+    alg->loop = accel_read_loop; 
+    alg->stop = accel_read_stop;
+
+    alg->configs = accel_config;
+    alg->context = state;
+    alg->params = controller_output;
+
+    alg->thread_idx = 1; 
+}
+
+void accel_read_start(Algorithm *self, PlatformRuntime *runtime) {}
+
+
+// Used to be update 
+void accel_read_loop(Algorithm *self, PlatformRuntime *runtime) {
+    const KalmanAccelConfig* accel_config = (const KalmanAccelConfig*)self->configs;
+    kalman_config* config = (kalman_config*)accel_config->config;   // cast: math helpers take non-const
+    const struct system_characteristics* chars = accel_config->chars;
+    kalman_state* state = (kalman_state*)self->context;
+    struct control_output* controller_output = (struct control_output*)self->params;
+
+    ImuReadings* imu = sphinx_data.imu_readings;
+    // if (!imu->accel_fresh) return;
+    int32_t* accel_lsm_new = imu->accel_mg;
+    // imu->accel_fresh = false;
+    
 
     // convert milliG -> G -> acceleration
     double accel_lsm[3] = {
@@ -41,7 +70,7 @@ void add_accel_input(kalman_config* config, kalman_state* state, struct control_
 
 
     double Cq_new[3*3]; // C_q,k+1
-    compute_attitude_jacobian(q_k, A_tot, Cq_new); 
+    compute_attitude_jacobian(q_k, A_actual, Cq_new); 
 
     double C_new[3*9]; // C_k+1 
     zeros(C_new, 3, 9); 
@@ -56,8 +85,6 @@ void add_accel_input(kalman_config* config, kalman_state* state, struct control_
     double C_new_trans[9*3];
     copy(C_new, C_new_trans, 3, 9); 
     tran(C_new_trans, 3, 9); 
-
-
 
     // compute innovation covariance
     double S_new_noise[3*3]; // C_(k+1) * P_(k+1) * C^T_(k+1) + W
@@ -140,3 +167,5 @@ void add_accel_input(kalman_config* config, kalman_state* state, struct control_
     memcpy(state->covariance, P_new, sizeof(state->covariance)); 
 
 }
+
+void accel_read_stop(Algorithm *self, PlatformRuntime *runtime) {}
