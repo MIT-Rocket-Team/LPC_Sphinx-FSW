@@ -37,14 +37,14 @@ void gps_read_loop(Algorithm *self, PlatformRuntime *runtime) {
     double C_new[2*9]; 
     memset(C_new, 0, sizeof(C_new)); 
     C_new[9*0+1] = 1;
-    C_new[9*1+2] = 1;
+    C_new[9*1+2] = -1;
     
     // double cur_pos[3*1] = {state->cur_state->px, state->cur_state->py, state->cur_state->pz}; 
 
     // // compute predicted position
     // double predicted_y[2*1]; 
     // mul(C_new, cur_pos, 0, predicted_y, 2, 9, 1); 
-    double predicted_y[2*1] = {state->cur_state->py, state->cur_state->pz}; 
+    double predicted_y[2*1] = {state->cur_state->py, -state->cur_state->pz}; 
 
     // computed innovation!
     double innovation[2*1]; 

@@ -22,8 +22,4 @@ void gps_read_init(Algorithm *alg, kalman_state* state, const KalmanGpsConfig *c
 void gps_read_start(Algorithm *self, PlatformRuntime *runtime);
 void gps_read_loop(Algorithm *self, PlatformRuntime *runtime);
 void gps_read_stop(Algorithm *self, PlatformRuntime *runtime);
-
-// lat/lon -> metres north/east of the origin
-void gps_latlon_to_local(double lat_deg, double lon_deg, double lat0_deg, double lon0_deg, double *north_m, double *east_m);
-
 #endif
