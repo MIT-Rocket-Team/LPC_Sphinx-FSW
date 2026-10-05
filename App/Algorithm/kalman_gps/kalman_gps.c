@@ -1,27 +1,32 @@
 #include "kalman_gps.h"
 #include "kalman_utils.h"
+#include <math.h>
+
+#define EARTH_RADIUS_M 6371000.0
+#define DEG_TO_RAD (3.14159265358979323846 / 180.0)
 
 
-void gps_read_init(Algorithm* alg, kalman_config* config, kalman_state* state) { // TODO: add pointer to latitude and longitude readings
+void gps_read_init(Algorithm *alg, kalman_state* state, const KalmanGpsConfig *config, GpsReadings *readings) {
     alg->start = gps_read_start; 
     alg->loop = gps_read_loop; 
     alg->stop = gps_read_stop;
 
     alg->configs = config;
     alg->context = state;
-    alg->params = NULL;
+    alg->params = readings;
 
     alg->thread_idx = 1; 
 }
 
 void gps_read_start(Algorithm *self, PlatformRuntime *runtime) {}
 
-void gps_read_loop(Algorithm *self, PlatformRuntime *runtime, double latitude, double longitude) {
-    kalman_config* config = (kalman_config*)self->configs;
-    kalman_state* state = (kalman_state*)self->context;
+void gps_read_loop(Algorithm *self, PlatformRuntime *runtime) {
+    const KalmanGpsConfig* gps_config = (const KalmanGpsConfig*)self->configs;
+    kalman_config* config = (kalman_config*)gps_config->config;  
+    kalman_state* state = self->context;
+    GpsReadings* gps = (GpsReadings*)self->params;
 
-
-    double y_k[2] = {latitude, longitude}; // TODO: verify this calc
+    double y_k[2] = {gps->north_m, gps->east_m};
 
     double q_k[4] = {state->cur_state->qw, state->cur_state->qx, state->cur_state->qy, state->cur_state->qz}; 
 
@@ -32,14 +37,14 @@ void gps_read_loop(Algorithm *self, PlatformRuntime *runtime, double latitude, d
     double C_new[2*9]; 
     memset(C_new, 0, sizeof(C_new)); 
     C_new[9*0+1] = 1;
-    C_new[9*1+2] = 1;
+    C_new[9*1+2] = -1;
     
     // double cur_pos[3*1] = {state->cur_state->px, state->cur_state->py, state->cur_state->pz}; 
 
     // // compute predicted position
     // double predicted_y[2*1]; 
     // mul(C_new, cur_pos, 0, predicted_y, 2, 9, 1); 
-    double predicted_y[2*1] = {state->cur_state->py, state->cur_state->pz}; 
+    double predicted_y[2*1] = {state->cur_state->py, -state->cur_state->pz}; 
 
     // computed innovation!
     double innovation[2*1]; 
