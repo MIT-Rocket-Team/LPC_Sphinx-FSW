@@ -1,2 +1,5 @@
 build/
 build-host/
+STM32Make.make
+.stm32env
+.vscode/
