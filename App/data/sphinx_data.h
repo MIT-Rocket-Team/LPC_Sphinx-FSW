@@ -37,6 +37,9 @@ typedef struct {
 
 } GpsReadings;
 
+typedef struct {
+    int16_t magn_mg[3];  // body frame, milli-gauss
+} MagnReadings;
 
 typedef struct {
     AltimeterReadings *raw_alti_readings; 
@@ -47,6 +50,7 @@ typedef struct {
     ImuReadings *imu_readings; // IMU readings, read by the EKF
     struct control_output *controller_output; // control output, read by the EKF
     GpsReadings *gps_readings; // GPS readings, read by the EKF
+    MagnReadings *magn_readings; //magnetometer readings
 } SphinxData; 
 
 

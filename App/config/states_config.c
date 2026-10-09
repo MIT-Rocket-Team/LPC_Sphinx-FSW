@@ -5,6 +5,7 @@
 #include "kalman_accel.h"
 #include "sphinx_data.h"
 #include "kalman_gps.h"
+#include "kalman_magn.h"
 
 
 // algorithms (may need to move to separate file)
@@ -13,6 +14,7 @@ Algorithm alg_some_pid;
 Algorithm alg_altimeter_pid; 
 Algorithm alg_kalman_accel; 
 Algorithm alg_kalman_gps;
+Algorithm alg_kalman_magn;
 
 kalman_state ekf_state;
 
@@ -21,9 +23,10 @@ State idle_state = {
     .algorithms = {
         &alg_altim_read,
         &alg_kalman_accel,
-        &alg_kalman_gps
+        &alg_kalman_gps,
+        &alg_kalman_magn
     },
-    .algorithm_count = 3, 
+    .algorithm_count = 4, 
     .alg_enabled = 0xFF, 
     .state_id = STATE_IDLE
 };
@@ -33,9 +36,10 @@ State flight_state = {
     .algorithms = {
         &alg_altim_read,
         &alg_kalman_accel,
-        &alg_kalman_gps
+        &alg_kalman_gps,
+        &alg_kalman_magn
     },
-    .algorithm_count = 3, 
+    .algorithm_count = 4, 
     .alg_enabled = 0xFF, 
     .state_id = STATE_FLIGHT
 };
@@ -50,6 +54,7 @@ void state_setup(PlatformRuntime *runtime) {
     // Init Kalman accel, gps read alg
     accel_read_init(&alg_kalman_accel, &ekf_state, &kalman_accel_config, sphinx_data.controller_output); // Note: PID needs to be implemented
     gps_read_init(&alg_kalman_gps, &ekf_state, &kalman_gps_config, sphinx_data.gps_readings);
+    magn_read_init(&alg_kalman_magn, &ekf_state, &kalman_magn_config, sphinx_data.magn_readings);
     // TODO: this is just a mockup of how this will look like
     generic_pid_update_init(&alg_some_pid, NULL, NULL); 
     generic_pid_update_init(&alg_altimeter_pid, &altitude_controller_configs, NULL); 

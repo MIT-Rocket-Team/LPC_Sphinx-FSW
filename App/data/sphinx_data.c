@@ -9,6 +9,7 @@ VehicleState state_ref = { .qw = 1.0 };
 ImuReadings imu_readings = {0};
 struct control_output controller_output = {0};
 GpsReadings gps_readings = {0};
+MagnReadings magn_readings = {0};
 
 
 SphinxData sphinx_data = {
@@ -17,5 +18,6 @@ SphinxData sphinx_data = {
     .state_ref = &state_ref,
     .imu_readings = &imu_readings,
     .controller_output = &controller_output,
-    .gps_readings = &gps_readings
+    .gps_readings = &gps_readings,
+    .magn_readings = &magn_readings
 }; 

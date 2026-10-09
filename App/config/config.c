@@ -51,3 +51,8 @@ const KalmanGpsConfig kalman_gps_config = {
     // .min_fix_quality = 1,   // 1 = standard GPS fix or better
     // .min_sats = 4           // TODO: tune
 };
+
+const KalmanMagnConfig kalman_magn_config = {
+    .config = &kalman_conf,
+    .r_N = { -0.914, 0.395, 0.098 }   // x up, y true north, z west (PLACEHOLDER VALUES REPLACE LATER)
+}; 
