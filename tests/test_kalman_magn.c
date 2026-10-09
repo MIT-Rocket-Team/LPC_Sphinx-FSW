@@ -12,6 +12,7 @@
 
 extern kalman_state ekf_state;
 extern Algorithm alg_kalman_magn;
+extern Algorithm alg_kalman_accel;
 
 static int8_t ok(void) { return 0; }
 static int8_t okr(AltimeterReadings *r) { (void)r; return 0; }
@@ -67,13 +68,30 @@ int main(void) {
     CHECK(fabs(heading()) < 0.5 && finite_state() && fabs(qnorm() - 1) < 1e-6,
           "level stays level: heading=%.3f deg |q|=%.6f", heading(), qnorm());
 
-    // 3. estimate 20 deg off in heading, reading says 0 -> converges back
-    reset(20); feed(0, 500, 40);
-    CHECK(fabs(heading()) < 2.0, "20 deg heading error corrected: heading now %.2f deg", heading());
+    // 3. magn alone fully corrects an error about an axis perpendicular to r_N
+    //    (rotation *about* r_N is invisible to a magnetometer)
+    {
+        const double *r = kalman_magn_config.r_N;
+        double a[3] = { 0, r[2], -r[1] };                    // r_N x (1,0,0)
+        double n = sqrt(a[1]*a[1] + a[2]*a[2]); a[1] /= n; a[2] /= n;
+        state_setup(&rt); e = sphinx_data.state_est;
+        double s = sin(20 / DEG / 2);
+        *e = (VehicleState){ .qw = cos(20 / DEG / 2), .qx = a[0]*s, .qy = a[1]*s, .qz = a[2]*s };
+        feed(0, 500, 40);
+        double err = 2 * acos(fmin(1, fabs(e->qw))) * DEG;
+        CHECK(err < 1.0, "20 deg error perpendicular to field corrected: %.2f deg left", err);
+    }
 
-    // 4. estimate 0, reading rotated 20 deg -> follows to 20
-    reset(0); feed(20, 500, 40);
-    CHECK(fabs(heading() - 20) < 3.0, "follows a 20 deg heading reading: heading now %.2f deg", heading());
+    // 4. accel + magn together correct a 20 deg heading error (gravity fixes tilt, magn fixes heading)
+    reset(20);
+    for (int k = 0; k < 200; k++) {
+        sphinx_data.imu_readings->accel_mg[0] = -1000;       // level, at rest (same convention as test_kalman_accel)
+        sphinx_data.imu_readings->accel_mg[1] = 0;
+        sphinx_data.imu_readings->accel_mg[2] = 0;
+        alg_kalman_accel.loop(&alg_kalman_accel, &rt);
+        feed(0, 500, 1);
+    }
+    CHECK(fabs(heading()) < 1.0, "accel+magn correct 20 deg heading error: heading now %.2f deg", heading());
 
     // 5. field strength doesn't matter (reading is normalised to a unit vector)
     reset(20); feed(0, 250, 40); double h_weak = heading();

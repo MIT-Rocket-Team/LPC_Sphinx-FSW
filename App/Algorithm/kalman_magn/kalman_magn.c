@@ -26,6 +26,7 @@ void magn_read_loop(Algorithm* self, PlatformRuntime* runtime) {
 
     // convert milliGauss -> unit vec
     double r_magnitude = sqrt(magn_new[0] * magn_new[0] + magn_new[1] * magn_new[1] + magn_new[2] * magn_new[2]); 
+    if (r_magnitude < 1e-9) return;  //avoid div by 0
     double r_vec[3] = {
         magn_new[0] / r_magnitude,  
         magn_new[1] / r_magnitude, 
