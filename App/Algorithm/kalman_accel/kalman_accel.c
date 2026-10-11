@@ -8,7 +8,6 @@ void accel_read_init(Algorithm* alg, kalman_state* state,  const KalmanAccelConf
     alg->start = accel_read_start; 
     alg->loop = accel_read_loop; 
     alg->stop = accel_read_stop;
-
     alg->configs = accel_config;
     alg->context = state;
     alg->params = controller_output;

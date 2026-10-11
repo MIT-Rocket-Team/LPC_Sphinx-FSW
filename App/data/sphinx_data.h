@@ -5,6 +5,17 @@
 #include <stdint.h>
 #include "drivers.h"
 
+// Data on specific internal readings on how the board is functioning
+typedef struct {
+    double power_board_core_temp;
+    double power_supply_voltage;
+    double servo_voltage
+    double logic_voltage;
+    uint8_t health;    // health = 8-bit health indicator: GPS RTK BMP TOF LSM LIS BNO AUX
+    uint8_t count;
+} FC_Health; 
+
+
 // new vehicle state which was State in pid.h
 typedef struct {
     double px, py, pz;
@@ -47,6 +58,7 @@ typedef struct {
     ImuReadings *imu_readings; // IMU readings, read by the EKF
     struct control_output *controller_output; // control output, read by the EKF
     GpsReadings *gps_readings; // GPS readings, read by the EKF
+    FC_Health *fc_health; // FC health readings
 } SphinxData; 
 
 
@@ -55,7 +67,7 @@ extern SphinxData sphinx_data;
 
 
 // Telemetry readout
-struct sensor_data_telemetry {
+typedef struct sensor_data_telemetry {
     // sensor data
     int16_t altitude_bmp;	// altitude_bmp = altitude (m) * 10
     int16_t altitude_tof;	// altitude_tof = altitude (mm)
@@ -90,7 +102,17 @@ struct sensor_data_telemetry {
 
     uint8_t health;          // health = 8-bit health indicator: GPS RTK BMP TOF LSM LIS BNO AUX
     uint8_t count;
+} sensor_data_telemetry __attribute__((packed));
+
+// Telemetry readout
+struct read_sensor_data_telemetry {
+    // sensor data
+    FlightStates desiredState;
+    
+    
 } __attribute__((packed));
+
+
 
 
 #endif
