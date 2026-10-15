@@ -1,4 +1,4 @@
-#include "kalman_magn.h"
+#include "ekf_update_magn.h"
 #include "kalman_utils.h"
 
 void magn_read_init(Algorithm* alg, kalman_state* state, const KalmanMagnConfig* magn_config, MagnReadings* magn_readings){

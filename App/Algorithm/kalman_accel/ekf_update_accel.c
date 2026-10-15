@@ -1,4 +1,4 @@
-#include "kalman_accel.h"
+#include "ekf_update_accel.h"
 #include "kalman_utils.h"
 #include "sphinx_data.h"
 #include "platform_runtime.h"
