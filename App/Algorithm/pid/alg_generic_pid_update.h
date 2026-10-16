@@ -1,26 +1,73 @@
 #ifndef __ALG_GENERIC_PID_UPDATE_H__
 #define __ALG_GENERIC_PID_UPDATE_H__
 
-
 #include "algorithm.h"
+#include "core.h"
+#include "drivers.h"
+#include "estimator.h"
 
+// Derivative calculation mode
+typedef enum {
+    PID_DERIV_CALCULATED = 0,
+    PID_DERIV_EXTERNAL_PTR
+} PID_DerivMode;
+
+// Single-loop gains & limits
 typedef struct {
-    // TODO: @ethanlai fill out
-    double kP; 
-    double kI; 
-    double kD; 
-} GenericPIDConfig; 
+    double kP;
+    double kI;
+    double kD;
+    double tau;
+    double tau_d;
+    double output_min;
+    double output_max;
+    double tilt_L;
+} PID_config;
 
+// Single-loop dynamic state
 typedef struct {
-    // TODO: @ethanlai fill out
-} GenericPIDParams; 
+    double P;
+    double I;
+    double D;
+    double prevError;
+    double prevDeriv;
+    double prevOutput;
+} PID_state;
 
+// Writable state memory across all 6 axes
+typedef struct {
+    PID_state alt_pid_state;
+    PID_state y_pos_pid_state;
+    PID_state z_pos_pid_state;
+    PID_state y_tilt_state;
+    PID_state z_tilt_state;
+    PID_state roll_state;
+} PID_context;
 
-void generic_pid_update_init(Algorithm* alg, GenericPIDConfig* config, GenericPIDParams* params); 
+// Read-only configurations for all 6 control axes
+typedef struct {
+    PID_config alt_config;
+    PID_config y_pos_config;
+    PID_config z_pos_config;
+    PID_config y_tilt_config;
+    PID_config z_tilt_config;
+    PID_config roll_config;
+    struct system_characteristics chars;
+} PID_configs;
 
-void generic_pid_update_start(Algorithm *self, PlatformRuntime *runtime); 
-void generic_pid_update_loop(Algorithm *self, PlatformRuntime *runtime); 
-void generic_pid_update_stop(Algorithm *self, PlatformRuntime *runtime); 
+// Dynamic runtime sensor, reference, and output pointers
+typedef struct {
+    const State* state_ref;
+    const State* state_est;
+    const LPF_state* lpf_data;
+    struct control_output* output;
+    double dt;
+} PID_params;
 
+// Framework Lifecycle Declarations
+void generic_pid_update_init(Algorithm* alg, PID_config* config, PID_params* params);
+void generic_pid_update_start(Algorithm *self, PlatformRuntime *runtime);
+void generic_pid_update_loop(Algorithm *self, PlatformRuntime *runtime);
+void generic_pid_update_stop(Algorithm *self, PlatformRuntime *runtime);
 
-#endif
+#endif // __ALG_GENERIC_PID_UPDATE_H__
