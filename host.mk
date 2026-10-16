@@ -109,7 +109,7 @@ C_INCLUDES = \
 -IPlatform/Host/State \
 -IEmbeddedLapack \
 -IEmbeddedLapack/LinearAlgebra \
--Im
+-IApp/Algorithm/ekf_predict \
 
 # Compile gcc flags
 CFLAGS += $(C_DEFS) $(C_INCLUDES) $(OPT) -Wall -fdata-sections -ffunction-sections

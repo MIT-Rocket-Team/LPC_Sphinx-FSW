@@ -56,3 +56,9 @@ const KalmanMagnConfig kalman_magn_config = {
     .config = &kalman_conf,
     .r_N = { -0.914, 0.395, 0.098 }   // x up, y true north, z west (PLACEHOLDER VALUES REPLACE LATER)
 }; 
+
+const EkfPredictConfig ekf_predict_config = {
+    .config = &kalman_conf,
+    .chars = &vehicle_chars,
+    .dt = 0.033   // thread_idx 1 period (33 ms, stm_main.c thread_30hz)
+};

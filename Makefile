@@ -197,9 +197,8 @@ C_INCLUDES =  \
 -IApp/Algorithm/kalman_gps \
 -IApp/Algorithm/kalman_magn \
 -IEmbeddedLapack/LinearAlgebra \
+-IApp/Algorithm/ekf_predict \
 
-
--Im
 # -IEmbeddedLapack/Lapack/Include \
 # -IEmbeddedLapack/qpOASES/Header \
 
