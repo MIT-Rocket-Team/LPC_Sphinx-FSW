@@ -1,7 +1,6 @@
 #ifndef __KALMAN_UTILS_H__
 #define __KALMAN_UTILS_H__
 
-#include "pid.h"
 #include "drivers.h"
 #include "quaternion.h"
 

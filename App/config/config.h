@@ -7,7 +7,7 @@
 #include "ekf_predict.h"
 
 
-extern const GenericPIDConfig altitude_controller_configs; 
+extern const PID_config altitude_controller_configs; 
 
 extern const struct system_characteristics vehicle_chars;
 extern const kalman_config kalman_conf;

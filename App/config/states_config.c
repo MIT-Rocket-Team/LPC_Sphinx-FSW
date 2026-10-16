@@ -24,10 +24,11 @@ EkfPredictParams ekf_predict_params;
 State idle_state = {
     .algorithms = {
         &alg_altim_read,
-        &alg_kalman_accel,
-        &alg_kalman_gps,
-        &alg_kalman_magn,
-        &ekf_predict
+        &alg_altimeter_pid
+        // &alg_kalman_accel,
+        // &alg_kalman_gps,
+        // &alg_kalman_magn,
+        // &ekf_predict
     },
     .algorithm_count = 5, 
     .alg_enabled = 0xFF, 
@@ -59,8 +60,8 @@ void state_setup(PlatformRuntime *runtime) {
     gps_read_init(&alg_kalman_gps, &ekf_state, &kalman_gps_config, sphinx_data.gps_readings);
     magn_read_init(&alg_kalman_magn, &ekf_state, &kalman_magn_config, sphinx_data.magn_readings);
     ekf_predict_init(&ekf_predict, &ekf_state, &ekf_predict_config, &ekf_predict_params);
-    // TODO: this is just a mockup of how this will look like
-    generic_pid_update_init(&alg_some_pid, NULL, NULL); 
+
+    // TODO: init other PID configs
     generic_pid_update_init(&alg_altimeter_pid, &altitude_controller_configs, NULL); 
 
     // more setup if we'd like (ie. global state)

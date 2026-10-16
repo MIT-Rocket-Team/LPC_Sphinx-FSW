@@ -2,7 +2,7 @@
 #define __ALG_GENERIC_PID_UPDATE_H__
 
 #include "algorithm.h"
-#include "core.h"
+#include "sphinx_data.h"
 #include "drivers.h"
 #include "estimator.h"
 
@@ -57,15 +57,15 @@ typedef struct {
 
 // Dynamic runtime sensor, reference, and output pointers
 typedef struct {
-    const State* state_ref;
-    const State* state_est;
+    const VehicleState* state_ref;
+    const VehicleState* state_est;
     const LPF_state* lpf_data;
     struct control_output* output;
     double dt;
 } PID_params;
 
 // Framework Lifecycle Declarations
-void generic_pid_update_init(Algorithm* alg, PID_config* config, PID_params* params);
+void generic_pid_update_init(Algorithm *alg, PID_config *config, PID_params *params);
 void generic_pid_update_start(Algorithm *self, PlatformRuntime *runtime);
 void generic_pid_update_loop(Algorithm *self, PlatformRuntime *runtime);
 void generic_pid_update_stop(Algorithm *self, PlatformRuntime *runtime);

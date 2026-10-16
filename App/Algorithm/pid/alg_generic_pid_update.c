@@ -170,7 +170,7 @@ static void update_all_controllers(
 // Algorithm Framework Interface
 // =========================================================================
 
-void generic_pid_update_init(Algorithm* alg, PID_configs* config, PID_params* params) {
+void generic_pid_update_init(Algorithm* alg, PID_config* config, PID_params* params) {
     if (!alg) return;
 
     alg->start = generic_pid_update_start;
@@ -185,6 +185,7 @@ void generic_pid_update_init(Algorithm* alg, PID_configs* config, PID_params* pa
 void generic_pid_update_start(Algorithm *self, PlatformRuntime *runtime) {
     (void)runtime;
     if (!self || !self->context) return;
+    printf("PID start...\r\n"); 
 
     PID_context *ctx = (PID_context*)self->context;
     memset(ctx, 0, sizeof(PID_context));
@@ -192,6 +193,8 @@ void generic_pid_update_start(Algorithm *self, PlatformRuntime *runtime) {
 
 void generic_pid_update_loop(Algorithm *self, PlatformRuntime *runtime) {
     (void)runtime;
+    printf("PID Looping...\r\n"); 
+
     if (!self || !self->configs || !self->params || !self->context) return;
 
     const PID_configs *configs = (const PID_configs*)self->configs;
