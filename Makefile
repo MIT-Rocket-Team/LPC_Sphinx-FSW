@@ -95,6 +95,7 @@ Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/port.c
 C_SOURCES += $(wildcard Shared/**/*.c)
 C_SOURCES += $(wildcard App/**/*.c)
 C_SOURCES += $(wildcard App/Algorithm/**/*.c)
+C_SOURCES += $(wildcard App/Algorithm/**/**/*.c)
 C_SOURCES += $(wildcard App/Algorithm/*.c)
 C_SOURCES += $(wildcard Platform/STM/**/*.c)
 C_SOURCES += $(wildcard Platform/STM/*.c)
@@ -188,9 +189,16 @@ C_INCLUDES =  \
 -IApp/Algorithm/altimeter \
 -IApp/Algorithm/pid \
 -IApp/config \
+-IApp/utils \
 -IApp/data \
 -IEmbeddedLapack \
--Im
+-IApp/Algorithm/ekf_update_accel \
+-IApp/Algorithm/ekf_update_alt \
+-IApp/Algorithm/ekf_update_gps \
+-IApp/Algorithm/ekf_update_magn \
+-IEmbeddedLapack/LinearAlgebra \
+-IApp/Algorithm/ekf_predict \
+
 # -IEmbeddedLapack/Lapack/Include \
 # -IEmbeddedLapack/qpOASES/Header \
 

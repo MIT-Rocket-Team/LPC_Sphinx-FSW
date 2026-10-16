@@ -2,6 +2,22 @@
 
 AltimeterReadings alti_readings = {}; 
 
+// identity quaternion (qw = 1) so attitude math is valid before the first update
+// TODO: UPDATE VALUES
+VehicleState state_est = { .qw = 1.0 }; // note: initalized to 1 bc if 0 then will never update
+VehicleState state_ref = { .qw = 1.0 };
+ImuReadings imu_readings = {0};
+struct control_output controller_output = {0};
+GpsReadings gps_readings = {0};
+MagnReadings magn_readings = {0};
+
+
 SphinxData sphinx_data = {
-    .raw_alti_readings = &alti_readings
+    .raw_alti_readings = &alti_readings,
+    .state_est = &state_est,
+    .state_ref = &state_ref,
+    .imu_readings = &imu_readings,
+    .controller_output = &controller_output,
+    .gps_readings = &gps_readings,
+    .magn_readings = &magn_readings
 }; 
