@@ -16,7 +16,7 @@ OS := $(shell uname -s 2>/dev/null || echo Windows_NT)
 NAME = sphinx-fc-firm-v2
 
 # OS-specific target extensions and commands
-ifeq ($(findstring Windows_NT,$(OS)),Windows_NT)
+ifneq ($(filter Windows_NT MINGW% MSYS% CYGWIN%,$(OS)),)
     TARGET  := $(NAME).exe
     RM      := del /Q /S
     MKDIR   := mkdir
@@ -101,6 +101,7 @@ C_INCLUDES = \
 -IApp/config \
 -IApp/data \
 -IPlatform/Host \
+-IPlatform/Host/interface \
 -IPlatform/Host/State \
 -IEmbeddedLapack \
 -Im
@@ -122,6 +123,9 @@ CFLAGS += -Wno-unused-function -Wno-address
 # LDFLAGS
 #######################################
 LIBS = -lm
+ifneq ($(filter Windows_NT MINGW% MSYS% CYGWIN%,$(OS)),)
+    LIBS += -lws2_32
+endif
 LIBDIR = 
 ifeq ($(OS),Darwin)
     # Apple ld64
