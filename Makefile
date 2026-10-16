@@ -192,10 +192,10 @@ C_INCLUDES =  \
 -IApp/utils \
 -IApp/data \
 -IEmbeddedLapack \
--IApp/Algorithm/kalman_accel \
--IApp/Algorithm/kalman_altim \
--IApp/Algorithm/kalman_gps \
--IApp/Algorithm/kalman_magn \
+-IApp/Algorithm/ekf_update_accel \
+-IApp/Algorithm/ekf_update_alt \
+-IApp/Algorithm/ekf_update_gps \
+-IApp/Algorithm/ekf_update_magn \
 -IEmbeddedLapack/LinearAlgebra \
 -IApp/Algorithm/ekf_predict \
 

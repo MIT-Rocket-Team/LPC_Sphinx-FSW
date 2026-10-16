@@ -98,10 +98,10 @@ C_INCLUDES = \
 -IShared/State \
 -IApp/Algorithm/altimeter \
 -IApp/Algorithm/pid \
--IApp/Algorithm/kalman_accel \
--IApp/Algorithm/kalman_altim \
--IApp/Algorithm/kalman_gps \
--IApp/Algorithm/kalman_magn \
+-IApp/Algorithm/ekf_update_accel \
+-IApp/Algorithm/ekf_update_alt \
+-IApp/Algorithm/ekf_update_gps \
+-IApp/Algorithm/ekf_update_magn \
 -IApp/utils \
 -IApp/config \
 -IApp/data \
