@@ -90,6 +90,7 @@ SZ = size
 C_DEFS = \
 $(PLATFORM_DEF) \
 -DSIM \
+-DDISABLE_LINK \
 
 # C includes (Targeting Platform/Host instead of Platform/STM)
 C_INCLUDES = \
@@ -157,10 +158,10 @@ all: $(BUILD_DIR)/$(TARGET)
 OBJECTS = $(addprefix $(BUILD_DIR)/,$(notdir $(C_SOURCES:.c=.o)))
 vpath %.c $(sort $(dir $(C_SOURCES)))
 
-$(BUILD_DIR)/%.o: %.c Makefile | $(BUILD_DIR)
+$(BUILD_DIR)/%.o: %.c host.mk | $(BUILD_DIR)
 	$(CC) -c $(CFLAGS) $< -o $@
 
-$(BUILD_DIR)/$(TARGET): $(OBJECTS) Makefile
+$(BUILD_DIR)/$(TARGET): $(OBJECTS) host.mk
 	$(CC) $(OBJECTS) $(LDFLAGS) -o $@
 	$(SZ) $@
 
