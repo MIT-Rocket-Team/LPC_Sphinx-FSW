@@ -7,9 +7,9 @@
 
 // new vehicle state which was State in pid.h
 typedef struct {
-    double px, py, pz;
-    double vx, vy, vz;
-    double qw, qx, qy, qz;
+    double px, py, pz; // position
+    double vx, vy, vz; // velocity
+    double qw, qx, qy, qz; // quaternion
 } VehicleState;
 
 // sensor structs
@@ -42,7 +42,6 @@ typedef struct {
 } MagnReadings;
 
 typedef struct {
-    AltimeterReadings *raw_alti_readings; 
 
     VehicleState *state_est;  // estimate, written by the EKF
     VehicleState *state_ref;  // setpoint, read by the controllers
@@ -51,6 +50,8 @@ typedef struct {
     struct control_output *controller_output; // control output, read by the EKF
     GpsReadings *gps_readings; // GPS readings, read by the EKF
     MagnReadings *magn_readings; //magnetometer readings
+    AltimeterReadings *raw_alti_readings; // Altimiter readings
+
 } SphinxData; 
 
 

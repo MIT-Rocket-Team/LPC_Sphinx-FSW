@@ -6,6 +6,7 @@
 #include "sphinx_data.h"
 #include "ekf_update_accel.h"
 #include "ekf_update_magn.h"
+#include "ekf_update_alt.h"
 #include "ekf_predict.h"
 
 
@@ -16,20 +17,18 @@ Algorithm alg_altimeter_pid;
 Algorithm alg_kalman_accel; 
 Algorithm alg_kalman_gps;
 Algorithm alg_kalman_magn;
+Algorithm alg_kalman_alt;
 Algorithm ekf_predict;
 
 kalman_state ekf_state;
 EkfPredictParams ekf_predict_params; 
 
 State idle_state = {
+    // ONLY READ ON IDLE STATE
     .algorithms = {
-        &alg_altim_read,
-        &alg_kalman_accel,
-        &alg_kalman_gps,
-        &alg_kalman_magn,
-        &ekf_predict
+        &alg_altim_read
     },
-    .algorithm_count = 5, 
+    .algorithm_count = 1, 
     .alg_enabled = 0xFF, 
     .state_id = STATE_IDLE
 };
@@ -37,12 +36,19 @@ State idle_state = {
 
 State flight_state = {
     .algorithms = {
+        // SENSOR READS FIRST
         &alg_altim_read,
+
+        // PREDICT BEFORE UPDATE
+        &ekf_predict,
+
+        // UPDATES
         &alg_kalman_accel,
+        &alg_kalman_magn,
         &alg_kalman_gps,
-        &alg_kalman_magn
+        &alg_kalman_alt
     },
-    .algorithm_count = 4, 
+    .algorithm_count = 6, 
     .alg_enabled = 0xFF, 
     .state_id = STATE_FLIGHT
 };
@@ -53,15 +59,25 @@ void state_setup(PlatformRuntime *runtime) {
 
     // Init Kalman filter
     init_kalman_state(&ekf_state, sphinx_data.state_est);
+
+    // set parameters for ekf
+    ekf_predict_params.imu_readings = sphinx_data.imu_readings;
+    ekf_predict_params.controller_output = sphinx_data.controller_output;
+
     for (int i = 0; i < 9; i++) ekf_state.covariance[i * 9 + i] = kalman_initial_cov_diag[i];
-    // Init Kalman accel, gps read alg
-    accel_read_init(&alg_kalman_accel, &ekf_state, &kalman_accel_config, sphinx_data.controller_output); // Note: PID needs to be implemented
-    gps_read_init(&alg_kalman_gps, &ekf_state, &kalman_gps_config, sphinx_data.gps_readings);
-    magn_read_init(&alg_kalman_magn, &ekf_state, &kalman_magn_config, sphinx_data.magn_readings);
+    // init predict
     ekf_predict_init(&ekf_predict, &ekf_state, &ekf_predict_config, &ekf_predict_params);
+
+    // init pid
     // TODO: this is just a mockup of how this will look like
     generic_pid_update_init(&alg_some_pid, NULL, NULL); 
     generic_pid_update_init(&alg_altimeter_pid, &altitude_controller_configs, NULL); 
+
+    // init algs
+    accel_read_init(&alg_kalman_accel, &ekf_state, &kalman_accel_config, sphinx_data.controller_output); // Note: PID needs to be implemented
+    gps_read_init(&alg_kalman_gps, &ekf_state, &kalman_gps_config, sphinx_data.gps_readings);
+    magn_read_init(&alg_kalman_magn, &ekf_state, &kalman_magn_config, sphinx_data.magn_readings);
+    altim_read_init(&alg_kalman_alt, &ekf_state, &kalman_altim_config, sphinx_data.raw_alti_readings);  
 
     // more setup if we'd like (ie. global state)
 }

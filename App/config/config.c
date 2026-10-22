@@ -62,3 +62,7 @@ const EkfPredictConfig ekf_predict_config = {
     .chars = &vehicle_chars,
     .dt = 0.033   // thread_idx 1 period (33 ms, stm_main.c thread_30hz)
 };
+
+const KalmanAltimConfig kalman_altim_config = {
+    .config = &kalman_conf
+};
