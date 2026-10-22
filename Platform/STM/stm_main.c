@@ -5,6 +5,8 @@
 
 #include "bmp5_drv.h"
 #include "vl53l1x_drv.h"
+#include "rfm95w_drv.h"
+
 void stm_main(void) {
     // highest-level platform runtime context, providing bindings for everything we need
     PlatformRuntime stm_runtime = {0}; 
@@ -21,6 +23,9 @@ void stm_main(void) {
         SphinxIO io = {}; 
     #else
         SphinxIO io = {
+            .radio_init = 
+            .radio_mcu_temp_read = RadioGetTemp,
+
             .altimeter_init = bmp5_config,
             .altimeter_read = bmp5_read_altitude, 
             

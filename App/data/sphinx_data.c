@@ -1,6 +1,7 @@
 #include "sphinx_data.h"
 
-AltimeterReadings alti_readings = {}; 
+AltimeterReadings alti_readings = {0}; 
+FC_Health fc_health = {0};
 
 // identity quaternion (qw = 1) so attitude math is valid before the first update
 // TODO: UPDATE VALUES
@@ -17,5 +18,6 @@ SphinxData sphinx_data = {
     .state_ref = &state_ref,
     .imu_readings = &imu_readings,
     .controller_output = &controller_output,
-    .gps_readings = &gps_readings
+    .gps_readings = &gps_readings,
+    .fc_health = &fc_health
 }; 

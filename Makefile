@@ -185,6 +185,7 @@ C_INCLUDES =  \
 -IMiddlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2 \
 -IMiddlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F \
 -IPlatform/STM \
+-IPlatform/STM/rfm95w \
 -IPlatform/STM/bmp5 \
 -IPlatform/STM/State \
 -IPlatform/STM/vl53l1x \
@@ -204,7 +205,7 @@ C_INCLUDES =  \
 -IEmbeddedLapack/LinearAlgebra
 
 
--Im
+# Math is linked through LIBS (-lm), not an include directory.
 # -IEmbeddedLapack/Lapack/Include \
 # -IEmbeddedLapack/qpOASES/Header \
 
@@ -284,3 +285,11 @@ clean:
 -include $(wildcard $(BUILD_DIR)/*.d)
 
 # *** EOF ***
+
+# The ground project must also define RADIO_BOARD_GROUND=1.
+RADIO_BOARD_GROUND ?= 0
+CFLAGS += -DRADIO_BOARD_GROUND=$(RADIO_BOARD_GROUND)
+
+.PHONY: test-radio
+test-radio:
+	python3 tests/run_radio_tests.py

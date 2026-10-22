@@ -9,7 +9,7 @@
 typedef struct {
     double power_board_core_temp;
     double power_supply_voltage;
-    double servo_voltage
+    double servo_voltage;
     double logic_voltage;
     uint8_t health;    // health = 8-bit health indicator: GPS RTK BMP TOF LSM LIS BNO AUX
     uint8_t count;
@@ -59,6 +59,7 @@ typedef struct {
     struct control_output *controller_output; // control output, read by the EKF
     GpsReadings *gps_readings; // GPS readings, read by the EKF
     FC_Health *fc_health; // FC health readings
+    
 } SphinxData; 
 
 
@@ -107,7 +108,7 @@ typedef struct sensor_data_telemetry {
 // Telemetry readout
 struct read_sensor_data_telemetry {
     // sensor data
-    FlightStates desiredState;
+    // FlightStates desiredState;
     
     
 } __attribute__((packed));

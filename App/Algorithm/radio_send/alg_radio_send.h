@@ -1,7 +1,8 @@
 #ifndef __ALG_RADIO_SEND_H__
 #define __ALG_RADIO_SEND_H__
+#include "algorithm.h"
+#include "sphinx_data.h"
 
-void packetize_sensor_data(SphinxData *data, read_sensor_data_telemetry *packet);
-void alg_read_loop(Algorithm *self, PlatformRuntime *runtime) { //TODO: Maybe make new algorithm
+void packetize_sensor_data(SphinxData *data, sensor_data_telemetry *packet);
 
 #endif // __ALG_RADIO_SEND_H__
