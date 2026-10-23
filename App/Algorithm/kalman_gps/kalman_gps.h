@@ -1,8 +1,8 @@
 #ifndef __KALMAN_GPS_H__
 #define __KALMAN_GPS_H__
-#include "algorithm.h"
-#include "kalman.h"
-#include "sphinx_data.h"
+#include <algorithm.h>
+#include <kalman.h>
+#include <sphinx_data.h>
 
 // constants for the GPS update
 typedef struct {

@@ -1,7 +1,7 @@
 #include "bmp5_drv.h"
 #include "bmp5.h"
 #include "bmp5_stm32.h"
-#include "sphinx_io.h"
+#include <sphinx_io.h>
 #include <stdint.h>
 
 bmp5_dev bmp5_io; 

@@ -1,11 +1,11 @@
 #include "stm_main.h"
-#include "platform_runtime.h"
-#include "stm_state_machine.h"
-#include "states_config.h"
+#include <platform_runtime.h>
+#include <stm_state_machine.h>
+#include <states_config.h>
 
-#include "bmp5_drv.h"
-#include "vl53l1x_drv.h"
-#include "rfm95w_drv.h"
+#include <bmp5_drv.h>
+#include <vl53l1x_drv.h>
+#include <rfm95w_drv.h>
 
 void stm_main(void) {
     // highest-level platform runtime context, providing bindings for everything we need
@@ -23,8 +23,10 @@ void stm_main(void) {
         SphinxIO io = {}; 
     #else
         SphinxIO io = {
-            .radio_init = 
-            .radio_mcu_temp_read = RadioGetTemp,
+            .radio_init = RadioConfig
+            .radio_mcu_temp_read = RadioGetHealth,
+            .radio_transmit = RadioTransmit,
+            .radio_receive = RadioReceive,
 
             .altimeter_init = bmp5_config,
             .altimeter_read = bmp5_read_altitude, 

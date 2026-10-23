@@ -3,7 +3,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
-#include "sphinx_io.h"
+#include <sphinx_io.h>
 
 // entrypoint into bmp5 driver, with abstractions for initialization and reading
 

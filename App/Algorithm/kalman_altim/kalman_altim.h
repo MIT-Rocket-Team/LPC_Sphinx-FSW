@@ -1,7 +1,7 @@
 #ifndef __KALMAN_ALTIM_H__
 #define __KALMAN_ALTIM_H__
-#include "algorithm.h"
-#include "kalman.h"
+#include <algorithm.h>
+#include <kalman.h>
 
 // define struct to pass in control_output and system_characteristics to kalman altim 
 typedef struct {

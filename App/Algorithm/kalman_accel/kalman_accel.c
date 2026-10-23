@@ -1,7 +1,7 @@
 #include "kalman_accel.h"
-#include "kalman_utils.h"
-#include "sphinx_data.h"
-#include "platform_runtime.h"
+#include <kalman_utils.h>
+#include <sphinx_data.h>
+#include <platform_runtime.h>
 
 
 void accel_read_init(Algorithm* alg, kalman_state* state,  const KalmanAccelConfig* accel_config, struct control_output* controller_output) {

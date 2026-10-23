@@ -1,7 +1,7 @@
-#ifndef __STATES_H__
-#define __STATES_H__
+#ifndef __STATES_CONFIG_H__
+#define __STATES_CONFIG_H__
 
-#include "state.h"
+#include <state.h>
 
 typedef enum FlightStates {
     STATE_IDLE, 

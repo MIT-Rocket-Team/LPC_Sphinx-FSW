@@ -1,9 +1,9 @@
 #ifndef __CONFIG_H__
 #define __CONFIG_H__
-#include "kalman_accel.h"
-#include "kalman_gps.h"
+#include <kalman_accel.h>
+#include <kalman_gps.h>
 
-#include "alg_generic_pid_update.h"
+#include <alg_generic_pid_update.h>
 
 extern const GenericPIDConfig altitude_controller_configs; 
 

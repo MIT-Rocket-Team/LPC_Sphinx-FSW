@@ -1,5 +1,5 @@
 #include "kalman_gps.h"
-#include "kalman_utils.h"
+#include <kalman_utils.h>
 #include <math.h>
 
 #define EARTH_RADIUS_M 6371000.0

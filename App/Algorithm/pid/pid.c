@@ -1,6 +1,6 @@
 #include "pid.h"
-#include "quaternion.h"
-#include "declareFunctions.h"
+#include <quaternion.h>
+#include <declareFunctions.h>
 
 
 PID_state make_pid_state(const PID_config config) {

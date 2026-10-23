@@ -1,5 +1,5 @@
 #include "alg_radio_send.h"
-#include "sphinx_data.h"
+#include <sphinx_data.h>
 #include <math.h>
 
 
@@ -27,7 +27,7 @@ void packetize_sensor_data(SphinxData *data, sensor_data_telemetry *packet){
     packet->tvc_y_deg = data->controller_output->tvc_y_deg;    //degrees
     packet->tvc_z_deg = data->controller_output->tvc_z_deg;    //degrees
     
-    packet->temp = data->fc_health->power_board_core_temp * 255 / 64;   // temp = power board core temp (C) * 255 / 64 TODO: Get from main board, ask jieruei
+    packet->core_temp = data->fc_health->power_board_core_temp * 255 / 64;   // temp = power board core temp (C) * 255 / 64 TODO: Get from main board, ask jieruei
 
 }
 

@@ -1,8 +1,8 @@
 #include "alg_altimeter_read.h"
-#include "sphinx_io.h"
+#include <sphinx_io.h>
 #include <platform_runtime.h>
-#include "sphinx_data.h"
-#include "LinearAlgebra/declareFunctions.h"
+#include <sphinx_data.h>
+#include <declareFunctions.h>
 #include <time.h>
 
 

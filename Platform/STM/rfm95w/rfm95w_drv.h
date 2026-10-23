@@ -3,14 +3,17 @@
 
 #include <stdbool.h>
 #include <stdint.h>
-#include "sphinx_io.h"
+#include <sphinx_io.h>
+#include <rfm95w.h>
 
-// entrypoint into rfm95w driver, with abstractions for initialization and reading
+int8_t rfm95w_calibrate();
 
-int8_t rfm95w_config(); 
 
-// TODO: Turn on shared mode between FSK and LoRa be setting 0x01 OPMODE's 6th bit to 1
-int8_t rfm95w_read_altitude(0x3C); 
-// 
+int8_t RadioConfig(/* RX/TX MODE, PINS, FREQUENCY */);
+int8_t RadioGetHealth(FC_Health* health);
+
+void RadioTransmit(uint8_t* data, uint16_t len);
+
+void RadioReceive(uint8_t* data, uint16_t len);
 
 #endif

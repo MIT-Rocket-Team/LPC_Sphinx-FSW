@@ -186,12 +186,16 @@ C_INCLUDES =  \
 -IMiddlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F \
 -IPlatform/STM \
 -IPlatform/STM/rfm95w \
+-IPlatform/STM/rfm95w/ground \
+-IPlatform/STM/rfm95w/rocket \
 -IPlatform/STM/bmp5 \
 -IPlatform/STM/State \
 -IPlatform/STM/vl53l1x \
 -IShared/Algorithm \
 -IShared/IO \
 -IShared/State \
+-IApp/Algorithm/fc_temp \
+-IApp/Algorithm/radio_send \
 -IApp/Algorithm/altimeter \
 -IApp/Algorithm/pid \
 -IApp/config \

@@ -96,6 +96,8 @@ C_INCLUDES = \
 -IShared/Algorithm \
 -IShared/IO \
 -IShared/State \
+-IApp/Algorithm/fc_temp \
+-IApp/Algorithm/radio_send \
 -IApp/Algorithm/altimeter \
 -IApp/Algorithm/pid \
 -IApp/Algorithm/kalman_accel \

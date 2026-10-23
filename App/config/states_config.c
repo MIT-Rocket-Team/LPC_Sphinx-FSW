@@ -1,11 +1,11 @@
 #include "states_config.h"
-#include "alg_altimeter_read.h"
-#include "alg_generic_pid_update.h"
-#include "config.h"
-#include "kalman_accel.h"
-#include "sphinx_data.h"
-#include "kalman_gps.h"
-#include "alg_temp_read.h"
+#include <alg_altimeter_read.h>
+#include <alg_generic_pid_update.h>
+#include <config.h>
+#include <kalman_accel.h>
+#include <sphinx_data.h>
+#include <kalman_gps.h>
+#include <alg_health_check.h>
 
 
 // algorithms (may need to move to separate file)
@@ -14,7 +14,7 @@ Algorithm alg_some_pid;
 Algorithm alg_altimeter_pid; 
 Algorithm alg_kalman_accel; 
 Algorithm alg_kalman_gps;
-Algorithm alg_radio_temp_read;
+Algorithm alg_board_health_check;
 
 kalman_state ekf_state;
 
@@ -24,7 +24,7 @@ State idle_state = {
         &alg_altim_read,
         &alg_kalman_accel,
         &alg_kalman_gps,
-        &alg_radio_temp_read
+        &alg_board_health_check
     },
     .algorithm_count = 4, 
     .alg_enabled = 0xFF, 
@@ -37,7 +37,7 @@ State flight_state = {
         &alg_altim_read,
         &alg_kalman_accel,
         &alg_kalman_gps,
-        &alg_radio_temp_read
+        &alg_board_health_check
     },
     .algorithm_count = 4, 
     .alg_enabled = 0xFF, 
@@ -47,7 +47,7 @@ State flight_state = {
 void state_setup(PlatformRuntime *runtime) {
     // init algorithms
     alt_read_init(&alg_altim_read); 
-    radio_temp_read_init(&alg_radio_temp_read);
+    health_check_init(&alg_board_health_check);
 
     // Init Kalman filter
     init_kalman_state(&ekf_state, sphinx_data.state_est);

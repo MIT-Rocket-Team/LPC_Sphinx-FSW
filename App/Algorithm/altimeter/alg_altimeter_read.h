@@ -1,7 +1,7 @@
 #ifndef __ALG_ALTIMETER_READ_H__
 #define __ALG_ALTIMETER_READ_H__
 
-#include "algorithm.h"
+#include <algorithm.h>
 
 void alt_read_init(Algorithm* alg); 
 

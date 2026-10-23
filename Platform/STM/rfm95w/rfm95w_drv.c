@@ -1,11 +1,10 @@
 #include "rfm95w_drv.h"
 #include "rfm95w.h"
-#include "sphinx_io.h"
+#include <sphinx_io.h>
 #include <stdint.h>
 
 int8_t rfm95w_calibrate()
 {
-    double altitude_sum = 0.0;
 
     FC_Health readings = {0}; 
 
@@ -14,7 +13,7 @@ int8_t rfm95w_calibrate()
 }
 
 
-int8_t rfm95w_config() {
+int8_t RadioConfig(/* RX/TX MODE, PINS, FREQUENCY */) { // TODO: Configure properly, will have to figure out how to set up four radio structure
 
     int8_t status; 
     HAL_Delay(100);
@@ -29,22 +28,14 @@ int8_t rfm95w_config() {
 }
 
 
+int8_t RadioGetHealth(FC_Health* health){
+    health->power_board_core_temp = rfm95w_read_temp(); // TODO: Write this function in rfm95w.c: read register 0x3C stuff (FSK shared mode with LoRa)
+} 
 
-int8_t rfm95w_read_altitude(FC_Health* readings) {
-    int8_t status = rfm95w_get_sensor_data(&rfm95w_sensor_data, &rfm95w_osr_odr_config, &rfm95w_io);
-    
-    if (status != 0) return status; 
-    // convert pressure and temperature -> altitude
-    // this code uses the hypsometric formula
-    // rfm95w_altitude = (
-    //     (pow(
-    //         (101325.0 / rfm95w_sensor_data.pressure),
-    //         0.1902
-    //     )-1)
-    //     * (rfm95w_sensor_data.temperature + 273.15)
-    // ) / 0.0065;
-    
+void RadioTransmit(uint8_t* data, uint16_t len) {
+    rfm95w_send(data, len); 
+}
 
-    readings->power_board_core_temp = 0; 
-    return 0; 
+void RadioReceive(uint8_t* data, uint16_t len) {
+    rfm95w_receive(data, len); 
 }

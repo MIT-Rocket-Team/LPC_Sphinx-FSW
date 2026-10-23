@@ -4,12 +4,12 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stddef.h>
-#include "sphinx_data.h"
+#include <sphinx_data.h>
 
-// all io declarations
+// all io declarations, struct of function pointers for the platform runtime to use
 typedef struct {
-    int8_t radio_status;
-    int8_t (*radio_mcu_temp_read)(FC_Health* temp);
+    int8_t (*radio_init)(); // Configure function in driver
+    int8_t (*health_check)(FC_Health* health); // RadioGetHealth function in driver
 
     int8_t (*altimeter_init)(); 
     int8_t (*altimeter_read)(AltimeterReadings* readings); 
@@ -19,8 +19,6 @@ typedef struct {
 
     int8_t (*sd_init)(); 
     int8_t (*sd_write)(char* str); 
-    
-
     
 } SphinxIO; 
 
