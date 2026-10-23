@@ -16,7 +16,7 @@ OS := $(shell uname -s 2>/dev/null || echo Windows_NT)
 NAME = sphinx-fc-firm-v2
 
 # OS-specific target extensions and commands
-ifeq ($(findstring Windows_NT,$(OS)),Windows_NT)
+ifneq ($(filter Windows_NT MINGW% MSYS% CYGWIN%,$(OS)),)
     TARGET  := $(NAME).exe
     RM      := del /Q /S
     MKDIR   := mkdir
@@ -90,6 +90,7 @@ SZ = size
 C_DEFS = \
 $(PLATFORM_DEF) \
 -DSIM \
+-DDISABLE_LINK \
 
 # C includes (Targeting Platform/Host instead of Platform/STM)
 C_INCLUDES = \
@@ -106,6 +107,7 @@ C_INCLUDES = \
 -IApp/config \
 -IApp/data \
 -IPlatform/Host \
+-IPlatform/Host/interface \
 -IPlatform/Host/State \
 -IEmbeddedLapack \
 -IEmbeddedLapack/LinearAlgebra \
@@ -128,6 +130,9 @@ CFLAGS += -Wno-unused-function -Wno-address
 # LDFLAGS
 #######################################
 LIBS = -lm
+ifneq ($(filter Windows_NT MINGW% MSYS% CYGWIN%,$(OS)),)
+    LIBS += -lws2_32
+endif
 LIBDIR = 
 ifeq ($(OS),Darwin)
     # Apple ld64
@@ -153,10 +158,10 @@ all: $(BUILD_DIR)/$(TARGET)
 OBJECTS = $(addprefix $(BUILD_DIR)/,$(notdir $(C_SOURCES:.c=.o)))
 vpath %.c $(sort $(dir $(C_SOURCES)))
 
-$(BUILD_DIR)/%.o: %.c Makefile | $(BUILD_DIR)
+$(BUILD_DIR)/%.o: %.c host.mk | $(BUILD_DIR)
 	$(CC) -c $(CFLAGS) $< -o $@
 
-$(BUILD_DIR)/$(TARGET): $(OBJECTS) Makefile
+$(BUILD_DIR)/$(TARGET): $(OBJECTS) host.mk
 	$(CC) $(OBJECTS) $(LDFLAGS) -o $@
 	$(SZ) $@
 
