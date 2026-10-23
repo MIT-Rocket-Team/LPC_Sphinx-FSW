@@ -5,6 +5,7 @@
 #include "kalman_accel.h"
 #include "sphinx_data.h"
 #include "kalman_gps.h"
+#include "alg_temp_read.h"
 
 
 // algorithms (may need to move to separate file)
@@ -13,6 +14,7 @@ Algorithm alg_some_pid;
 Algorithm alg_altimeter_pid; 
 Algorithm alg_kalman_accel; 
 Algorithm alg_kalman_gps;
+Algorithm alg_radio_temp_read;
 
 kalman_state ekf_state;
 
@@ -21,9 +23,10 @@ State idle_state = {
     .algorithms = {
         &alg_altim_read,
         &alg_kalman_accel,
-        &alg_kalman_gps
+        &alg_kalman_gps,
+        &alg_radio_temp_read
     },
-    .algorithm_count = 3, 
+    .algorithm_count = 4, 
     .alg_enabled = 0xFF, 
     .state_id = STATE_IDLE
 };
@@ -33,9 +36,10 @@ State flight_state = {
     .algorithms = {
         &alg_altim_read,
         &alg_kalman_accel,
-        &alg_kalman_gps
+        &alg_kalman_gps,
+        &alg_radio_temp_read
     },
-    .algorithm_count = 3, 
+    .algorithm_count = 4, 
     .alg_enabled = 0xFF, 
     .state_id = STATE_FLIGHT
 };
@@ -43,6 +47,7 @@ State flight_state = {
 void state_setup(PlatformRuntime *runtime) {
     // init algorithms
     alt_read_init(&alg_altim_read); 
+    radio_temp_read_init(&alg_radio_temp_read);
 
     // Init Kalman filter
     init_kalman_state(&ekf_state, sphinx_data.state_est);

@@ -8,14 +8,6 @@
 
 // all io declarations
 typedef struct {
-    /* Optional radio transport. Service from one task only; see radio README.
-     * Result codes are defined in Platform/STM/rfm95w/rfm95w_drv.h.
-     * Zero radio_status means initialization succeeded. */
-    int8_t (*radio_init)();
-    int8_t (*radio_write)(const uint8_t *data, size_t length);
-    int8_t (*radio_read)(uint8_t *data, size_t capacity, size_t *length,
-                         uint16_t *sequence);
-    int8_t (*radio_poll)();
     int8_t radio_status;
     int8_t (*radio_mcu_temp_read)(FC_Health* temp);
 
