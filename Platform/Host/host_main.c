@@ -3,6 +3,7 @@
 #include "host_state_machine.h"
 #include "states_config.h"
 #include "host_io.h"
+#include "sim_link.h"
 #include <stdio.h>
 
 int main() {
@@ -47,9 +48,32 @@ int main() {
 
     host_state_machine_request_transition(&host_sm, &idle_state); 
 
-    // TODO: instead of ticking independently using a while loop, you could also loop once every "tick" from an external program if you'd like
-    while (1) {
-        loop_host_state_machine(&host_sm); 
-    }
+
+    #ifdef DISABLE_LINK
+        while (true) {
+            loop_host_state_machine(&host_sm); 
+        }
+    #else
+
+
+        // the simulator drives our clock, so there is nothing to do until it connects
+        if (!sim_link_init(0)) return 1; 
+
+        // one iteration == one simulator tick: block for the sensors the sim sends,
+        // run the state machine over them, then send back what we decided
+        while (sim_link_recv_state()) {
+            loop_host_state_machine(&host_sm); 
+
+            State* cur = host_state_machine_get_state(&host_sm); 
+            FcToSimPacket* cmd = sim_link_command(); 
+            cmd->state_id = (cur != NULL) ? cur->state_id : 0; 
+
+            if (!sim_link_send_command()) break; 
+        }
+
+        sim_link_shutdown(); 
+
+    #endif
+    return 0; 
 
 }
