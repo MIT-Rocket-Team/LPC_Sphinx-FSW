@@ -88,6 +88,7 @@ int main(void) {
         sphinx_data.imu_readings->accel_mg[0] = -1000;       // level, at rest (same convention as test_kalman_accel)
         sphinx_data.imu_readings->accel_mg[1] = 0;
         sphinx_data.imu_readings->accel_mg[2] = 0;
+        sphinx_data.imu_readings->available = true;
         alg_kalman_accel.loop(&alg_kalman_accel, &rt);
         feed(0, 500, 1);
     }

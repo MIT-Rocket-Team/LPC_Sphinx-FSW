@@ -11,12 +11,6 @@ typedef struct {
     // uint8_t min_sats;              // ignore fixes with fewer satellites
 } KalmanGpsConfig;
 
-// typedef struct {
-//     kalman_state *ekf;             // shared filter
-//     double lat0_deg, lon0_deg;     // local origin = first good fix
-//     bool origin_set;
-// } KalmanGpsContext;
-
 void gps_read_init(Algorithm *alg, kalman_state* state, const KalmanGpsConfig *config, GpsReadings *readings);
 
 void gps_read_start(Algorithm *self, PlatformRuntime *runtime);

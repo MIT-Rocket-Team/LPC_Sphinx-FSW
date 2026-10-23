@@ -29,6 +29,7 @@ static void feed(int32_t ax, int32_t ay, int32_t az, int n) {
         sphinx_data.imu_readings->accel_mg[0] = ax;
         sphinx_data.imu_readings->accel_mg[1] = ay;
         sphinx_data.imu_readings->accel_mg[2] = az;
+        sphinx_data.imu_readings->available = true;
         alg_kalman_accel.loop(&alg_kalman_accel, &rt);
     }
 }

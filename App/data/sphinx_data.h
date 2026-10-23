@@ -15,16 +15,13 @@ typedef struct {
 // sensor structs
 typedef struct {
     double altitude_meters; 
-    double altitude_tof_meters; 
-    bool altitude_available; 
-    bool altitude_tof_available; // TODO: make sure to check this before incorporating into kalman filter
+    bool available; 
 } AltimeterReadings; 
 
 typedef struct {
-    int32_t accel_mg[3];     // LSM6DSO accel (milli-g), body frame
-    int32_t gyro_mdps[3];    // LSM6DSO gyro (millideg/s), body frame
-    // bool accel_fresh;     // TODO: add this back in when we have a way to check if the IMU has new data
-    // bool gyro_fresh;
+    double accel_mg[3];     // LSM6DSO accel (milli-g), body frame
+    double gyro_mdps[3];    // LSM6DSO gyro (millideg/s), body frame
+    bool available;
 } ImuReadings;
 
 typedef struct {
@@ -33,16 +30,15 @@ typedef struct {
     uint8_t fix_quality;     // NMEA GGA field 6: 0 = no fix, 1 = GPS, 2 = DGPS, 4 = RTK fixed, 5 = RTK float
     uint8_t num_sats;
     double hdop;
-    // bool fresh;              // TODO: add this back in when we have a way to check if the GPS has new data
-
+    bool available;
 } GpsReadings;
 
 typedef struct {
     int16_t magn_mg[3];  // body frame, milli-gauss
+    bool available;
 } MagnReadings;
 
 typedef struct {
-
     VehicleState *state_est;  // estimate, written by the EKF
     VehicleState *state_ref;  // setpoint, read by the controllers
 
@@ -50,7 +46,8 @@ typedef struct {
     struct control_output *controller_output; // control output, read by the EKF
     GpsReadings *gps_readings; // GPS readings, read by the EKF
     MagnReadings *magn_readings; //magnetometer readings
-    AltimeterReadings *raw_alti_readings; // Altimiter readings
+    AltimeterReadings *baro_readings;  // pressure altimeter
+    AltimeterReadings *tof_readings;   // time-of-flight altimeter
 
 } SphinxData; 
 

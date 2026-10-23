@@ -198,6 +198,7 @@ C_INCLUDES =  \
 -IApp/Algorithm/ekf_update_magn \
 -IEmbeddedLapack/LinearAlgebra \
 -IApp/Algorithm/ekf_predict \
+-IApp/Algorithm/imu \
 
 # -IEmbeddedLapack/Lapack/Include \
 # -IEmbeddedLapack/qpOASES/Header \

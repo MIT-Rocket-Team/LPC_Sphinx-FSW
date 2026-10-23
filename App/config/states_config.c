@@ -77,7 +77,7 @@ void state_setup(PlatformRuntime *runtime) {
     accel_read_init(&alg_kalman_accel, &ekf_state, &kalman_accel_config, sphinx_data.controller_output); // Note: PID needs to be implemented
     gps_read_init(&alg_kalman_gps, &ekf_state, &kalman_gps_config, sphinx_data.gps_readings);
     magn_read_init(&alg_kalman_magn, &ekf_state, &kalman_magn_config, sphinx_data.magn_readings);
-    altim_read_init(&alg_kalman_alt, &ekf_state, &kalman_altim_config, sphinx_data.raw_alti_readings);  
+    altim_read_init(&alg_kalman_alt, &ekf_state, &kalman_altim_config, sphinx_data.baro_readings);  
 
     // more setup if we'd like (ie. global state)
 }

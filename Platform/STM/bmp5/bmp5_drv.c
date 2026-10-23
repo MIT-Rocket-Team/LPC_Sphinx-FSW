@@ -81,7 +81,6 @@ int8_t bmp5_read_altitude(AltimeterReadings* readings) {
     bmp5_altitude = 44330.0 * (1.0 - pow((bmp_sensor_data.pressure / 101325.0), 0.1902));
 
     readings->altitude_meters = bmp5_altitude - bmp5_cal_zero; 
-    readings->altitude_available = true; 
 
     return 0; 
 }

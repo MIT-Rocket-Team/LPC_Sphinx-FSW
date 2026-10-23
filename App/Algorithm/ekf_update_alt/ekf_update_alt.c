@@ -28,8 +28,8 @@ void altim_read_loop(Algorithm *self, PlatformRuntime *runtime) {
     AltimeterReadings* altim_reading = (AltimeterReadings*)self->params;
 
     // make sure only reading once
-    if (altim_reading == NULL || !altim_reading->altitude_available) return;
-    altim_reading->altitude_available = false;
+    if (altim_reading == NULL || !altim_reading->available) return;
+    altim_reading->available = false;
 
 
     double y_k[1] = {altim_reading->altitude_meters};

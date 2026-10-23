@@ -29,8 +29,10 @@ void alt_read_loop(Algorithm *self, PlatformRuntime *runtime) {
     // #endif
     // TODO: may need to separate if they have separate timings
 
-    runtime->io->altimeter_read(sphinx_data.raw_alti_readings); 
-    runtime->io->altimeter_tof_read(sphinx_data.raw_alti_readings); 
+    if (runtime->io->altimeter_read && runtime->io->altimeter_read(sphinx_data.baro_readings) == 0)
+       sphinx_data.baro_readings->available = true;
+   if (runtime->io->altimeter_tof_read && runtime->io->altimeter_tof_read(sphinx_data.tof_readings) == 0)
+       sphinx_data.tof_readings->available = true;
     
     // #ifdef FREERTOS_ENABLED
     //     // osMutexRelease(sphinx_sensors.data_rw_lock); 

@@ -28,11 +28,11 @@ void accel_read_loop(Algorithm *self, PlatformRuntime *runtime) {
     struct control_output* controller_output = (struct control_output*)self->params;
 
     ImuReadings* imu = sphinx_data.imu_readings;
-    // if (!imu->accel_fresh) return;
-    int32_t* accel_lsm_new = imu->accel_mg;
-    // imu->accel_fresh = false;
-    
 
+    if (!imu->available) return;     // make sure you only read once
+    imu->available = false;
+    double* accel_lsm_new = imu->accel_mg;
+    
     // convert milliG -> G -> acceleration
     double accel_lsm[3] = {
         accel_lsm_new[0] / 1000.0 * GRAVITY_ACCEL, 

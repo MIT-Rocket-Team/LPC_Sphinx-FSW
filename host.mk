@@ -112,6 +112,7 @@ C_INCLUDES = \
 -IEmbeddedLapack \
 -IEmbeddedLapack/LinearAlgebra \
 -IApp/Algorithm/ekf_predict \
+-IApp/Algorithm/imu \
 
 # Compile gcc flags
 CFLAGS += $(C_DEFS) $(C_INCLUDES) $(OPT) -Wall -fdata-sections -ffunction-sections
