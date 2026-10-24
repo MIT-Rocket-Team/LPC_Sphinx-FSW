@@ -250,6 +250,7 @@ typedef struct
 	GPIO_TypeDef *reset_port;
 	uint16_t reset_pin;
 	RHMode mode;
+	float frequency;
 	uint16_t cad_timeout;
 	char tx_header_to;
 } RF95_Radio;

@@ -1,12 +1,6 @@
 #include "host_io.h"
-#include "sim_link.h"
+#include <sim_link.h>
 #include <stdio.h>
-
-
-int8_t mcu_temp_read(FC_Health* temp) {
-    printf("mcu temp reading...\r\n"); 
-    return 0; 
-}
 
 int8_t altimeter_init() {
     printf("altimeter init\r\n"); 

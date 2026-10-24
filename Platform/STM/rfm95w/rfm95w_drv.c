@@ -28,14 +28,14 @@ int8_t RadioConfig(/* RX/TX MODE, PINS, FREQUENCY */) { // TODO: Configure prope
 }
 
 
-int8_t RadioGetHealth(FC_Health* health){
-    health->power_board_core_temp = rfm95w_read_temp(); // TODO: Write this function in rfm95w.c: read register 0x3C stuff (FSK shared mode with LoRa)
+int8_t RadioGetTemp(FC_Health* health){
+    health->power_board_core_temp = rfm95w_read_temp();
 } 
 
-void RadioTransmit(uint8_t* data, uint16_t len) {
-    rfm95w_send(data, len); 
+void RadioTransmit(Radio* radio, uint8_t* data, uint16_t len) {
+    RF95_send(Radio* radio, uint8_t* data, uint16_t len); 
 }
 
-void RadioReceive(uint8_t* data, uint16_t len) {
-    rfm95w_receive(data, len); 
+void RadioReceive(Radio* radio, uint8_t* data) {
+    RF95_receive(Radio* radio, uint8_t* data); 
 }

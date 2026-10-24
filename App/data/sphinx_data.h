@@ -11,7 +11,7 @@ typedef struct {
     double power_supply_voltage;
     double servo_voltage;
     double logic_voltage;
-    uint8_t health;    // health = 8-bit health indicator: GPS RTK BMP TOF LSM LIS BNO AUX
+    uint8_t overview;    // overview = 8-bit health indicator: GPS RTK BMP TOF LSM LIS BNO AUX
     uint8_t count;
 } FC_Health; 
 
@@ -100,9 +100,9 @@ typedef struct sensor_data_telemetry {
     uint8_t core_temp;		    // temp = power board core temp (C) * 255 / 64 TODO: insert proper conversion
     uint8_t batt_voltage; 	// batt_voltage = battery voltage (V) * 255 / 16
     uint8_t servo_voltage;	// servo_voltage = servo voltage (V) * 255 / 8
-
     uint8_t overview;          // overview = 8-bit health indicator: GPS RTK BMP TOF LSM LIS BNO AUX
     uint8_t count;
+
 } sensor_data_telemetry __attribute__((packed));
 
 // Telemetry readout

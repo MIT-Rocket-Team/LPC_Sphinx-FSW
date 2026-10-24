@@ -1,4 +1,4 @@
-#include "RF95_receive_A.h"
+#include "rfm95w.h"
 
 uint8_t LoRa_buff[RH_RF95_FIFO_SIZE] = {0};
 float Frequency_A = 924.0;
@@ -89,6 +89,22 @@ HAL_StatusTypeDef RF95_read_burst(RF95_Radio *radio, char reg, char* buffer, int
 	HAL_GPIO_WritePin(radio->cs_port, radio->cs_pin, GPIO_PIN_SET);
 	
 	return err;
+}
+
+uint8_t rfm95w_read_temp(RF95_Radio *radio)
+{
+	//Turn on shared FSK with LoRa mode
+	RF95_write(radio, RH_RF95_REG_01_OP_MODE, (RH_RF95_REG_01_OP_MODE | 1<<6));
+	// Read the temperature register (0x3C) and convert to degrees Celsius
+	uint8_t temp_reg = RF95_read(radio, 0x3C);
+	// 2's complement conversion
+	uint8_t temperature = temp_reg & 0x7F;
+	if (temp_reg & 0x80) {
+		temperature *= -1;
+	}
+	//Turn off shared mode back to just LoRa
+	RF95_write(radio, RH_RF95_REG_01_OP_MODE, (RH_RF95_REG_01_OP_MODE & (~(1<<6))));
+	return temperature;
 }
 
 

@@ -10,10 +10,10 @@ int8_t rfm95w_calibrate();
 
 
 int8_t RadioConfig(/* RX/TX MODE, PINS, FREQUENCY */);
-int8_t RadioGetHealth(FC_Health* health);
+int8_t RadioGetTemp(FC_Health* health);
 
 void RadioTransmit(uint8_t* data, uint16_t len);
 
-void RadioReceive(uint8_t* data, uint16_t len);
+void RF95_receive(Radio* radio, uint8_t* data); 
 
 #endif

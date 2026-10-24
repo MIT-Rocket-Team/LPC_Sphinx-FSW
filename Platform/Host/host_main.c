@@ -26,8 +26,6 @@ int main() {
 
     // some other methods we have to implement for IO
     SphinxIO io = {
-        .mcu_temp_read = mcu_temp_read,
-
         .altimeter_init = altimeter_init,
         .altimeter_read = altimeter_read, 
         

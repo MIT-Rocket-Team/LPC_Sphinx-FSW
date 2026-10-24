@@ -3,10 +3,10 @@
 
 #include <algorithm.h>
 
-void radio_health_check_init(Algorithm* alg); 
+void health_check_init(Algorithm* alg); 
 
-void radio_health_check_start(Algorithm *self, PlatformRuntime *runtime); 
-void radio_health_check_loop(Algorithm *self, PlatformRuntime *runtime); 
-void radio_health_check_stop(Algorithm *self, PlatformRuntime *runtime); 
+void health_check_start(Algorithm *self, PlatformRuntime *runtime); 
+void health_check_loop(Algorithm *self, PlatformRuntime *runtime); 
+void health_check_stop(Algorithm *self, PlatformRuntime *runtime); 
 
 #endif

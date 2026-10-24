@@ -18,7 +18,13 @@ void health_check_start(Algorithm *self, PlatformRuntime *runtime) {}
 
 void health_check_loop(Algorithm *self, PlatformRuntime *runtime) {
 
-    runtime->io->health_check(sphinx_data.fc_health); 
+    runtime->io->health_check_temp(sphinx_data.fc_health); 
+
+    // Change based on correct parameters
+    runtime->io->health_check_power_supply_voltage(sphinx_data.fc_health); 
+    runtime->io->health_check_servo_voltage(sphinx_data.fc_health); 
+    runtime->io->health_check_logic_voltage(sphinx_data.fc_health); 
+    runtime->io->health_check_overview(sphinx_data.fc_health); 
     
 }
 

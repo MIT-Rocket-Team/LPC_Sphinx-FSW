@@ -1,0 +1,1 @@
+#include "RX_Gnd.h"//TODO: setup specific pins for gnd board depending on RX and TX, and set frequency
