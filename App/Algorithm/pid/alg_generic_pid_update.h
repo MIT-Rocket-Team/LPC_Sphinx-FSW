@@ -22,6 +22,7 @@ typedef struct {
     double output_min;
     double output_max;
     double tilt_L;
+    double dt;
 } PID_config;
 
 // Single-loop dynamic state
@@ -34,38 +35,47 @@ typedef struct {
     double prevOutput;
 } PID_state;
 
-// Writable state memory across all 6 axes
-typedef struct {
-    PID_state alt_pid_state;
-    PID_state y_pos_pid_state;
-    PID_state z_pos_pid_state;
-    PID_state y_tilt_state;
-    PID_state z_tilt_state;
-    PID_state roll_state;
-} PID_context;
+// // Writable state memory across all 6 axes
+// typedef struct {
+//     PID_state alt_pid_state;
+//     PID_state y_pos_pid_state;
+//     PID_state z_pos_pid_state;
+//     PID_state y_tilt_state;
+//     PID_state z_tilt_state;
+//     PID_state roll_state;
+// } PID_context;
 
-// Read-only configurations for all 6 control axes
-typedef struct {
-    PID_config alt_config;
-    PID_config y_pos_config;
-    PID_config z_pos_config;
-    PID_config y_tilt_config;
-    PID_config z_tilt_config;
-    PID_config roll_config;
-    struct system_characteristics chars;
-} PID_configs;
+// // Read-only configurations for all 6 control axes
+// typedef struct {
+//     PID_config alt_config;
+//     PID_config y_pos_config;
+//     PID_config z_pos_config;
+//     PID_config y_tilt_config;
+//     PID_config z_tilt_config;
+//     PID_config roll_config;
+//     struct system_characteristics chars;
+// } PID_configs;
 
 // Dynamic runtime sensor, reference, and output pointers
-typedef struct {
-    const VehicleState* state_ref;
-    const VehicleState* state_est;
-    const LPF_state* lpf_data;
-    struct control_output* output;
-    double dt;
-} PID_params;
+// typedef struct {
+//     const VehicleState* state_ref;
+//     const VehicleState* state_est;
+//     const LPF_state* lpf_data;
+//     struct control_output* output;
+//     double dt;
+// } PID_params;
+
+double pid_update(
+    PID_state* pid_state,
+    const PID_config* config,
+    double error,
+    PID_DerivMode deriv_mode,
+    const double* deriv_ptr,
+    double output_scale_factor
+);
 
 // Framework Lifecycle Declarations
-void generic_pid_update_init(Algorithm *alg, PID_config *config, PID_params *params);
+void generic_pid_update_init(Algorithm *alg, PID_config *config, PID_state *state);
 void generic_pid_update_start(Algorithm *self, PlatformRuntime *runtime);
 void generic_pid_update_loop(Algorithm *self, PlatformRuntime *runtime);
 void generic_pid_update_stop(Algorithm *self, PlatformRuntime *runtime);
