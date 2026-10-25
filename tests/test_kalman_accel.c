@@ -8,7 +8,7 @@
 #include "kalman.h"
 
 extern kalman_state ekf_state;
-extern Algorithm alg_kalman_accel;
+extern Algorithm alg_ekf_update_accel;
 
 static int8_t ok(void) { return 0; }
 static int8_t okr(AltimeterReadings *r) { (void)r; return 0; }
@@ -30,7 +30,7 @@ static void feed(int32_t ax, int32_t ay, int32_t az, int n) {
         sphinx_data.imu_readings->accel_mg[1] = ay;
         sphinx_data.imu_readings->accel_mg[2] = az;
         sphinx_data.imu_readings->available = true;
-        alg_kalman_accel.loop(&alg_kalman_accel, &rt);
+        alg_ekf_update_accel.loop(&alg_ekf_update_accel, &rt);
     }
 }
 static double tilt(void) { VehicleState *e = sphinx_data.state_est; return 2 * atan2(e->qz, e->qw) * DEG; }
@@ -44,8 +44,8 @@ static int finite_state(void) {
 int main(void) {
     // 0. wiring: params must point at the control_output struct itself
     reset(0);
-    CHECK(alg_kalman_accel.params == NULL || alg_kalman_accel.params == (const void *)sphinx_data.controller_output,
-          "params points at controller_output (params=%p, controller_output=%p)", alg_kalman_accel.params, (void *)sphinx_data.controller_output);
+    CHECK(alg_ekf_update_accel.params == NULL || alg_ekf_update_accel.params == (const void *)sphinx_data.controller_output,
+          "params points at controller_output (params=%p, controller_output=%p)", alg_ekf_update_accel.params, (void *)sphinx_data.controller_output);
 
     // 1. level + level reading -> stays level, no NaN, quaternion stays unit length
     reset(0); feed(-1000, 0, 0, 50);

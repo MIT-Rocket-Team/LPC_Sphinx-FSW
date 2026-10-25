@@ -11,8 +11,8 @@
 #include "quaternion.h"
 
 extern kalman_state ekf_state;
-extern Algorithm alg_kalman_magn;
-extern Algorithm alg_kalman_accel;
+extern Algorithm alg_ekf_update_magn;
+extern Algorithm alg_ekf_update_accel;
 
 static int8_t ok(void) { return 0; }
 static int8_t okr(AltimeterReadings *r) { (void)r; return 0; }
@@ -43,7 +43,7 @@ static void feed(double heading_deg, double field_mgauss, int n) {
             double b = (Q[0*3+i] * r_N[0] + Q[1*3+i] * r_N[1] + Q[2*3+i] * r_N[2]) / r_len;
             sphinx_data.magn_readings->magn_mg[i] = (int16_t)lround(b * field_mgauss);
         }
-        alg_kalman_magn.loop(&alg_kalman_magn, &rt);
+        alg_ekf_update_magn.loop(&alg_ekf_update_magn, &rt);
     }
 }
 static double heading(void) { return 2 * atan2(e->qx, e->qw) * DEG; }
@@ -61,7 +61,7 @@ static double max_asym(void) {
 int main(void) {
     // 1. wiring
     reset(0);
-    CHECK(alg_kalman_magn.params == (const void *)sphinx_data.magn_readings, "params points at magn_readings");
+    CHECK(alg_ekf_update_magn.params == (const void *)sphinx_data.magn_readings, "params points at magn_readings");
 
     // 2. level + matching reading -> stays level, unit quaternion, no NaN
     reset(0); feed(0, 500, 50);
@@ -89,7 +89,7 @@ int main(void) {
         sphinx_data.imu_readings->accel_mg[1] = 0;
         sphinx_data.imu_readings->accel_mg[2] = 0;
         sphinx_data.imu_readings->available = true;
-        alg_kalman_accel.loop(&alg_kalman_accel, &rt);
+        alg_ekf_update_accel.loop(&alg_ekf_update_accel, &rt);
         feed(0, 500, 1);
     }
     CHECK(fabs(heading()) < 1.0, "accel+magn correct 20 deg heading error: heading now %.2f deg", heading());

@@ -11,9 +11,9 @@ typedef struct {
     // uint8_t min_sats;              // ignore fixes with fewer satellites
 } KalmanGpsConfig;
 
-void gps_read_init(Algorithm *alg, kalman_state* state, const KalmanGpsConfig *config, GpsReadings *readings);
+void gps_update_init(Algorithm *alg, kalman_state* state, const KalmanGpsConfig *config, GpsReadings *readings);
 
-void gps_read_start(Algorithm *self, PlatformRuntime *runtime);
-void gps_read_loop(Algorithm *self, PlatformRuntime *runtime);
-void gps_read_stop(Algorithm *self, PlatformRuntime *runtime);
+void gps_update_start(Algorithm *self, PlatformRuntime *runtime);
+void gps_update_loop(Algorithm *self, PlatformRuntime *runtime);
+void gps_update_stop(Algorithm *self, PlatformRuntime *runtime);
 #endif

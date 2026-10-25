@@ -1,5 +1,6 @@
 #include "states_config.h"
-#include "alg_altimeter_read.h"
+#include "read_alt.h"
+#include "read_imu.h"
 #include "alg_generic_pid_update.h"
 #include "config.h"
 #include "ekf_update_gps.h"
@@ -11,25 +12,31 @@
 
 
 // algorithms (may need to move to separate file)
-Algorithm alg_altim_read; 
-Algorithm alg_some_pid; 
-Algorithm alg_altimeter_pid; 
-Algorithm alg_kalman_accel; 
-Algorithm alg_kalman_gps;
-Algorithm alg_kalman_magn;
-Algorithm alg_kalman_alt;
-Algorithm ekf_predict;
+Algorithm alg_read_alt;
+Algorithm alg_read_imu;
+Algorithm alg_read_gps;
+Algorithm alg_read_magn;
+Algorithm alg_some_pid;
+Algorithm alg_altimeter_pid;
+Algorithm alg_ekf_update_accel;
+Algorithm alg_ekf_update_gps;
+Algorithm alg_ekf_update_magn;
+Algorithm alg_ekf_update_alt;
+Algorithm alg_ekf_predict;
 
 kalman_state ekf_state;
-EkfPredictParams ekf_predict_params; 
+EkfPredictParams ekf_predict_params;
+AltReadParams alt_read_params;
+AltLpfState alt_lpf_state;
+ImuLpfState imu_lpf_state;
 
 State idle_state = {
     // ONLY READ ON IDLE STATE
     .algorithms = {
-        &alg_altim_read
+        &alg_read_alt
     },
     .algorithm_count = 1, 
-    .alg_enabled = 0xFF, 
+    .alg_enabled = 0xFFF, 
     .state_id = STATE_IDLE
 };
 
@@ -37,25 +44,33 @@ State idle_state = {
 State flight_state = {
     .algorithms = {
         // SENSOR READS FIRST
-        &alg_altim_read,
+        &alg_read_alt,
+        &alg_read_imu,
+        &alg_read_magn,
+        &alg_read_gps,
 
         // PREDICT BEFORE UPDATE
-        &ekf_predict,
+        &alg_ekf_predict,
 
         // UPDATES
-        &alg_kalman_accel,
-        &alg_kalman_magn,
-        &alg_kalman_gps,
-        &alg_kalman_alt
+        &alg_ekf_update_accel,
+        &alg_ekf_update_magn,
+        &alg_ekf_update_gps,
+        &alg_ekf_update_alt
     },
-    .algorithm_count = 6, 
-    .alg_enabled = 0xFF, 
+    .algorithm_count = 9, 
+    .alg_enabled = 0xFFF, 
     .state_id = STATE_FLIGHT
 };
 
 void state_setup(PlatformRuntime *runtime) {
-    // init algorithms
-    alt_read_init(&alg_altim_read); 
+    // init read algorithms
+    alt_lpf_state = (AltLpfState){0};
+    imu_lpf_state = (ImuLpfState){0};
+    alt_read_params.baro = sphinx_data.baro_readings;
+    alt_read_params.tof  = sphinx_data.tof_readings;
+    alt_read_init(&alg_read_alt, &alt_read_params,  &alt_lpf_config, &alt_lpf_state);
+    imu_read_init(&alg_read_imu, sphinx_data.imu_readings, &imu_lpf_config, &imu_lpf_state);
 
     // Init Kalman filter
     init_kalman_state(&ekf_state, sphinx_data.state_est);
@@ -66,18 +81,18 @@ void state_setup(PlatformRuntime *runtime) {
 
     for (int i = 0; i < 9; i++) ekf_state.covariance[i * 9 + i] = kalman_initial_cov_diag[i];
     // init predict
-    ekf_predict_init(&ekf_predict, &ekf_state, &ekf_predict_config, &ekf_predict_params);
+    ekf_predict_init(&alg_ekf_predict,&ekf_state, &ekf_predict_config, &ekf_predict_params);
 
     // init pid
     // TODO: this is just a mockup of how this will look like
     generic_pid_update_init(&alg_some_pid, NULL, NULL); 
     generic_pid_update_init(&alg_altimeter_pid, &altitude_controller_configs, NULL); 
 
-    // init algs
-    accel_read_init(&alg_kalman_accel, &ekf_state, &kalman_accel_config, sphinx_data.controller_output); // Note: PID needs to be implemented
-    gps_read_init(&alg_kalman_gps, &ekf_state, &kalman_gps_config, sphinx_data.gps_readings);
-    magn_read_init(&alg_kalman_magn, &ekf_state, &kalman_magn_config, sphinx_data.magn_readings);
-    altim_read_init(&alg_kalman_alt, &ekf_state, &kalman_altim_config, sphinx_data.baro_readings);  
+    // init update algs
+    accel_update_init(&alg_ekf_update_accel, &ekf_state, &kalman_accel_config, sphinx_data.controller_output); // Note: PID needs to be implemented
+    gps_update_init(&alg_ekf_update_gps, &ekf_state, &kalman_gps_config, sphinx_data.gps_readings);
+    magn_update_init(&alg_ekf_update_magn, &ekf_state, &kalman_magn_config, sphinx_data.magn_readings);
+    alt_update_init(&alg_ekf_update_alt,&ekf_state, &kalman_altim_config, sphinx_data.baro_readings);  
 
     // more setup if we'd like (ie. global state)
 }

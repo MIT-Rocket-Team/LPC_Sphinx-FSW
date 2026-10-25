@@ -97,7 +97,7 @@ C_INCLUDES = \
 -IShared/Algorithm \
 -IShared/IO \
 -IShared/State \
--IApp/Algorithm/altimeter \
+-IApp/Algorithm/read_alt \
 -IApp/Algorithm/pid \
 -IApp/Algorithm/ekf_update_accel \
 -IApp/Algorithm/ekf_update_alt \

@@ -66,3 +66,12 @@ const EkfPredictConfig ekf_predict_config = {
 const KalmanAltimConfig kalman_altim_config = {
     .config = &kalman_conf
 };
+
+const AltLpfConfig alt_lpf_config = {
+    .alpha = 0.49 //TODO tune (these numbers are from claude, redo them later)
+};
+
+const ImuLpfConfig imu_lpf_config = {
+    .accel_alpha = 0.66,
+    .gyro_alpha = 0.79 //TODO tune
+};

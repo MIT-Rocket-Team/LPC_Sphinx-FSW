@@ -7,7 +7,7 @@
 #include "kalman.h"
 
 extern kalman_state ekf_state;
-extern Algorithm alg_kalman_alt;
+extern Algorithm alg_ekf_update_alt;
 
 static int8_t ok(void) { return 0; }
 static int8_t okr(AltimeterReadings *r) { (void)r; return 0; }
@@ -23,13 +23,13 @@ static void reset(void) {
     *sphinx_data.baro_readings = (AltimeterReadings){0};
     e = sphinx_data.state_est;
 }
-static void baro(double m) { sphinx_data.baro_readings->altitude_meters = m; sphinx_data.baro_readings->available = true; alg_kalman_alt.loop(&alg_kalman_alt, &rt); }
+static void baro(double m) { sphinx_data.baro_readings->altitude_meters = m; sphinx_data.baro_readings->available = true; alg_ekf_update_alt.loop(&alg_ekf_update_alt, &rt); }
 
 int main(void) {
     reset();
-    CHECK(alg_kalman_alt.params == (const void *)sphinx_data.baro_readings && alg_kalman_alt.context == &ekf_state, "params = baro_readings, context = ekf_state");
+    CHECK(alg_ekf_update_alt.params == (const void *)sphinx_data.baro_readings && alg_ekf_update_alt.context == &ekf_state, "params = baro_readings, context = ekf_state");
 
-    reset(); sphinx_data.baro_readings->altitude_meters = 10; alg_kalman_alt.loop(&alg_kalman_alt, &rt);
+    reset(); sphinx_data.baro_readings->altitude_meters = 10; alg_ekf_update_alt.loop(&alg_ekf_update_alt, &rt);
     CHECK(e->px == 0, "reading not available -> ignored (px=%.3f)", e->px);
 
     reset(); baro(10);
@@ -46,8 +46,8 @@ int main(void) {
     CHECK(fabs(qn - 1) < 1e-12 && asym < 1e-12, "|q| = %.12f, P symmetric (%.2g)", qn, asym);
 
     // with predict: px-vx correlation lets the altimeter pull velocity too
-    extern Algorithm ekf_predict;
-    reset(); for (int k = 0; k < 30; k++) ekf_predict.loop(&ekf_predict, &rt);
+    extern Algorithm alg_ekf_predict;
+    reset(); for (int k = 0; k < 30; k++) alg_ekf_predict.loop(&alg_ekf_predict, &rt);
     double vx_before = e->vx; for (int k = 0; k < 5; k++) baro(0);
     CHECK(e->vx > vx_before, "after 1 s of predicted free fall, altimeter at 0 m pulls vx up: %.3f -> %.3f m/s", vx_before, e->vx);
 

@@ -11,11 +11,11 @@ typedef struct {
     // const AltimeterReadings readings;
 } KalmanAltimConfig;
 
-void altim_read_init(Algorithm* alg, kalman_state* state, const KalmanAltimConfig* altim_config, AltimeterReadings* altim_readings); 
+void alt_update_init(Algorithm* alg, kalman_state* state, const KalmanAltimConfig* altim_config, AltimeterReadings* altim_readings); 
 
-void altim_read_start(Algorithm *self, PlatformRuntime *runtime); 
-void altim_read_loop(Algorithm *self, PlatformRuntime *runtime); 
-void altim_read_stop(Algorithm *self, PlatformRuntime *runtime);
+void alt_update_start(Algorithm *self, PlatformRuntime *runtime); 
+void alt_update_loop(Algorithm *self, PlatformRuntime *runtime); 
+void alt_update_stop(Algorithm *self, PlatformRuntime *runtime);
 
 
 #endif

@@ -10,10 +10,10 @@ typedef struct {
     double r_N[3];
 } KalmanMagnConfig;
 
-void magn_read_init(Algorithm* alg, kalman_state* state, const KalmanMagnConfig* magn_config, MagnReadings* magn_readings); 
+void magn_update_init(Algorithm* alg, kalman_state* state, const KalmanMagnConfig* magn_config, MagnReadings* magn_readings); 
 
-void magn_read_start(Algorithm *self, PlatformRuntime *runtime); 
-void magn_read_loop(Algorithm *self, PlatformRuntime *runtime); 
-void magn_read_stop(Algorithm *self, PlatformRuntime *runtime);
+void magn_update_start(Algorithm *self, PlatformRuntime *runtime); 
+void magn_update_loop(Algorithm *self, PlatformRuntime *runtime); 
+void magn_update_stop(Algorithm *self, PlatformRuntime *runtime);
 
 #endif

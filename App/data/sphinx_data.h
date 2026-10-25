@@ -15,12 +15,15 @@ typedef struct {
 // sensor structs
 typedef struct {
     double altitude_meters; 
+    double altitude_filtered_m;
     bool available; 
 } AltimeterReadings; 
 
 typedef struct {
     double accel_mg[3];     // LSM6DSO accel (milli-g), body frame
     double gyro_mdps[3];    // LSM6DSO gyro (millideg/s), body frame
+    double accel_filtered_mg[3];  //after LPF
+    double gyro_filtered_mdps[3]; //after LPF
     bool available;
 } ImuReadings;
 

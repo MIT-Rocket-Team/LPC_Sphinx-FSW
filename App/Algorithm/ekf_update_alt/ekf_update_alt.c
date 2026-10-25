@@ -5,10 +5,10 @@
 #include <math.h>
 
 
-void altim_read_init(Algorithm* alg, kalman_state* state,  const KalmanAltimConfig* altim_config, AltimeterReadings* altim_readings) {
-    alg->start = altim_read_start; 
-    alg->loop = altim_read_loop; 
-    alg->stop = altim_read_stop;
+void alt_update_init(Algorithm* alg, kalman_state* state,  const KalmanAltimConfig* altim_config, AltimeterReadings* altim_readings) {
+    alg->start = alt_update_start; 
+    alg->loop = alt_update_loop; 
+    alg->stop = alt_update_stop;
 
     alg->configs = altim_config;
     alg->context = state;
@@ -17,11 +17,11 @@ void altim_read_init(Algorithm* alg, kalman_state* state,  const KalmanAltimConf
     alg->thread_idx = 1; 
 }
 
-void altim_read_start(Algorithm *self, PlatformRuntime *runtime) {}
+void alt_update_start(Algorithm *self, PlatformRuntime *runtime) {}
 
 
 
-void altim_read_loop(Algorithm *self, PlatformRuntime *runtime) {
+void alt_update_loop(Algorithm *self, PlatformRuntime *runtime) {
     const KalmanAltimConfig* altim_config = (const KalmanAltimConfig*)self->configs;
     kalman_config* config = (kalman_config*)altim_config->config;  
     kalman_state* state = self->context;
@@ -32,7 +32,7 @@ void altim_read_loop(Algorithm *self, PlatformRuntime *runtime) {
     altim_reading->available = false;
 
 
-    double y_k[1] = {altim_reading->altitude_meters};
+    double y_k[1] = {altim_reading->altitude_filtered_m};
     double q_k[4] = {state->cur_state->qw, state->cur_state->qx, state->cur_state->qy, state->cur_state->qz}; 
 
 
@@ -153,9 +153,7 @@ void altim_read_loop(Algorithm *self, PlatformRuntime *runtime) {
 
 }
 
-
-
-void altim_read_stop(Algorithm *self, PlatformRuntime *runtime) {}
+void alt_update_stop(Algorithm *self, PlatformRuntime *runtime) {}
 
 
 

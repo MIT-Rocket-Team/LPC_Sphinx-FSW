@@ -9,12 +9,12 @@ typedef struct {
     const struct system_characteristics *chars; 
 } KalmanAccelConfig;
 
-void accel_read_init(Algorithm* alg, kalman_state* state, const KalmanAccelConfig* accel_config, struct control_output* controller_output); 
+void accel_update_init(Algorithm* alg, kalman_state* state, const KalmanAccelConfig* accel_config, struct control_output* controller_output); 
 
 
-void accel_read_start(Algorithm *self, PlatformRuntime *runtime); 
-void accel_read_loop(Algorithm *self, PlatformRuntime *runtime); 
-void accel_read_stop(Algorithm *self, PlatformRuntime *runtime);
+void accel_update_start(Algorithm *self, PlatformRuntime *runtime); 
+void accel_update_loop(Algorithm *self, PlatformRuntime *runtime); 
+void accel_update_stop(Algorithm *self, PlatformRuntime *runtime);
 
 
 #endif
