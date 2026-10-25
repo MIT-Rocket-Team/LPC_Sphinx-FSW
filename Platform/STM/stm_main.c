@@ -26,7 +26,19 @@ void stm_main(void) {
             .radio_init = RadioConfig
             .radio_transmit = RadioTransmit,
             .radio_receive = RadioReceive,
-            .health_check_temp = RadioGetTemp,
+            //tempearature sensor (channel 18) and VREFINT (channel 19), ADC3_IN18. 
+            .health_check_temp = MCUGetTemp,
+            uint32_t raw;
+
+/* if (HAL_ADC_Start(&hadc3) == HAL_OK &&
+    HAL_ADC_PollForConversion(&hadc3, 10) == HAL_OK) {
+    raw = HAL_ADC_GetValue(&hadc3);
+    HAL_ADC_Stop(&hadc3);
+
+    int32_t temp_c = __LL_ADC_CALC_TEMPERATURE(
+        3300U, raw, LL_ADC_RESOLUTION_16B);
+} */
+//TODO: Checkout main.c and stm32 documentation to see where to implement
 
             //TODO: figure out where to actually get this data
             .health_check_power_supply_voltage = MCUGetPowerSupplyVoltage, 
