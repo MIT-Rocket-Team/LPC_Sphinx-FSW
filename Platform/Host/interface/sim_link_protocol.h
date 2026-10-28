@@ -28,11 +28,14 @@
 // ---------------------------------------------------------------------------
 typedef struct {
     double   sim_time_s;        // sim clock at the start of this tick
+    double   accelerometer[3];  // m/s^2, body frame
+    double   gyroscope[3];      // rad/s, body frame
+    double   magnetometer[3];   // magnetometer direction, body frame
+    double   gps[2];             // gps position
     double   altitude_m;        // barometric altitude
     double   altitude_tof_m;    // time-of-flight altitude          
 
-    uint32_t sensor_valid;      // SIM_SENSOR_* bits
-    uint32_t sim_flags;         // SIM_FLAG_* bits
+    uint64_t sim_flags;         // SIM_FLAG_* bits
 } SimToFcPacket;
 
 // ---------------------------------------------------------------------------
@@ -48,7 +51,7 @@ typedef struct {
 // differently than expected and the structs need explicit padding members.
 
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(SimToFcPacket) == 32, "SimToFcPacket layout changed");
+_Static_assert(sizeof(SimToFcPacket) == 120, "SimToFcPacket layout changed");
 _Static_assert(sizeof(FcToSimPacket) == 4, "FcToSimPacket layout changed");
 #endif
 #endif
