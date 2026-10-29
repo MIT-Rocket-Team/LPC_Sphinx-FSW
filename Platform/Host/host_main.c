@@ -30,8 +30,18 @@ int main() {
         .altimeter_read = altimeter_read, 
         
         .altimeter_tof_init = altimeter_tof_init,
-        .altimeter_tof_read = altimeter_tof_read
-    }; 
+        .altimeter_tof_read = altimeter_tof_read,
+
+        .imu_init = imu_init,
+        .imu_read = imu_read,
+
+        .magn_init = magn_init,
+        .magn_read = magn_read,
+
+        .gps_init = gps_init,
+        .gps_read = gps_read
+    };
+
     // calls all the init() methods in io
     sphinx_io_init(&io); 
     

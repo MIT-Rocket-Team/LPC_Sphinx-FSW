@@ -3,18 +3,57 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include "drivers.h"
+
+// new vehicle state which was State in pid.h
+typedef struct {
+    double px, py, pz; // position
+    double vx, vy, vz; // velocity
+    double qw, qx, qy, qz; // quaternion
+} VehicleState;
 
 // sensor structs
 typedef struct {
     double altitude_meters; 
-    double altitude_tof_meters; 
-    bool altitude_available; 
-    bool altitude_tof_available; // TODO: make sure to check this before incorporating into kalman filter
+    double altitude_filtered_m;
+    bool available; 
 } AltimeterReadings; 
 
 typedef struct {
-    AltimeterReadings *raw_alti_readings; 
+    double accel_mg[3];     // LSM6DSO accel (milli-g), body frame
+    double gyro_mdps[3];    // LSM6DSO gyro (millideg/s), body frame
+    double accel_filtered_mg[3];  //after LPF
+    double gyro_filtered_mdps[3]; //after LPF
+    bool available;
+} ImuReadings;
+
+typedef struct {
+    double north_m;          // metres north of the origin (computed by the GPS reader)
+    double east_m;           // metres east of the origin
+    uint8_t fix_quality;     // NMEA GGA field 6: 0 = no fix, 1 = GPS, 2 = DGPS, 4 = RTK fixed, 5 = RTK float
+    uint8_t num_sats;
+    double hdop;
+    bool available;
+} GpsReadings;
+
+typedef struct {
+    int16_t magn_mg[3];  // body frame, milli-gauss
+    bool available;
+} MagnReadings;
+
+typedef struct {
+    VehicleState *state_est;  // estimate, written by the EKF
+    VehicleState *state_ref;  // setpoint, read by the controllers
+
+    ImuReadings *imu_readings; // IMU readings, read by the EKF
+    struct control_output *controller_output; // control output, read by the EKF
+    GpsReadings *gps_readings; // GPS readings, read by the EKF
+    MagnReadings *magn_readings; //magnetometer readings
+    AltimeterReadings *baro_readings;  // pressure altimeter
+    AltimeterReadings *tof_readings;   // time-of-flight altimeter
+
 } SphinxData; 
+
 
 extern SphinxData sphinx_data; 
 
