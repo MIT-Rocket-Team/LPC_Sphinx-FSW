@@ -5,6 +5,7 @@
 
 #include <bmp5_drv.h>
 #include <vl53l1x_drv.h>
+#include <stm32core.h>
 #include <rfm95w_drv.h>
 
 void stm_main(void) {

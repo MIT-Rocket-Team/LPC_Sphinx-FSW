@@ -1,7 +1,8 @@
 #include "alg_radio_send.h"
+#include <platform_runtime.h>
 #include <sphinx_data.h>
+#include <sphinx_io.h>
 #include <math.h>
-
 
 void packetize_sensor_data(SphinxData *data, sensor_data_telemetry *packet){
     packet->altitude_bmp = data->raw_alti_readings->altitude_meters*10; // altitude_bmp = altitude (m) * 10
@@ -31,4 +32,31 @@ void packetize_sensor_data(SphinxData *data, sensor_data_telemetry *packet){
 
 }
 
-// runtime->io->altimeter_read(sphinx_data.raw_alti_readings); 
+void radio_send_init(Algorithm* alg) {
+    alg->start = radio_send_start; 
+    alg->loop = radio_send_loop; 
+    alg->stop = radio_send_stop;
+    // no context, no params 
+    alg->context = NULL; 
+    alg->params = NULL; 
+    alg->thread_idx = 1; 
+}
+
+void radio_send_start(Algorithm *self, PlatformRuntime *runtime) {}
+
+void radio_send_loop(Algorithm *self, PlatformRuntime *runtime) {
+    // #ifdef FREERTOS_ENABLED
+    //     // don't wait longer than the thread loop time
+    //     // osMutexAcquire(sphinx_sensors.data_rw_lock, pdMS_TO_TICKS(10)); 
+    // #endif
+    // TODO: may need to separate if they have separate timings
+
+    runtime->io->radio_init();
+    runtime->io->radio_transmit(&sensor_data_telemetry); // bmp5_read_altitude(sphinx_data.raw_alti_readings)
+    
+    // #ifdef FREERTOS_ENABLED
+    //     // osMutexRelease(sphinx_sensors.data_rw_lock); 
+    // #endif
+}
+
+void radio_send_stop(Algorithm *self, PlatformRuntime *runtime) {}

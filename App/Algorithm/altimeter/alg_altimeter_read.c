@@ -29,7 +29,7 @@ void alt_read_loop(Algorithm *self, PlatformRuntime *runtime) {
     // #endif
     // TODO: may need to separate if they have separate timings
 
-    runtime->io->altimeter_read(sphinx_data.raw_alti_readings); 
+    runtime->io->altimeter_read(sphinx_data.raw_alti_readings); // bmp5_read_altitude(sphinx_data.raw_alti_readings)
     runtime->io->altimeter_tof_read(sphinx_data.raw_alti_readings); 
     
     // #ifdef FREERTOS_ENABLED
