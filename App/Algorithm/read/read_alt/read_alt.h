@@ -7,6 +7,7 @@
 
 typedef struct { 
     double alpha; 
+    bool type; // barometer == true, tof == false
 } AltLpfConfig;
 
 typedef struct {

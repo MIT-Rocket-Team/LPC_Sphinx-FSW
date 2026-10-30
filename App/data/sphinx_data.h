@@ -28,6 +28,12 @@ typedef struct {
 } ImuReadings;
 
 typedef struct {
+    double accel_bias[3]; //x, y, z (in that order)
+    double gyro_bias[3];
+    double num_packets;
+} ImuCalibrate;
+
+typedef struct {
     double north_m;          // metres north of the origin (computed by the GPS reader)
     double east_m;           // metres east of the origin
     double north_filtered_m; // after LPF
@@ -43,6 +49,11 @@ typedef struct {
     double magn_filtered_mg[3]; // after LPF
     bool available;
 } MagnReadings;
+
+typedef struct {
+    double magn_bias[3]; //x, y, zx
+    double magn_scale[3];
+} MagnCalibrate;
 
 typedef struct {
     VehicleState *state_est;  // estimate, written by the EKF

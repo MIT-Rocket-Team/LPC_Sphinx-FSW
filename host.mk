@@ -60,6 +60,7 @@ C_SOURCES =
 C_SOURCES += $(wildcard Shared/**/*.c)
 C_SOURCES += $(wildcard App/**/*.c)
 C_SOURCES += $(wildcard App/Algorithm/**/*.c)
+C_SOURCES += $(wildcard App/Algorithm/*/*/*.c)
 C_SOURCES += $(wildcard App/Algorithm/*.c)
 
 # Platform/Host logic
@@ -98,10 +99,11 @@ C_INCLUDES = \
 -IShared/IO \
 -IShared/State \
 -IApp/Algorithm/pid \
--IApp/Algorithm/ekf_update_accel \
--IApp/Algorithm/ekf_update_alt \
--IApp/Algorithm/ekf_update_gps \
--IApp/Algorithm/ekf_update_magn \
+-IApp/Algorithm/ekf/ekf_update_accel \
+-IApp/Algorithm/ekf/ekf_update_alt \
+-IApp/Algorithm/ekf/ekf_update_gps \
+-IApp/Algorithm/ekf/ekf_update_magn \
+-IApp/Algorithm/ekf/ekf_predict \
 -IApp/utils \
 -IApp/config \
 -IApp/data \
@@ -110,12 +112,13 @@ C_INCLUDES = \
 -IPlatform/Host/State \
 -IEmbeddedLapack \
 -IEmbeddedLapack/LinearAlgebra \
--IApp/Algorithm/ekf_predict \
--IApp/Algorithm/read_imu \
--IApp/Algorithm/read_alt \
--IApp/Algorithm/read_imu \
--IApp/Algorithm/read_gps \
--IApp/Algorithm/read_magn \
+-IApp/Algorithm/read/read_imu \
+-IApp/Algorithm/read/read_alt \
+-IApp/Algorithm/read/read_gps \
+-IApp/Algorithm/read/read_magn \
+-IApp/Algorithm/calibrate/calibrate_imu \
+-IApp/Algorithm/calibrate/calibrate_alt \
+-IApp/Algorithm/calibrate/calibrate_mag \
 
 # Compile gcc flags
 CFLAGS += $(C_DEFS) $(C_INCLUDES) $(OPT) -Wall -fdata-sections -ffunction-sections

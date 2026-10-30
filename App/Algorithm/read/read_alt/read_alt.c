@@ -31,8 +31,11 @@ void alt_read_loop(Algorithm *self, PlatformRuntime *runtime) {
     const AltLpfConfig *config = self->configs;
     AltLpfState *state = self->context;
     AltimeterReadings *alt = (const AltimeterReadings *)self->params;
+
+    int8_t read = (config->type) ? runtime->io->tof_read : runtime->io->baro_read;
+    int8_t read_alt = (config->type) ? runtime->io->tof_read(alt): runtime->io->baro_read(alt);
     
-    if (runtime->io->altimeter_read && runtime->io->altimeter_read(alt) == 0){
+    if (read && read_alt == 0){
         state->filtered = alt->altitude_meters;
         state->initialized = true;
     }

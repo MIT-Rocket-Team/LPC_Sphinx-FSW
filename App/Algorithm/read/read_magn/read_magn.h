@@ -14,7 +14,12 @@ typedef struct {
     bool initialized;
 } MagnLpfState;
 
-void magn_read_init(Algorithm* alg, MagnReadings* magn_readings, const MagnLpfConfig* config, MagnLpfState* state);
+typedef struct {
+    MagnReadings* readings;
+    MagnCalibrate* biases;
+} MagnReadParams;
+
+void magn_read_init(Algorithm* alg, MagnReadParams* params, const MagnLpfConfig* config, MagnLpfState* state);
 
 void magn_read_start(Algorithm *self, PlatformRuntime *runtime);
 void magn_read_loop(Algorithm *self, PlatformRuntime *runtime);

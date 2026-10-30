@@ -21,12 +21,18 @@ Algorithm alg_read_magn;
 Algorithm alg_some_pid;
 Algorithm alg_baro_pid;
 Algorithm alg_tof_pid;
+
 Algorithm alg_ekf_update_accel;
 Algorithm alg_ekf_update_gps;
 Algorithm alg_ekf_update_magn;
 Algorithm alg_ekf_update_baro;
 Algorithm alg_ekf_update_tof;
 Algorithm alg_ekf_predict;
+
+ImuCalibrate imu_biases;
+MagnCalibrate magn_biases;
+ImuReadParams imu_read_params;
+MagnReadParams magn_read_params;
 
 kalman_state ekf_state;
 EkfPredictParams ekf_predict_params;

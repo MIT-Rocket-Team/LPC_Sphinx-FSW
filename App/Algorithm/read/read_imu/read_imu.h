@@ -8,13 +8,19 @@ typedef struct {
     double accel_alpha; 
     double gyro_alpha; 
 } ImuLpfConfig;
+
 typedef struct {
     double accel_filtered[3];
     double gyro_filtered[3];
     bool initialized;
 } ImuLpfState;
 
-void imu_read_init(Algorithm* alg, ImuReadings* imu_readings, const ImuLpfConfig* config, ImuLpfState* state); 
+typedef struct {
+    ImuReadings* readings;
+    ImuCalibrate* biases;
+} ImuReadParams;
+
+void imu_read_init(Algorithm* alg, ImuReadParams* imu_read_params, const ImuLpfConfig* config, ImuLpfState* state); 
 
 void imu_read_start(Algorithm *self, PlatformRuntime *runtime); 
 void imu_read_loop(Algorithm *self, PlatformRuntime *runtime); 
