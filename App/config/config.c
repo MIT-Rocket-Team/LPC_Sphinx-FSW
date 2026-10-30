@@ -67,11 +67,26 @@ const KalmanAltimConfig kalman_altim_config = {
     .config = &kalman_conf
 };
 
-const AltLpfConfig alt_lpf_config = {
+const AltLpfConfig baro_lpf_config = {
+    .alpha = 0.49 //TODO tune (these numbers are from claude, redo them later)
+};
+
+const AltLpfConfig tof_lpf_config = {
     .alpha = 0.49 //TODO tune (these numbers are from claude, redo them later)
 };
 
 const ImuLpfConfig imu_lpf_config = {
     .accel_alpha = 0.66,
     .gyro_alpha = 0.79 //TODO tune
+};
+
+const GpsLpfConfig gps_lpf_config = {
+    .config = &kalman_conf,
+    .min_fix_quality = 0,
+    .min_sats = 0, 
+    .alpha = 0
+};
+
+const MagnLpfConfig magn_lpf_config = {
+    .alpha = 0
 };

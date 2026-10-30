@@ -30,6 +30,8 @@ typedef struct {
 typedef struct {
     double north_m;          // metres north of the origin (computed by the GPS reader)
     double east_m;           // metres east of the origin
+    double north_filtered_m; // after LPF
+    double east_filtered_m;  // after LPF
     uint8_t fix_quality;     // NMEA GGA field 6: 0 = no fix, 1 = GPS, 2 = DGPS, 4 = RTK fixed, 5 = RTK float
     uint8_t num_sats;
     double hdop;
@@ -38,6 +40,7 @@ typedef struct {
 
 typedef struct {
     int16_t magn_mg[3];  // body frame, milli-gauss
+    double magn_filtered_mg[3]; // after LPF
     bool available;
 } MagnReadings;
 

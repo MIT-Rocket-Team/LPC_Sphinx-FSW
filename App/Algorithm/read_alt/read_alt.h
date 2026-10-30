@@ -14,12 +14,7 @@ typedef struct {
     bool initialized;
 } AltLpfState;
 
-typedef struct {
-    AltimeterReadings *baro; 
-    AltimeterReadings *tof; 
-} AltReadParams;
-
-void alt_read_init(Algorithm* alg, AltReadParams* params, const AltLpfConfig* config, AltLpfState* state);
+void alt_read_init(Algorithm* alg, AltimeterReadings* params, const AltLpfConfig* config, AltLpfState* state);
 
 void alt_read_start(Algorithm *self, PlatformRuntime *runtime); 
 void alt_read_loop(Algorithm *self, PlatformRuntime *runtime); 

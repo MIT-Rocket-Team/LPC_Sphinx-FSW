@@ -97,7 +97,6 @@ C_INCLUDES = \
 -IShared/Algorithm \
 -IShared/IO \
 -IShared/State \
--IApp/Algorithm/read_alt \
 -IApp/Algorithm/pid \
 -IApp/Algorithm/ekf_update_accel \
 -IApp/Algorithm/ekf_update_alt \
@@ -112,7 +111,11 @@ C_INCLUDES = \
 -IEmbeddedLapack \
 -IEmbeddedLapack/LinearAlgebra \
 -IApp/Algorithm/ekf_predict \
--IApp/Algorithm/imu \
+-IApp/Algorithm/read_imu \
+-IApp/Algorithm/read_alt \
+-IApp/Algorithm/read_imu \
+-IApp/Algorithm/read_gps \
+-IApp/Algorithm/read_magn \
 
 # Compile gcc flags
 CFLAGS += $(C_DEFS) $(C_INCLUDES) $(OPT) -Wall -fdata-sections -ffunction-sections

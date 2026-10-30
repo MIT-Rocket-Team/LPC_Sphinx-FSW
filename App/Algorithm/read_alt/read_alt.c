@@ -10,7 +10,7 @@
 #include "FreeRTOS.h"
 #endif
 
-void alt_read_init(Algorithm* alg, AltReadParams* params, const AltLpfConfig* config, AltLpfState* state) {
+void alt_read_init(Algorithm* alg, AltimeterReadings* params, const AltLpfConfig* config, AltLpfState* state) {
     alg->start = alt_read_start; 
     alg->loop = alt_read_loop; 
     alg->stop = alt_read_stop;
@@ -30,24 +30,20 @@ void alt_read_loop(Algorithm *self, PlatformRuntime *runtime) {
     // TODO: may need to separate if they have separate timings
     const AltLpfConfig *config = self->configs;
     AltLpfState *state = self->context;
-    const AltReadParams *params = (const AltReadParams *)self->params;
-    AltimeterReadings *baro = params->baro;
-    AltimeterReadings *tof  = params->tof;
+    AltimeterReadings *alt = (const AltimeterReadings *)self->params;
     
-    if (runtime->io->altimeter_read && runtime->io->altimeter_read(baro) == 0){ //lpf on the pressure altimeter
-        if (!state->initialized){
-            state->filtered = baro->altitude_meters;
-            state->initialized = true;
-        }
-        else{
-            state->filtered = lpf(state->filtered, baro->altitude_meters, config->alpha);
-        }
-        baro->altitude_filtered_m = state->filtered;
-        baro->available = true;
+    if (runtime->io->altimeter_read && runtime->io->altimeter_read(alt) == 0){
+        state->filtered = alt->altitude_meters;
+        state->initialized = true;
     }
+    else{
+        state->filtered = lpf(state->filtered, alt->altitude_meters, config->alpha);
+    }
+    alt->altitude_filtered_m = state->filtered;
+    alt->available = true;
     //tof altimeter not filtered for now, will implement when tof kalman filter is implemented
-    if (runtime->io->altimeter_tof_read && runtime->io->altimeter_tof_read(tof) == 0) 
-       tof->available = true;
+    // if (runtime->io->altimeter_tof_read && runtime->io->altimeter_tof_read(tof) == 0) 
+    //    tof->available = true;
     
     // #ifdef FREERTOS_ENABLED
     //     // osMutexRelease(sphinx_sensors.data_rw_lock); 

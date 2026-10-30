@@ -1,6 +1,8 @@
 #include "states_config.h"
 #include "read_alt.h"
 #include "read_imu.h"
+#include "read_gps.h"
+#include "read_magn.h"
 #include "alg_generic_pid_update.h"
 #include "config.h"
 #include "ekf_update_gps.h"
@@ -10,30 +12,37 @@
 #include "ekf_update_alt.h"
 #include "ekf_predict.h"
 
-
 // algorithms (may need to move to separate file)
-Algorithm alg_read_alt;
+Algorithm alg_read_tof;
+Algorithm alg_read_baro;
 Algorithm alg_read_imu;
 Algorithm alg_read_gps;
 Algorithm alg_read_magn;
 Algorithm alg_some_pid;
-Algorithm alg_altimeter_pid;
+Algorithm alg_baro_pid;
+Algorithm alg_tof_pid;
 Algorithm alg_ekf_update_accel;
 Algorithm alg_ekf_update_gps;
 Algorithm alg_ekf_update_magn;
-Algorithm alg_ekf_update_alt;
+Algorithm alg_ekf_update_baro;
+Algorithm alg_ekf_update_tof;
 Algorithm alg_ekf_predict;
 
 kalman_state ekf_state;
 EkfPredictParams ekf_predict_params;
-AltReadParams alt_read_params;
-AltLpfState alt_lpf_state;
+AltimeterReadings tof_read_params;
+AltimeterReadings baro_read_params;
+AltLpfState baro_lpf_state;
+AltLpfState tof_lpf_state;
 ImuLpfState imu_lpf_state;
+GpsLpfState gps_lpf_state;
+MagnLpfState magn_lpf_state;
 
 State idle_state = {
     // ONLY READ ON IDLE STATE
     .algorithms = {
-        &alg_read_alt
+        &alg_read_tof,
+        &alg_read_baro
     },
     .algorithm_count = 1, 
     .alg_enabled = 0xFFF, 
@@ -44,7 +53,8 @@ State idle_state = {
 State flight_state = {
     .algorithms = {
         // SENSOR READS FIRST
-        &alg_read_alt,
+        &alg_read_baro,
+        &alg_read_tof,
         &alg_read_imu,
         &alg_read_magn,
         &alg_read_gps,
@@ -56,21 +66,26 @@ State flight_state = {
         &alg_ekf_update_accel,
         &alg_ekf_update_magn,
         &alg_ekf_update_gps,
-        &alg_ekf_update_alt
+        &alg_ekf_update_tof,
+        &alg_ekf_update_baro
     },
-    .algorithm_count = 9, 
+    .algorithm_count = 11, 
     .alg_enabled = 0xFFF, 
     .state_id = STATE_FLIGHT
 };
 
 void state_setup(PlatformRuntime *runtime) {
     // init read algorithms
-    alt_lpf_state = (AltLpfState){0};
+    baro_lpf_state = (AltLpfState){0};
+    tof_lpf_state = (AltLpfState){0};
     imu_lpf_state = (ImuLpfState){0};
-    alt_read_params.baro = sphinx_data.baro_readings;
-    alt_read_params.tof  = sphinx_data.tof_readings;
-    alt_read_init(&alg_read_alt, &alt_read_params,  &alt_lpf_config, &alt_lpf_state);
+    gps_lpf_state = (GpsLpfState){0};
+    magn_lpf_state = (MagnLpfState){0};
+    alt_read_init(&alg_read_tof, sphinx_data.tof_readings,  &tof_lpf_config, &tof_lpf_state);
+    alt_read_init(&alg_read_baro, sphinx_data.baro_readings,  &baro_lpf_config, &baro_lpf_state);
     imu_read_init(&alg_read_imu, sphinx_data.imu_readings, &imu_lpf_config, &imu_lpf_state);
+    gps_read_init(&alg_read_gps, sphinx_data.gps_readings, &gps_lpf_config, &gps_lpf_state);
+    magn_read_init(&alg_read_magn, sphinx_data.magn_readings, &magn_lpf_config, &magn_lpf_state);
 
     // Init Kalman filter
     init_kalman_state(&ekf_state, sphinx_data.state_est);
@@ -86,13 +101,13 @@ void state_setup(PlatformRuntime *runtime) {
     // init pid
     // TODO: this is just a mockup of how this will look like
     generic_pid_update_init(&alg_some_pid, NULL, NULL); 
-    generic_pid_update_init(&alg_altimeter_pid, &altitude_controller_configs, NULL); 
 
     // init update algs
     accel_update_init(&alg_ekf_update_accel, &ekf_state, &kalman_accel_config, sphinx_data.controller_output); // Note: PID needs to be implemented
     gps_update_init(&alg_ekf_update_gps, &ekf_state, &kalman_gps_config, sphinx_data.gps_readings);
     magn_update_init(&alg_ekf_update_magn, &ekf_state, &kalman_magn_config, sphinx_data.magn_readings);
-    alt_update_init(&alg_ekf_update_alt,&ekf_state, &kalman_altim_config, sphinx_data.baro_readings);  
+    alt_update_init(&alg_ekf_update_baro,&ekf_state, &kalman_altim_config, sphinx_data.baro_readings);  
+    alt_update_init(&alg_ekf_update_tof,&ekf_state, &kalman_altim_config, sphinx_data.tof_readings);  
 
     // more setup if we'd like (ie. global state)
 }

@@ -8,6 +8,8 @@
 #include "ekf_predict.h"
 #include "read_alt.h"
 #include "read_imu.h"
+#include "read_gps.h"
+#include "read_magn.h"
 
 extern const GenericPIDConfig altitude_controller_configs; 
 
@@ -19,8 +21,10 @@ extern const KalmanGpsConfig kalman_gps_config;
 extern const KalmanMagnConfig kalman_magn_config;
 extern const KalmanAltimConfig kalman_altim_config;
 extern const EkfPredictConfig ekf_predict_config;
-extern const AltLpfConfig alt_lpf_config;
+extern const AltLpfConfig baro_lpf_config;
+extern const AltLpfConfig tof_lpf_config;
 extern const ImuLpfConfig imu_lpf_config;
-extern const ImuReadings imu_readings;
+extern const GpsLpfConfig gps_lpf_config;
+extern const MagnLpfConfig magn_lpf_config;
 
 #endif
