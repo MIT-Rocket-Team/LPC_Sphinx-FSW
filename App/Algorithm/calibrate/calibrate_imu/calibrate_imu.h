@@ -1,5 +1,5 @@
-#ifndef __ALG_IMU_READ_H__
-#define __ALG_IMU_READ_H__
+#ifndef __CALIBRATE_IMU_H__
+#define __CALIBRATE_IMU_H__
 
 #include "algorithm.h"
 #include "sphinx_data.h"
