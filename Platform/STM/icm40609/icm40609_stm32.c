@@ -2,6 +2,11 @@
 #include "icm40609_regs.h"
 #include <string.h>
 
+#ifdef FREERTOS_ENABLED
+#include "FreeRTOS.h"
+#include "cmsis_os2.h"
+#endif
+
 #define DMA_BUF_LEN 32u
 
 /* D2 SRAM (.dma_buffer, see icm40609_dma_linker_snippet.ld), made non-cacheable

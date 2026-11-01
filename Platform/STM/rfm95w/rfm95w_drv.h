@@ -6,14 +6,13 @@
 #include <sphinx_io.h>
 #include <rfm95w.h>
 
-int8_t rfm95w_calibrate();
+int8_t RadioConfig();
+int8_t RadioConfigGeneral(RF95_Radio *radio, SPI_HandleTypeDef *spi, GPIO_TypeDef *cs_port, uint16_t cs_pin, GPIO_TypeDef *reset_port, 
+    uint16_t reset_pin, RHMode mode, RF95_Frequency frequency, uint16_t cad_timeout, char tx_header_to);
+void RadioGetTemp(FC_Health* health);
 
+void RadioTransmit(sensor_data_telemetry* packaged_data);
 
-int8_t RadioConfig(/* RX/TX MODE, PINS, FREQUENCY */);
-int8_t RadioGetTemp(FC_Health* health);
-
-void RadioTransmit(uint8_t* data, uint16_t len);
-
-void RF95_receive(Radio* radio, uint8_t* data); 
+void RadioReceive(uint8_t* data, uint16_t len);
 
 #endif

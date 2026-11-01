@@ -1,13 +1,12 @@
 #ifndef __RFM95W_H__
 #define __RFM95W_H__
 
-#include "main.h"
-#include "stm32h7xx_hal.h"
+#include <main.h>
+#include <stm32h7xx_hal.h>
 #include <stdio.h>
 #include <stdlib.h> 
 #include <stdbool.h>
 #include <string.h>
-#include <stm32f100xb.h>
 
 // Modifiers for read and send
 #define W	0x80
@@ -242,6 +241,12 @@ RHModeRx,                ///< Transport is in the process of receiving a message
 RHModeCad,
 } RHMode;
 
+typedef enum
+{
+	RF95_FREQUENCY_868_MHZ = 868,
+	RF95_FREQUENCY_924_MHZ = 924,
+} RF95_Frequency;
+
 typedef struct
 {
 	SPI_HandleTypeDef *spi;
@@ -250,14 +255,12 @@ typedef struct
 	GPIO_TypeDef *reset_port;
 	uint16_t reset_pin;
 	RHMode mode;
-	float frequency;
+	RF95_Frequency frequency;
 	uint16_t cad_timeout;
 	char tx_header_to;
 } RF95_Radio;
 
-void RF95_RadioConfigure(RF95_Radio *radio, SPI_HandleTypeDef *spi,
-						 GPIO_TypeDef *cs_port, uint16_t cs_pin,
-						 GPIO_TypeDef *reset_port, uint16_t reset_pin);
+void RF95_RadioConfigure(RF95_Radio *radio);
 
 HAL_StatusTypeDef RF95_write(RF95_Radio *radio, char reg, char wValue);
 HAL_StatusTypeDef RF95_write_burst(RF95_Radio *radio, char reg, const uint8_t* data, int length);

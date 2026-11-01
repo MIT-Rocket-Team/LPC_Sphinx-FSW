@@ -1,14 +1,6 @@
 #include "rfm95w.h"
 
 uint8_t LoRa_buff[RH_RF95_FIFO_SIZE] = {0};
-float Frequency_A = 924.0;
-float Frequency_B = 868.0;
-
-#if defined(Board_A) //to be fill in with board name
-	Frequency = Frequency_A;
-#else
-	Frequency = Frequency_B;
-#endif
 
 char MODEM_CONFIG_TABLE[5][3] =
 {
@@ -20,19 +12,9 @@ char MODEM_CONFIG_TABLE[5][3] =
 	{ 0x73,   0x74,    0x00}, // IH_Bw125Cr45Sf128 (the chip default + Implicit header)
 };
 
-void RF95_RadioConfigure(RF95_Radio *radio, SPI_HandleTypeDef *spi,
-						 GPIO_TypeDef *cs_port, uint16_t cs_pin,
-						 GPIO_TypeDef *reset_port, uint16_t reset_pin)
+void RF95_RadioConfigure(RF95_Radio *radio)
 {
-	radio->spi = spi;
-	radio->cs_port = cs_port;
-	radio->cs_pin = cs_pin;
-	radio->reset_port = reset_port;
-	radio->reset_pin = reset_pin;
-	radio->mode = RHModeInitializing;
-	radio->cad_timeout = 100;
-	radio->tx_header_to = 0;
-	HAL_GPIO_WritePin(cs_port, cs_pin, GPIO_PIN_SET);
+	HAL_GPIO_WritePin(radio->cs_port, radio->cs_pin, GPIO_PIN_SET);
 }
 
 HAL_StatusTypeDef RF95_write(RF95_Radio *radio, char reg, char wValue)
@@ -120,7 +102,9 @@ bool RF95_Init(RF95_Radio *radio)
 	uint8_t rbuff;
 
 	if (radio == NULL || radio->spi == NULL || radio->cs_port == NULL ||
-		radio->cs_pin == 0 || radio->reset_port == NULL || radio->reset_pin == 0)
+		radio->cs_pin == 0 || radio->reset_port == NULL || radio->reset_pin == 0 ||
+		(radio->frequency != RF95_FREQUENCY_868_MHZ &&
+		 radio->frequency != RF95_FREQUENCY_924_MHZ))
 		return false;
 
 	RF95_Reset(radio);
@@ -157,7 +141,7 @@ bool RF95_Init(RF95_Radio *radio)
 	RF95_setModemConfig(radio, Bw125Cr45Sf128); // Radio default
     RF95_setPreambleLength(radio, 8); // Default is 8
     // An innocuous ISM frequency, same as RF22's
-	RF95_setFrequency(radio, Frequency); //Defined at the start - to be modified 
+	RF95_setFrequency(radio, (float)radio->frequency);
     // Lowish power
 	RF95_setTxPower(radio, 50, false);
 

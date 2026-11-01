@@ -45,14 +45,17 @@ void radio_send_init(Algorithm* alg) {
 void radio_send_start(Algorithm *self, PlatformRuntime *runtime) {}
 
 void radio_send_loop(Algorithm *self, PlatformRuntime *runtime) {
+    sensor_data_telemetry telemetry; // Initialize sensor_data_telemetry object
     // #ifdef FREERTOS_ENABLED
     //     // don't wait longer than the thread loop time
     //     // osMutexAcquire(sphinx_sensors.data_rw_lock, pdMS_TO_TICKS(10)); 
     // #endif
     // TODO: may need to separate if they have separate timings
 
-    runtime->io->radio_init();
-    runtime->io->radio_transmit(&sensor_data_telemetry); // bmp5_read_altitude(sphinx_data.raw_alti_readings)
+    packetize_sensor_data(&sphinx_data, &telemetry); // compress data into readable form for telemetry
+
+    runtime->io->radio_init(); // initialize radio
+    runtime->io->radio_transmit(&telemetry);
     
     // #ifdef FREERTOS_ENABLED
     //     // osMutexRelease(sphinx_sensors.data_rw_lock); 

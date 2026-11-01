@@ -106,7 +106,7 @@ void StartDefaultTask(void *argument);
 int _write(int file, char *ptr, int len)
 {
   // Replace &huart1 with your specific UART handle (e.g., &huart2, &huart3)
-  HAL_UART_Transmit(&huart1, (uint8_t *)ptr, len, HAL_MAX_DELAY);
+  HAL_UART_Transmit(&huart3, (uint8_t *)ptr, len, HAL_MAX_DELAY);
   return len;
 }
 

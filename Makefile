@@ -194,7 +194,8 @@ C_INCLUDES =  \
 -IShared/Algorithm \
 -IShared/IO \
 -IShared/State \
--IApp/Algorithm/fc_temp \
+-IApp/Algorithm/sphinx_health \
+-IApp/Algorithm/radio_receive \
 -IApp/Algorithm/radio_send \
 -IApp/Algorithm/altimeter \
 -IApp/Algorithm/pid \

@@ -68,7 +68,7 @@ extern SphinxData sphinx_data;
 
 
 // Telemetry readout
-typedef struct sensor_data_telemetry {
+typedef struct {
     // sensor data
     int16_t altitude_bmp;	// altitude_bmp = altitude (m) * 10
     int16_t altitude_tof;	// altitude_tof = altitude (mm)
@@ -103,15 +103,15 @@ typedef struct sensor_data_telemetry {
     uint8_t overview;          // overview = 8-bit health indicator: GPS RTK BMP TOF LSM LIS BNO AUX
     uint8_t count;
 
-} sensor_data_telemetry __attribute__((packed));
+} sensor_data_telemetry; 
 
 // Telemetry readout
-struct read_sensor_data_telemetry {
+typedef struct {
     // sensor data
     // FlightStates desiredState;
     
     
-} __attribute__((packed));
+} read_sensor_data_telemetry;
 
 
 
