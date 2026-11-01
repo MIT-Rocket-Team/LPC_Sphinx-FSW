@@ -13,6 +13,8 @@ typedef struct {
 } VehicleState;
 
 // sensor structs
+
+//ALTIMETER
 typedef struct {
     double altitude_meters; 
     double altitude_filtered_m;
@@ -20,10 +22,12 @@ typedef struct {
 } AltimeterReadings; 
 
 typedef struct {
-    double magn_bias[3]; //x, y, zx
-    double magn_scale[3];
-} AltimeterCalibrate;
+    double alt_bias;
+    double num_packets;
+} AltCalibrate;
 
+
+//IMU
 typedef struct {
     double accel_mg[3];     // LSM6DSO accel (milli-g), body frame
     double gyro_mdps[3];    // LSM6DSO gyro (millideg/s), body frame
@@ -38,6 +42,8 @@ typedef struct {
     double num_packets;
 } ImuCalibrate;
 
+
+//GPS
 typedef struct {
     double north_m;          // metres north of the origin (computed by the GPS reader)
     double east_m;           // metres east of the origin
@@ -49,6 +55,7 @@ typedef struct {
     bool available;
 } GpsReadings;
 
+//MAGNETOMETER
 typedef struct {
     int16_t magn_mg[3];  // body frame, milli-gauss
     double magn_filtered_mg[3]; // after LPF
@@ -58,6 +65,7 @@ typedef struct {
 typedef struct {
     double magn_bias[3]; //x, y, zx
     double magn_scale[3];
+    double num_packets;
 } MagnCalibrate;
 
 typedef struct {

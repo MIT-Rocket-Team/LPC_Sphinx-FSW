@@ -3,9 +3,11 @@
 
 #include "algorithm.h"
 #include "sphinx_data.h"
+#include "states_config.h"
 
 typedef struct { 
-    double gravity; 
+    double gravity;  // Gravity is +9.81
+    double max_packets; // TODO: update
 } ImuCalibrateConfig;
 
 typedef struct { 

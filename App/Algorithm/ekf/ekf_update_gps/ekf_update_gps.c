@@ -1,5 +1,4 @@
 #include "ekf_update_gps.h"
-#include "kalman_utils.h"
 #include <math.h>
 
 #define EARTH_RADIUS_M 6371000.0
@@ -15,7 +14,7 @@ void gps_update_init(Algorithm *alg, kalman_state* state, const KalmanGpsConfig 
     alg->context = state;
     alg->params = readings;
 
-    alg->thread_idx = 1; 
+    alg->thread_idx = 1; // TODO: thread idx may be changed (depends on this sensor's data rate)
 }
 
 void gps_update_start(Algorithm *self, PlatformRuntime *runtime) {}

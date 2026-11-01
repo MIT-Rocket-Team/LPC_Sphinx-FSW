@@ -5,36 +5,6 @@
 
 #define PI 3.14159265358979323846
 
-void init_lpf_state(LPF_state* state) {
-    state->attitude_lpf[0] = 1; 
-    state->attitude_lpf[1] = 0; 
-    state->attitude_lpf[2] = 0; 
-    state->attitude_lpf[3] = 0; 
-
-    state->bmp_lpf = 0; 
-    state->gyro_lpf_rad_s[0] = 0; 
-    state->gyro_lpf_rad_s[1] = 0; 
-    state->gyro_lpf_rad_s[2] = 0; 
-
-}
-
-
-
-void bmp_update(LPF_config* config, LPF_state* state, double bmp_new) {
-    state->bmp_lpf = (1-config->bmp_alpha)*state->bmp_lpf + config->bmp_alpha*bmp_new; 
-}
-void gyro_update(LPF_config* config, LPF_state* state, int32_t* gyro_lsm_new) {
-    double gyro_lsm_rad_s[3] = {
-        gyro_lsm_new[0] / 1000.0 * PI / 180.0, // millideg/s -> rad/s
-        gyro_lsm_new[1] / 1000.0 * PI / 180.0, 
-        gyro_lsm_new[2] / 1000.0 * PI / 180.0, 
-    }; 
-
-    state->gyro_lpf_rad_s[0] = (1-config->gyro_alpha)*state->gyro_lpf_rad_s[0] + config->gyro_alpha*gyro_lsm_rad_s[0];
-    state->gyro_lpf_rad_s[1] = (1-config->gyro_alpha)*state->gyro_lpf_rad_s[1] + config->gyro_alpha*gyro_lsm_rad_s[1];
-    state->gyro_lpf_rad_s[2] = (1-config->gyro_alpha)*state->gyro_lpf_rad_s[2] + config->gyro_alpha*gyro_lsm_rad_s[2];
-}
-
 void attitude_update(LPF_config* config, LPF_state* state, double* attitude_new) {
     double d = dot(state->attitude_lpf, attitude_new, 4); 
     if (d < 0) {

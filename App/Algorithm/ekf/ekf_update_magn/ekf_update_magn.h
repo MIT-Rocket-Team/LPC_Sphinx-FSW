@@ -2,8 +2,8 @@
 #define __KALMAN_MAGN_H__
 #include "algorithm.h"
 #include "platform_runtime.h"
-#include "kalman.h"
 #include "sphinx_data.h"
+#include "kalman_utils.h"
 
 typedef struct {
     const kalman_config* config;

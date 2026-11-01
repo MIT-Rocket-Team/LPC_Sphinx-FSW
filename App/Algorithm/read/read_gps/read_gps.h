@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include "algorithm.h"
 #include "sphinx_data.h"
-#include "kalman.h"
+#include "kalman_utils.h"
 
 typedef struct {
     const kalman_config *config;   // filter noise (uses gps_cov)

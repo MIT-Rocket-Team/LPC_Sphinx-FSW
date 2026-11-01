@@ -11,7 +11,7 @@ extern Algorithm alg_ekf_update_alt;
 
 static int8_t ok(void) { return 0; }
 static int8_t okr(AltimeterReadings *r) { (void)r; return 0; }
-static SphinxIO io = { .altimeter_init = ok, .altimeter_read = okr, .altimeter_tof_init = ok, .altimeter_tof_read = okr };
+static SphinxIO io = { .baro_init = ok, .baro_read = okr, .tof_init = ok, .tof_read = okr };
 static PlatformRuntime rt = { .io = &io, .enable_threads = false };
 static int failures = 0;
 #define CHECK(cond, ...) do { printf("%s  ", (cond) ? "PASS" : "FAIL"); printf(__VA_ARGS__); printf("\n"); if (!(cond)) failures++; } while (0)

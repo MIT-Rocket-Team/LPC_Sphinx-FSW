@@ -203,7 +203,7 @@ C_INCLUDES =  \
 -IApp/Algorithm/read/read_magn \
 -IApp/Algorithm/calibrate/calibrate_imu \
 -IApp/Algorithm/calibrate/calibrate_alt \
--IApp/Algorithm/calibrate/calibrate_mag \
+-IApp/Algorithm/calibrate/calibrate_magn \
 
 # -IEmbeddedLapack/Lapack/Include \
 # -IEmbeddedLapack/qpOASES/Header \

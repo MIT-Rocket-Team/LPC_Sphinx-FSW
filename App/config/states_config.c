@@ -13,6 +13,12 @@
 #include "ekf_predict.h"
 
 // algorithms (may need to move to separate file)
+// Calibrate
+Algorithm alg_calibrate_imu;
+Algorithm alg_calibrate_magn;
+Algorithm alg_calibrate_baro;
+Algorithm alg_calibrate_tof;
+
 Algorithm alg_read_tof;
 Algorithm alg_read_baro;
 Algorithm alg_read_imu;
@@ -29,33 +35,119 @@ Algorithm alg_ekf_update_baro;
 Algorithm alg_ekf_update_tof;
 Algorithm alg_ekf_predict;
 
+//structs
 ImuCalibrate imu_biases;
 MagnCalibrate magn_biases;
-ImuReadParams imu_read_params;
-MagnReadParams magn_read_params;
+AltCalibrate baro_biases;
+AltCalibrate tof_biases;
 
 kalman_state ekf_state;
 EkfPredictParams ekf_predict_params;
-AltimeterReadings tof_read_params;
-AltimeterReadings baro_read_params;
+AltReadParams baro_read_params;
+AltReadParams tof_read_params;
+ImuReadParams imu_read_params;
+MagnReadParams magn_read_params;
 AltLpfState baro_lpf_state;
 AltLpfState tof_lpf_state;
 ImuLpfState imu_lpf_state;
 GpsLpfState gps_lpf_state;
 MagnLpfState magn_lpf_state;
 
+
+// PRE FLIGHT STATES
+
 State idle_state = {
     // ONLY READ ON IDLE STATE
     .algorithms = {
-        &alg_read_tof,
-        &alg_read_baro
+        // TODO: add radio algs
+
     },
-    .algorithm_count = 1, 
-    .alg_enabled = 0xFFF, 
+    .algorithm_count = 0, 
+    .alg_enabled = 0xFF, 
     .state_id = STATE_IDLE
 };
 
+State startup_state = {
+    .algorithms = {
+        &alg_ekf_predict,
+        &alg_ekf_update_accel,
+        &alg_ekf_update_magn,
+        &alg_ekf_update_gps,
+        &alg_ekf_update_tof,
+    },
+    .algorithm_count = 5, 
+    .alg_enabled = 0xFF, 
+    .state_id = STATE_STARTUP
+};
 
+State imu_calibration_state = {
+    .algorithms = {
+        &alg_calibrate_imu,
+        &alg_read_imu
+    },
+    .algorithm_count = 2, 
+    .alg_enabled = 0xFF, 
+    .state_id = STATE_IMU_CALIBRATION
+};
+
+State magn_calibration_state = {
+    .algorithms = {
+        &alg_calibrate_magn,
+        &alg_read_magn,
+    },
+    .algorithm_count = 2, 
+    .alg_enabled = 0xFF, 
+    .state_id = STATE_MAGN_CALIBRATION
+};
+
+State baro_calibration_state = {
+    .algorithms = {
+        &alg_calibrate_baro,
+        &alg_read_baro,
+    },
+    .algorithm_count = 2, 
+    .alg_enabled = 0xFF, 
+    .state_id = STATE_BARO_CALIBRATION
+};
+
+State tof_calibration_state = {
+    .algorithms = {
+        &alg_read_tof,
+        &alg_calibrate_tof,
+    },
+    .algorithm_count = 2, 
+    .alg_enabled = 0xFF, 
+    .state_id = STATE_TOF_CALIBRATION
+};
+
+// OFF NOMINAL STATES
+State abort_state = {
+    .algorithms = {
+        &alg_ekf_predict,
+        &alg_ekf_update_accel,
+        &alg_ekf_update_magn,
+        &alg_ekf_update_gps,
+        &alg_ekf_update_tof,
+    },
+    .algorithm_count = 5, 
+    .alg_enabled = 0xFF, 
+    .state_id = STATE_ABORT
+};
+
+State emergency_landing_state = {
+    .algorithms = {
+        &alg_ekf_predict,
+        &alg_ekf_update_accel,
+        &alg_ekf_update_magn,
+        &alg_ekf_update_gps,
+        &alg_ekf_update_tof,
+    },
+    .algorithm_count = 5, 
+    .alg_enabled = 0xFF, 
+    .state_id = STATE_EMERGENCY_LANDING
+};
+
+// FLIGHT STATE
 State flight_state = {
     .algorithms = {
         // SENSOR READS FIRST
@@ -76,7 +168,7 @@ State flight_state = {
         &alg_ekf_update_baro
     },
     .algorithm_count = 11, 
-    .alg_enabled = 0xFFF, 
+    .alg_enabled = 0xFF, 
     .state_id = STATE_FLIGHT
 };
 
@@ -87,11 +179,17 @@ void state_setup(PlatformRuntime *runtime) {
     imu_lpf_state = (ImuLpfState){0};
     gps_lpf_state = (GpsLpfState){0};
     magn_lpf_state = (MagnLpfState){0};
-    alt_read_init(&alg_read_tof, sphinx_data.tof_readings,  &tof_lpf_config, &tof_lpf_state);
-    alt_read_init(&alg_read_baro, sphinx_data.baro_readings,  &baro_lpf_config, &baro_lpf_state);
-    imu_read_init(&alg_read_imu, sphinx_data.imu_readings, &imu_lpf_config, &imu_lpf_state);
+
+    baro_read_params = (AltReadParams){ .readings = sphinx_data.baro_readings, .biases = &baro_biases };
+    tof_read_params  = (AltReadParams){ .readings = sphinx_data.tof_readings,  .biases = &tof_biases };
+    imu_read_params  = (ImuReadParams){ .readings = sphinx_data.imu_readings,  .biases = &imu_biases };
+    magn_read_params = (MagnReadParams){ .readings = sphinx_data.magn_readings, .biases = &magn_biases };
+
+    alt_read_init(&alg_read_tof,  &tof_read_params,  &tof_lpf_config,  &tof_lpf_state);
+    alt_read_init(&alg_read_baro, &baro_read_params, &baro_lpf_config, &baro_lpf_state);
+    imu_read_init(&alg_read_imu,  &imu_read_params,  &imu_lpf_config,  &imu_lpf_state);
     gps_read_init(&alg_read_gps, sphinx_data.gps_readings, &gps_lpf_config, &gps_lpf_state);
-    magn_read_init(&alg_read_magn, sphinx_data.magn_readings, &magn_lpf_config, &magn_lpf_state);
+    magn_read_init(&alg_read_magn, &magn_read_params, &magn_lpf_config, &magn_lpf_state);
 
     // Init Kalman filter
     init_kalman_state(&ekf_state, sphinx_data.state_est);

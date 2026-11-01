@@ -12,7 +12,7 @@ void gps_read_init(Algorithm* alg, GpsReadings* gps_readings, const GpsLpfConfig
     alg->configs = config;
     alg->params  = gps_readings;
 
-    alg->thread_idx = 1;
+    alg->thread_idx = 1; // TODO: thread idx may be changed (depends on this sensor's data rate)
 }
 
 void gps_read_start(Algorithm *self, PlatformRuntime *runtime) {}
@@ -26,17 +26,16 @@ void gps_read_loop(Algorithm *self, PlatformRuntime *runtime) {
     // read w new value
     if (runtime->io->gps_read(gps) != 0) return;
 
-    for (int i = 0; i < 3; i++) {
-        if (!state->initialized) {
-            state->north_filtered_m = gps->north_m;
-            state->east_filtered_m = gps->east_m;
-        } else {
-            state->north_filtered_m = lpf(state->north_filtered_m, gps->north_m, config->alpha);
-        }
-        gps->north_filtered_m = state->north_filtered_m;
-        gps->east_filtered_m = state->east_filtered_m;
-
+    if (!state->initialized) {
+        state->north_filtered_m = gps->north_m;
+        state->east_filtered_m = gps->east_m;
+    } else {
+        state->north_filtered_m = lpf(state->north_filtered_m, gps->north_m, config->alpha);
+        state->east_filtered_m = lpf(state->east_filtered_m, gps->east_m, config->alpha);
     }
+    gps->north_filtered_m = state->north_filtered_m;
+    gps->east_filtered_m = state->east_filtered_m;
+
     state->initialized = true;
     gps->available = true;
 }

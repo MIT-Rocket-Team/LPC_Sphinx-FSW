@@ -1,5 +1,4 @@
 #include "ekf_update_accel.h"
-#include "kalman_utils.h"
 #include "sphinx_data.h"
 #include "platform_runtime.h"
 
@@ -13,7 +12,7 @@ void accel_update_init(Algorithm* alg, kalman_state* state,  const KalmanAccelCo
     alg->context = state;
     alg->params = controller_output;
 
-    alg->thread_idx = 1; 
+    alg->thread_idx = 1; // TODO: thread idx may be changed (depends on this sensor's data rate)
 }
 
 void accel_update_start(Algorithm *self, PlatformRuntime *runtime) {}
