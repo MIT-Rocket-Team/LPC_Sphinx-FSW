@@ -49,6 +49,7 @@ void accel_update_loop(Algorithm *self, PlatformRuntime *runtime) {
 
     double A_actual[3*1]; 
     // subtract by g_N, gravity in inertial frame
+    // TODO: do we need to subtract gravity accel?
     A_actual[0] = A_tot[0] - GRAVITY_ACCEL; 
     A_actual[1] = A_tot[1]; 
     A_actual[2] = A_tot[2]; 

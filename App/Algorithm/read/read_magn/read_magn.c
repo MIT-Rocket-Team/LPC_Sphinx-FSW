@@ -28,7 +28,7 @@ void magn_read_loop(Algorithm *self, PlatformRuntime *runtime) {
     // read w new value
     if (runtime->io->magn_read(magn) != 0) return;
 
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 3; i++) { // TODO: maybe change this because linear LPF may not work, instead convert to a quaternion and use attitude_update in estimator.c
         if (!state->initialized) {
             state->magn_filtered[i] = magn->magn_mg[i] - biases->magn_bias[i]; 
         } else {

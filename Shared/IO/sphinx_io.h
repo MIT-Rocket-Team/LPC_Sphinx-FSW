@@ -22,13 +22,16 @@ typedef struct {
     // Magn Readings
     int8_t (*magn_init)(); 
     int8_t (*magn_read)(MagnReadings* readings); 
-
+    
     // GPS readings
     int8_t (*gps_init)(); 
     int8_t (*gps_read)(GpsReadings* readings);
 
     int8_t (*sd_init)(); 
     int8_t (*sd_write)(char* str); 
+
+    int8_t (*servo_x_write)();
+    int8_t (*servo_y_write)();
 
     
 } SphinxIO; 

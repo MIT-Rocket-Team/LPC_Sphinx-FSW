@@ -15,6 +15,7 @@ void gps_read_init(Algorithm* alg, GpsReadings* gps_readings, const GpsLpfConfig
     alg->thread_idx = 1; // TODO: thread idx may be changed (depends on this sensor's data rate)
 }
 
+// TODO: update alpha dynamically based on GPS update rate and desired cutoff frequency
 void gps_read_start(Algorithm *self, PlatformRuntime *runtime) {}
 
 void gps_read_loop(Algorithm *self, PlatformRuntime *runtime) {
