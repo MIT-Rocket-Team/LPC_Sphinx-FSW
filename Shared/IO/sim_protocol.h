@@ -1,5 +1,5 @@
-#ifndef __SIM_LINK_PROTOCOL_H__
-#define __SIM_LINK_PROTOCOL_H__
+#ifndef __SIM_PROTOCOL_H__
+#define __SIM_PROTOCOL_H__
 
 // ---------------------------------------------------------------------------
 // Wire contract between the host build of the flight software and the rocket
