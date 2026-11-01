@@ -20,6 +20,11 @@ typedef struct {
 } AltimeterReadings; 
 
 typedef struct {
+    double magn_bias[3]; //x, y, zx
+    double magn_scale[3];
+} AltimeterCalibrate;
+
+typedef struct {
     double accel_mg[3];     // LSM6DSO accel (milli-g), body frame
     double gyro_mdps[3];    // LSM6DSO gyro (millideg/s), body frame
     double accel_filtered_mg[3];  //after LPF
