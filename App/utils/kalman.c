@@ -7,6 +7,7 @@ void init_kalman_state(kalman_state* state_to_init, VehicleState* system_state) 
     memset(state_to_init->covariance, 0, sizeof(state_to_init->covariance)); 
 }
 
+// TODO: run every loop and update the state and covariance matrix
 void step_kalman_predict(kalman_config* config, kalman_state* state, struct control_output* controller_output, struct system_characteristics* chars, const double* omega_k, double dt) {
 
     double q_k[4] = {state->cur_state->qw, state->cur_state->qx, state->cur_state->qy, state->cur_state->qz}; 

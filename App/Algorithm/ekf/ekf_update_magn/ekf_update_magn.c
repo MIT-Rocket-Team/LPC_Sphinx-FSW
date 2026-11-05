@@ -1,10 +1,37 @@
-#include "kalman_magn.h"
-#include <kalman_utils.h>
+#include "ekf_update_magn.h"
+#include "kalman_utils.h"
+
+void magn_update_init(Algorithm* alg, kalman_state* state, const KalmanMagnConfig* magn_config, MagnReadings* magn_readings){
+    alg->start = magn_update_start; 
+    alg->loop = magn_update_loop; 
+    alg->stop = magn_update_stop;
+
+    alg->configs = magn_config;
+    alg->context = state;
+    alg->params = magn_readings;
+
+    alg->thread_idx = 1; 
+}
+
+void magn_update_start(Algorithm *self, PlatformRuntime *runtime){} 
+
+void magn_update_loop(Algorithm* self, PlatformRuntime* runtime) {
+    //define variables
+    const KalmanMagnConfig* magn_config = (const KalmanMagnConfig*)self->configs;
+    kalman_config* config = (kalman_config*)magn_config->config;
+    double* r_N = (double*)magn_config->r_N;
+    MagnReadings* magn_readings = (MagnReadings*)self->params;
+    int16_t* magn_new = magn_readings->magn_mg;
+    kalman_state* state = (kalman_state*)self->context;
+
+    // make sure only reading once
+    if (magn_readings == NULL || !magn_readings->available) return;
+    magn_readings->available = false;
 
 
-void add_magn_input(kalman_config* config, kalman_state* state, double* r_N, int16_t* magn_new) {
     // convert milliGauss -> unit vec
     double r_magnitude = sqrt(magn_new[0] * magn_new[0] + magn_new[1] * magn_new[1] + magn_new[2] * magn_new[2]); 
+    if (r_magnitude < 1e-9) return;  //avoid div by 0
     double r_vec[3] = {
         magn_new[0] / r_magnitude,  
         magn_new[1] / r_magnitude, 
@@ -131,3 +158,4 @@ void add_magn_input(kalman_config* config, kalman_state* state, double* r_N, int
 
     memcpy(state->covariance, P_new, sizeof(state->covariance)); 
 }
+void magn_update_stop(Algorithm *self, PlatformRuntime *runtime){}

@@ -51,3 +51,42 @@ const KalmanGpsConfig kalman_gps_config = {
     // .min_fix_quality = 1,   // 1 = standard GPS fix or better
     // .min_sats = 4           // TODO: tune
 };
+
+const KalmanMagnConfig kalman_magn_config = {
+    .config = &kalman_conf,
+    .r_N = { -0.914, 0.395, 0.098 }   // x up, y true north, z west (PLACEHOLDER VALUES REPLACE LATER)
+}; 
+
+const EkfPredictConfig ekf_predict_config = {
+    .config = &kalman_conf,
+    .chars = &vehicle_chars,
+    .dt = 0.033   // thread_idx 1 period (33 ms, stm_main.c thread_30hz)
+};
+
+const KalmanAltimConfig kalman_altim_config = {
+    .config = &kalman_conf
+};
+
+const AltLpfConfig baro_lpf_config = {
+    .alpha = 0.49 //TODO tune (these numbers are from claude, redo them later)
+};
+
+const AltLpfConfig tof_lpf_config = {
+    .alpha = 0.49 //TODO tune (these numbers are from claude, redo them later)
+};
+
+const ImuLpfConfig imu_lpf_config = {
+    .accel_alpha = 0.66,
+    .gyro_alpha = 0.79 //TODO tune
+};
+
+const GpsLpfConfig gps_lpf_config = {
+    .config = &kalman_conf,
+    .min_fix_quality = 0,
+    .min_sats = 0, 
+    .alpha = 0
+};
+
+const MagnLpfConfig magn_lpf_config = {
+    .alpha = 0
+};

@@ -1,13 +1,14 @@
-#include "kalman_accel.h"
-#include <kalman_utils.h>
-#include <sphinx_data.h>
-#include <platform_runtime.h>
+#include "ekf_update_accel.h"
+#include "kalman_utils.h"
+#include "sphinx_data.h"
+#include "platform_runtime.h"
 
 
-void accel_read_init(Algorithm* alg, kalman_state* state,  const KalmanAccelConfig* accel_config, struct control_output* controller_output) {
-    alg->start = accel_read_start; 
-    alg->loop = accel_read_loop; 
-    alg->stop = accel_read_stop;
+void accel_update_init(Algorithm* alg, kalman_state* state,  const KalmanAccelConfig* accel_config, struct control_output* controller_output) {
+    alg->start = accel_update_start; 
+    alg->loop = accel_update_loop; 
+    alg->stop = accel_update_stop;
+
     alg->configs = accel_config;
     alg->context = state;
     alg->params = controller_output;
@@ -15,11 +16,11 @@ void accel_read_init(Algorithm* alg, kalman_state* state,  const KalmanAccelConf
     alg->thread_idx = 1; 
 }
 
-void accel_read_start(Algorithm *self, PlatformRuntime *runtime) {}
+void accel_update_start(Algorithm *self, PlatformRuntime *runtime) {}
 
 
 // Used to be update 
-void accel_read_loop(Algorithm *self, PlatformRuntime *runtime) {
+void accel_update_loop(Algorithm *self, PlatformRuntime *runtime) {
     const KalmanAccelConfig* accel_config = (const KalmanAccelConfig*)self->configs;
     kalman_config* config = (kalman_config*)accel_config->config;   // cast: math helpers take non-const
     const struct system_characteristics* chars = accel_config->chars;
@@ -27,11 +28,11 @@ void accel_read_loop(Algorithm *self, PlatformRuntime *runtime) {
     struct control_output* controller_output = (struct control_output*)self->params;
 
     ImuReadings* imu = sphinx_data.imu_readings;
-    // if (!imu->accel_fresh) return;
-    int32_t* accel_lsm_new = imu->accel_mg;
-    // imu->accel_fresh = false;
-    
 
+    if (!imu->available) return;     // make sure you only read once
+    imu->available = false;
+    double* accel_lsm_new = imu->accel_filtered_mg;
+    
     // convert milliG -> G -> acceleration
     double accel_lsm[3] = {
         accel_lsm_new[0] / 1000.0 * GRAVITY_ACCEL, 
@@ -167,4 +168,4 @@ void accel_read_loop(Algorithm *self, PlatformRuntime *runtime) {
 
 }
 
-void accel_read_stop(Algorithm *self, PlatformRuntime *runtime) {}
+void accel_update_stop(Algorithm *self, PlatformRuntime *runtime) {}

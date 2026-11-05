@@ -26,12 +26,22 @@ int main() {
 
     // some other methods we have to implement for IO
     SphinxIO io = {
-        .altimeter_init = altimeter_init,
-        .altimeter_read = altimeter_read, 
+        .baro_init = altimeter_init,
+        .baro_read = altimeter_read, 
         
-        .altimeter_tof_init = altimeter_tof_init,
-        .altimeter_tof_read = altimeter_tof_read
-    }; 
+        .tof_init = altimeter_tof_init,
+        .tof_read = altimeter_tof_read,
+
+        .imu_init = imu_init,
+        .imu_read = imu_read,
+
+        .magn_init = magn_init,
+        .magn_read = magn_read,
+
+        .gps_init = gps_init,
+        .gps_read = gps_read
+    };
+
     // calls all the init() methods in io
     sphinx_io_init(&io); 
     

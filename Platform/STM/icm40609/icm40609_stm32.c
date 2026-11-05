@@ -1,6 +1,9 @@
 #include "icm40609_stm32.h"
 #include "icm40609_regs.h"
 #include <string.h>
+#ifdef FREERTOS_ENABLED
+#include "cmsis_os.h"
+#endif
 
 #ifdef FREERTOS_ENABLED
 #include "FreeRTOS.h"

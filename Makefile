@@ -203,14 +203,20 @@ C_INCLUDES =  \
 -IApp/utils \
 -IApp/data \
 -IEmbeddedLapack \
--IApp/Algorithm/kalman_accel \
--IApp/Algorithm/kalman_altim \
--IApp/Algorithm/kalman_gps \
--IApp/Algorithm/kalman_magn \
--IEmbeddedLapack/LinearAlgebra
+-IEmbeddedLapack/LinearAlgebra \
+-IApp/Algorithm/ekf/ekf_update_accel \
+-IApp/Algorithm/ekf/ekf_update_alt \
+-IApp/Algorithm/ekf/ekf_update_gps \
+-IApp/Algorithm/ekf/ekf_update_magn \
+-IApp/Algorithm/ekf/ekf_predict \
+-IApp/Algorithm/read/read_imu \
+-IApp/Algorithm/read/read_alt \
+-IApp/Algorithm/read/read_gps \
+-IApp/Algorithm/read/read_magn \
+-IApp/Algorithm/calibrate/calibrate_imu \
+-IApp/Algorithm/calibrate/calibrate_alt \
+-IApp/Algorithm/calibrate/calibrate_mag \
 
-
-# Math is linked through LIBS (-lm), not an include directory.
 # -IEmbeddedLapack/Lapack/Include \
 # -IEmbeddedLapack/qpOASES/Header \
 
