@@ -35,8 +35,8 @@ typedef struct {
     double   altitude_m;        // barometric altitude
     double   altitude_tof_m;    // time-of-flight altitude          
 
-    uint64_t sim_flags;         // SIM_FLAG_* bits
-} SimToFcPacket;
+    uint32_t sim_flags;         // SIM_FLAG_* bits
+} __attribute__((packed)) SimToFcPacket;
 
 // ---------------------------------------------------------------------------
 // fc -> sim: what the flight software wants the vehicle to do for this tick.
@@ -45,13 +45,13 @@ typedef struct {
     uint32_t state_id;          // FlightStates value the fc is in
 
     // TODO: actuator commands (likely TVC gimbal angles) once the vehicle's actuators are defined
-} FcToSimPacket;
+} __attribute__((packed)) FcToSimPacket;
 
 // Both programs must agree byte-for-byte. If these fire, a compiler is padding
 // differently than expected and the structs need explicit padding members.
 
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(SimToFcPacket) == 120, "SimToFcPacket layout changed");
+_Static_assert(sizeof(SimToFcPacket) == 116, "SimToFcPacket layout changed");
 _Static_assert(sizeof(FcToSimPacket) == 4, "FcToSimPacket layout changed");
 #endif
 #endif

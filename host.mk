@@ -90,7 +90,7 @@ SZ = size
 C_DEFS = \
 $(PLATFORM_DEF) \
 -DSIM \
--DDISABLE_LINK \
+# -DDISABLE_LINK \
 
 # C includes (Targeting Platform/Host instead of Platform/STM)
 C_INCLUDES = \
@@ -111,8 +111,17 @@ C_INCLUDES = \
 -IPlatform/Host/State \
 -IEmbeddedLapack \
 -IEmbeddedLapack/LinearAlgebra \
+-IApp/Algorithm/ekf_update_accel \
+-IApp/Algorithm/ekf_update_alt \
+-IApp/Algorithm/ekf_update_gps \
+-IApp/Algorithm/ekf_update_magn \
+-IEmbeddedLapack/LinearAlgebra \
 -IApp/Algorithm/ekf_predict \
--IApp/Algorithm/imu \
+-IApp/Algorithm/read_imu \
+-IApp/Algorithm/read_alt \
+-IApp/Algorithm/read_imu \
+-IApp/Algorithm/read_gps \
+-IApp/Algorithm/read_magn \
 
 # Compile gcc flags
 CFLAGS += $(C_DEFS) $(C_INCLUDES) $(OPT) -Wall -fdata-sections -ffunction-sections
