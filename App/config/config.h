@@ -11,6 +11,7 @@
 #include "read_gps.h"
 #include "read_magn.h"
 
+
 extern const PID_config altitude_controller_configs;
 
 extern const struct system_characteristics vehicle_chars;

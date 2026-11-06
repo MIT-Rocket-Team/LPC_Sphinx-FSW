@@ -62,8 +62,30 @@ typedef struct {
 //     const VehicleState* state_est;
 //     const LPF_state* lpf_data;
 //     struct control_output* output;
-//     double dt;
 // } PID_params;
+
+typedef struct {
+    const double *error_src;           // Pointer to calculated error (or computed inside loop)
+    PID_DerivMode deriv_mode;    // PID_DERIV_CALCULATED vs PID_DERIV_EXTERNAL_PTR
+    const double *gyro_rate_ptr; // Pointer to specific axis inside lpf_data->gyro_lpf_rad_s
+    const double *scale_factor;  // Pointer to dynamic scale factor (or NULL for 1.0)
+} PID_params;
+
+
+
+typedef struct {
+    double x_error;
+    double y_error;
+    double z_error;
+    double v1_error;
+    double v2_error;
+    double v3_error;
+    double vertical_efficiency;
+    double tilt_scale_y;
+    double tilt_scale_z;
+} KinematicsBuffer;
+
+extern KinematicsBuffer kinematics_buffer;
 
 double pid_update(
     PID_state* pid_state,
@@ -75,7 +97,7 @@ double pid_update(
 );
 
 // Framework Lifecycle Declarations
-void generic_pid_update_init(Algorithm *alg, PID_config *config, PID_state *state);
+void generic_pid_update_init(Algorithm *alg, const PID_config *config, PID_state *state, PID_params *params);
 void generic_pid_update_start(Algorithm *self, PlatformRuntime *runtime);
 void generic_pid_update_loop(Algorithm *self, PlatformRuntime *runtime);
 void generic_pid_update_stop(Algorithm *self, PlatformRuntime *runtime);
