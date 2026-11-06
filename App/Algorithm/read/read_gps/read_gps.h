@@ -5,12 +5,14 @@
 #include "algorithm.h"
 #include "sphinx_data.h"
 #include "kalman_utils.h"
+#include <math.h>
 
 typedef struct {
     const kalman_config *config;   // filter noise (uses gps_cov)
-    uint8_t min_fix_quality;       // ignore fixes below this
-    uint8_t min_sats;              // ignore fixes with fewer satellites
-    double alpha;
+    double base_alpha;
+    uint8_t sats_min;              // below this, the position is unusable
+    uint8_t sats_full;             // at or above this, no satellite penalty
+    double sats_floor;             // weight at sats_min
 } GpsLpfConfig;
 
 typedef struct {
@@ -24,5 +26,7 @@ void gps_read_init(Algorithm* alg, GpsReadings* gps_readings, const GpsLpfConfig
 void gps_read_start(Algorithm *self, PlatformRuntime *runtime);
 void gps_read_loop(Algorithm *self, PlatformRuntime *runtime);
 void gps_read_stop(Algorithm *self, PlatformRuntime *runtime);
+
+static double gps_alpha(const GpsLpfConfig *config, GpsReadings *gps_readings);
 
 #endif

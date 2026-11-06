@@ -182,6 +182,9 @@ void update_all_controllers(struct system_characteristics* chars, Controller_sta
     double beta_z_rad = update_pid_tilt(&state->z_tilt_state, v3_error, thrust, gyro_z, state->state_ref, state->state_est, dt); 
 
     double moment = update_pid_roll(&state->roll_state, v1_error, gyro_x, state->state_ref, state->state_est, dt); 
-
-    compute_control_output(chars, output, beta_y_rad, beta_z_rad, thrust, moment); 
+    
+    output->thrust = thrust;
+    output->moment = moment;
+    output->beta_y_rad = beta_y_rad;
+    output->beta_z_rad = beta_z_rad;
 }

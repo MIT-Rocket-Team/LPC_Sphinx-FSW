@@ -27,12 +27,14 @@ void gps_read_loop(Algorithm *self, PlatformRuntime *runtime) {
     // read w new value
     if (runtime->io->gps_read(gps) != 0) return;
 
+    double alpha = gps_alpha(config, gps);
+
     if (!state->initialized) {
         state->north_filtered_m = gps->north_m;
         state->east_filtered_m = gps->east_m;
     } else {
-        state->north_filtered_m = lpf(state->north_filtered_m, gps->north_m, config->alpha);
-        state->east_filtered_m = lpf(state->east_filtered_m, gps->east_m, config->alpha);
+        state->north_filtered_m = lpf(state->north_filtered_m, gps->north_m, alpha);
+        state->east_filtered_m = lpf(state->east_filtered_m, gps->east_m, alpha);
     }
     gps->north_filtered_m = state->north_filtered_m;
     gps->east_filtered_m = state->east_filtered_m;
@@ -42,3 +44,20 @@ void gps_read_loop(Algorithm *self, PlatformRuntime *runtime) {
 }
 
 void gps_read_stop(Algorithm *self, PlatformRuntime *runtime) {}
+
+static double gps_alpha(const GpsLpfConfig *config, GpsReadings *gps_readings) {
+    double w_fix;
+    switch (gps_readings->fix_quality){
+        case 1:  w_fix = 0.83; break;   // GPS: 3.0 m CEP
+        case 2:  w_fix = 1.0;  break;   // SBAS differential: 2.5 m CEP
+        default: return 0.0;  
+    }
+
+    if (gps_readings->num_sats < config->sats_min) return 0.0;
+
+    double ramp = (double)(gps_readings->num_sats - config->sats_min) / (config->sats_full - config->sats_min);
+    if (ramp > 1.0) ramp = 1.0;
+    double w_sats = config->sats_floor + (1.0 - config->sats_floor) * ramp;
+
+    return config->base_alpha * w_sats * w_fix;
+}

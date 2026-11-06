@@ -1,8 +1,19 @@
 #ifndef __PID_H__
 #define __PID_H__
 #include "sphinx_data.h"
-#include "drivers.h"
-#include "estimator.h"
+
+typedef struct {
+    double bmp_alpha; 
+    double gyro_alpha; 
+    double attitude_alpha; 
+} LPF_config; 
+
+typedef struct {
+    double bmp_lpf; 
+    double gyro_lpf_rad_s[3]; 
+    double attitude_lpf[4]; 
+} LPF_state; 
+
 
 typedef struct {
     double kP; 
@@ -55,6 +66,5 @@ int init_controller_state(Controller_state* state,
     VehicleState* state_ref, VehicleState* state_est);
 
 void update_all_controllers(struct system_characteristics* chars, Controller_state* state, LPF_state* lpf_data, struct control_output* output, double dt); 
-
 
 #endif

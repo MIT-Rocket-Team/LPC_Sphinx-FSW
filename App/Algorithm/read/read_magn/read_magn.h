@@ -4,6 +4,12 @@
 #include <stdbool.h>
 #include "algorithm.h"
 #include "sphinx_data.h"
+#include "platform_runtime.h"
+#include "sphinx_io.h"
+#include "lpf.h"
+#include "declareFunctions.h"
+#include "quaternion.h"
+#include <math.h>
 
 typedef struct {
     double alpha;

@@ -6,6 +6,22 @@ const GenericPIDConfig altitude_controller_configs = {
     .kD = 0
 }; 
 
+// Servo values (from old drivers.c)
+double Y_servo[SERVO_N] = {
+99,99,99,99,99,99,99,99,96,93,90,87,85,102,103,105,
+106,107,108,99,99,89,93,95,101,103,109,104,102,100,93,90};
+
+double Y_angle[SERVO_N] = {
+1,1,1,2,1,1,2,2,-1,-4,-7,-10,-12,4,6,8,
+9,10,11,1,8,-8,-5,-3,3,6,15,9,7,4,-5,-8};
+
+double Z_servo[SERVO_N] = {
+107,110,113,116,103,99,96,93,107,107,107,107,107,107,107,107,
+107,107,107,109,112,97,101,103,109,112,97,99,102,104,110,112};
+
+double Z_angle[SERVO_N] = {
+0,5,9,13,-2,-6,-9,-11,0,1,1,3,2,1,1,1,
+1,1,2,3,1,-8,-6,-4,3,7,-8,-7,-5,-2,4,10};
 
 // TODO: tune these values, these are copied from v1
 const double control_loop_dt = 0.020;  // 50 Hz control loop
@@ -86,9 +102,10 @@ const ImuLpfConfig imu_lpf_config = {
 
 const GpsLpfConfig gps_lpf_config = {
     .config = &kalman_conf,
-    .min_fix_quality = 0,
-    .min_sats = 0, 
-    .alpha = 0
+    .base_alpha = 0.86,    // TODO: tune
+    .sats_min = 4,         // minimum for a 3D position
+    .sats_full = 10,       // tune
+    .sats_floor = 0.25     // tune
 };
 
 // TODO: update ASAP

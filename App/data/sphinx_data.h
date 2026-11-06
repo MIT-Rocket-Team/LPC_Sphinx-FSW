@@ -3,7 +3,6 @@
 
 #include <stdbool.h>
 #include <stdint.h>
-#include "drivers.h"
 
 // new vehicle state which was State in pid.h
 typedef struct {
@@ -67,6 +66,27 @@ typedef struct {
     double magn_scale[3];
     double num_packets;
 } MagnCalibrate;
+
+// CONTROLLER STRUCTS
+typedef struct control_output {
+    // computed PID output values
+    double thrust;
+    double moment;
+    double beta_y_rad; 
+    double beta_z_rad;  
+
+    uint16_t props_top_pwm; 
+    uint16_t props_btm_pwm; 
+    uint16_t tvc_y_deg; 
+    uint16_t tvc_z_deg; 
+} control_output; 
+
+typedef struct system_characteristics {
+    double c; 
+    double kt; 
+    double ktheta; 
+    double m; 
+} system_characteristics; 
 
 typedef struct {
     VehicleState *state_est;  // estimate, written by the EKF

@@ -27,4 +27,9 @@ extern const ImuLpfConfig imu_lpf_config;
 extern const GpsLpfConfig gps_lpf_config;
 extern const MagnLpfConfig magn_lpf_config;
 
+#define SERVO_N 32
+extern double Y_servo[SERVO_N];
+extern double Y_angle[SERVO_N];
+extern double Z_servo[SERVO_N];
+extern double Z_angle[SERVO_N];
 #endif

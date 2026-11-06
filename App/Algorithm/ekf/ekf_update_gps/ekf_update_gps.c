@@ -30,7 +30,7 @@ void gps_update_loop(Algorithm *self, PlatformRuntime *runtime) {
     gps_readings->available = false;
 
 
-    double y_k[2] = {gps_readings->north_m, gps_readings->east_m};
+    double y_k[2] = {gps_readings->north_filtered_m, gps_readings->east_filtered_m};
 
     double q_k[4] = {state->cur_state->qw, state->cur_state->qx, state->cur_state->qy, state->cur_state->qz}; 
 

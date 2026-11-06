@@ -2,7 +2,6 @@
 #define __KALMAN_UTILS_H__
 
 #include "pid.h"
-#include "drivers.h"
 #include "quaternion.h"
 
 #define GRAVITY_ACCEL 9.81
