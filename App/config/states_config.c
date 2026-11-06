@@ -31,6 +31,7 @@ Algorithm alg_ekf_predict;
 
 Algorithm alg_board_health_check;
 Algorithm alg_radio_send;
+Algorithm alg_radio_receive;
 
 ImuCalibrate imu_biases;
 MagnCalibrate magn_biases;
@@ -85,9 +86,10 @@ State flight_state = {
 
         // RADIO SENDS
         &alg_board_health_check,
-        &alg_radio_send
+        &alg_radio_send,
+        &alg_radio_receive
     },
-    .algorithm_count = 13, 
+    .algorithm_count = 14, 
     .alg_enabled = 0xFFF, 
     .state_id = STATE_FLIGHT
 };

@@ -1,7 +1,5 @@
 #include "rfm95w.h"
 
-uint8_t LoRa_buff[RH_RF95_FIFO_SIZE] = {0};
-
 char MODEM_CONFIG_TABLE[5][3] =
 {
     //  1d,     1e,      26
@@ -228,7 +226,7 @@ bool RF95_receive(RF95_Radio *radio, uint8_t* data)
 			return false;
 		
 
-		len = RF95_read(radio, RH_RF95_REG_13_RX_NB_BYTES);
+		len = RF95_read(radio, RH_RF95_REG_13_RX_NB_BYTES); // Register used to find out how many bytes arrived
 
 		// Reset the fifo read ptr to the beginning of the packet
 		RF95_write(radio, RH_RF95_REG_0D_FIFO_ADDR_PTR, RF95_read(radio, RH_RF95_REG_10_FIFO_RX_CURRENT_ADDR));

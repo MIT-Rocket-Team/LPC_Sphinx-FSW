@@ -5,16 +5,13 @@
 #include <math.h>
 
 void packetize_sensor_data(SphinxData *data, sensor_data_telemetry *packet){
-    packet->altitude_bmp = data->raw_alti_readings->altitude_meters*10; // altitude_bmp = altitude (m) * 10
-    packet->altitude_tof = data->raw_alti_readings->altitude_tof_meters; // altitude_tof = altitude (mm)
+    packet->altitude_bmp = data->baro_readings->altitude_meters * 10; // altitude_bmp = altitude (m) * 10
+    packet->altitude_tof = data->tof_readings->altitude_meters * 1000; // altitude_tof = altitude (mm)
 
-    packet->gyro_lsm[0] = data->imu_readings->gyro_mdps[3]/70;  // gyro_lsm = gyro (millideg/sec) / 70
-    packet->gyro_lsm[1] = data->imu_readings->gyro_mdps[3]/70;  // gyro_lsm = gyro (millideg/sec) / 70
-    packet->gyro_lsm[2] = data->imu_readings->gyro_mdps[3]/70;  // gyro_lsm = gyro (millideg/sec) / 70
-    packet->accel_lsm[3] = data->imu_readings->accel_mg[3]/0.122;   // accel_lsm = accel (millig) / 0.122
-    packet->mag_lis[3] = data->imu_readings->accel_mg[3]*2^10; //TO BE DONE // mag_lis = magnetometer (normalized: -1, 1) * 2^10
-    packet->gyro_bno[3] = data->imu_readings->gyro_mdps[3]; //TO BE DONE  // gyro_bno = gyro (degrees)
-
+    for (int axis = 0; axis < 3; axis++) {
+        packet->gyro_lsm[axis] = data->imu_readings->gyro_mdps[axis] / 70;
+        packet->accel_lsm[axis] = data->imu_readings->accel_mg[axis] / 0.122;
+    }
     packet->lat_cd = data->gps_readings->north_m; // lat_cd = latitude (non-RTK)
     packet->lon_cd = data->gps_readings->east_m;  // lon_cd = longitude (non-RTK)
 
@@ -45,13 +42,13 @@ void radio_send_init(Algorithm* alg) {
 void radio_send_start(Algorithm *self, PlatformRuntime *runtime) {}
 
 void radio_send_loop(Algorithm *self, PlatformRuntime *runtime) {
-    sensor_data_telemetry telemetry; // Initialize sensor_data_telemetry object
+    sensor_data_telemetry telemetry = {0};
     // #ifdef FREERTOS_ENABLED
     //     // don't wait longer than the thread loop time
     //     // osMutexAcquire(sphinx_sensors.data_rw_lock, pdMS_TO_TICKS(10)); 
     // #endif
     // TODO: may need to separate if they have separate timings
-
+    uint16_t cur_state_id = runtime->get_state()->state_id; //TODO Pass into packetize_sesnor_data
     packetize_sensor_data(&sphinx_data, &telemetry); // compress data into readable form for telemetry
 
     runtime->io->radio_init(); // initialize radio

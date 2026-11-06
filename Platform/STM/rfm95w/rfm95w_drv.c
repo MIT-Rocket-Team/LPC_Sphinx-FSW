@@ -1,8 +1,13 @@
 #include "rfm95w.h"
 #include "rfm95w_drv.h"
 #include <sphinx_io.h>
+#include <stddef.h>
 #include <stdint.h>
+#include <string.h>
+#include <stm32h7xx_hal.h>
+#include <stm32h750xx.h>
 
+extern SPI_HandleTypeDef hspi1;
 
 RF95_Radio radio_receive;
 RF95_Radio radio_transmit;
@@ -10,9 +15,9 @@ RF95_Radio radio_transmit;
 int8_t RadioConfig() { 
     //TODO: Get these from pcb layout/schematic
     //Receive radio config:
-    RadioConfigGeneral(&radio_receive, spi, cs_port, cs_pin, &reset_port, reset_pin, mode, frequency, cad_timeout, tx_header_to);
-    //Transmit radio config:
-    RadioConfigGeneral(&radio_transmit, &spi, &cs_port, cs_pin, &reset_port, reset_pin, mode, frequency, cad_timeout, tx_header_to);
+    RadioConfigGeneral(&radio_receive, &hspi1, GPIOE, GPIO_PIN_14, GPIOD, GPIO_PIN_10, RHModeTx, RF95_FREQUENCY_868_MHZ, 0, '0');
+    RadioConfigGeneral(&radio_transmit, &hspi1, GPIOE, GPIO_PIN_15, GPIOD, GPIO_PIN_11, RHModeRx, RF95_FREQUENCY_924_MHZ, 0, '0');
+    // cad_timout_zero bc radios now on different frequencies, tx_header_to is a placeholder
     return 1;
 }
 
@@ -28,6 +33,7 @@ int8_t RadioConfigGeneral(RF95_Radio *radio, SPI_HandleTypeDef *spi, GPIO_TypeDe
         .frequency = frequency,
         .cad_timeout = cad_timeout,
         .tx_header_to = tx_header_to
+        .lora_buff = {0} // Initialize the LoRa buffer to zero
     };
     int8_t status; 
     HAL_Delay(100);
@@ -44,10 +50,14 @@ void RadioGetTemp(FC_Health* health){
 //TODO: Write Implementation for transmit and receive functions:
 
 void RadioTransmit(sensor_data_telemetry* packaged_data) {
-    //Fill in code to turn packaged data into stuff RF95 will understand
-    // RF95_send(radio_receive, &(packaged_data->core_temp), sizeof(packaged_data->core_temp)); 
+    memset(radio_transmit.LoRa_buff, 0, RH_RF95_FIFO_SIZE); // Clear the buffer before transmitting
+    memcpy(radio_transmit.LoRa_buff, packaged_data, sizeof(*packaged_data)); // Copy the packaged data into the buffer
+    
+    RF95_send(&radio_transmit, radio_transmit.LoRa_buff, RH_RF95_FIFO_SIZE); // Send the data over the radio
 }
 
-void RadioReceive(uint8_t* data, uint16_t len) {
-    // RF95_receive(radio_transmit, data, len);
+void RadioReceive(uint8_t* data) {
+
+    RF95_receive(&radio_receive, data); //TODO: Implement timeout and error handling
+    // RF95_receive(radio_receive, data, len);
 }

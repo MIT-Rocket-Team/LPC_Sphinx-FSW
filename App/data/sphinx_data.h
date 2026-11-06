@@ -4,6 +4,9 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <drivers.h>
+#include <state.h>
+#include <states_config.h>
+#include <platform_runtime.h>
 
 // Data on specific internal readings on how the board is functioning
 typedef struct {
@@ -122,22 +125,28 @@ typedef struct {
     
     // telemetry-specific data
     uint8_t core_temp;		    // temp = power board core temp (C) * 255 / 64 TODO: insert proper conversion
-    uint8_t batt_voltage; 	// batt_voltage = battery voltage (V) * 255 / 16
-    uint8_t servo_voltage;	// servo_voltage = servo voltage (V) * 255 / 8
-    uint8_t overview;          // overview = 8-bit health indicator: GPS RTK BMP TOF LSM LIS BNO AUX
-    uint8_t count;
+    // uint8_t batt_voltage; 	// batt_voltage = battery voltage (V) * 255 / 16
+    // uint8_t servo_voltage;	// servo_voltage = servo voltage (V) * 255 / 8
+    // uint8_t overview;          // overview = 8-bit health indicator: GPS RTK BMP TOF LSM LIS BNO AUX
+    // uint8_t count;
+    uint16_t state;
 
 } sensor_data_telemetry; 
 
 // Telemetry readout
 typedef struct {
-    // sensor data
-    // FlightStates desiredState;
-    
-    
+    FlightStates desiredState;
 } read_sensor_data_telemetry;
 
-
-
+typedef enum {
+    CALIBRATE_IMU,
+    CALIBRATE_MAGN,
+    CALIBRATE_BARO,
+    CALIBRATE_TOF,
+    CALIBRATE_GPS,
+    STARTUP,
+    SET_IDLE
+    
+} FlightCommands;
 
 #endif

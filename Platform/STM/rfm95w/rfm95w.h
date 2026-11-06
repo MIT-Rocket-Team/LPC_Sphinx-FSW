@@ -258,6 +258,7 @@ typedef struct
 	RF95_Frequency frequency;
 	uint16_t cad_timeout;
 	char tx_header_to;
+	uint8_t LoRa_buff[RH_RF95_FIFO_SIZE];
 } RF95_Radio;
 
 void RF95_RadioConfigure(RF95_Radio *radio);

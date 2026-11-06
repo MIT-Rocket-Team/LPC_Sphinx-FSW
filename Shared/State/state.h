@@ -8,6 +8,11 @@
 
 #define MAX_ALGORITHMS 16
 
+typedef enum FlightStates {
+    STATE_IDLE,
+    STATE_FLIGHT
+} FlightStates;
+
 typedef struct {
     Algorithm *algorithms[MAX_ALGORITHMS];
     size_t algorithm_count;
