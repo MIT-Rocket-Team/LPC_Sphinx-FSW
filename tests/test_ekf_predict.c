@@ -1,4 +1,4 @@
-// Host-side test for EkfPredict (instance ekf_predict).
+// Host-side test for EkfPredict (instance alg_ekf_predict).
 #include <stdio.h>
 #include <math.h>
 #include "platform_runtime.h"
@@ -8,7 +8,7 @@
 #include "config.h"
 
 extern kalman_state ekf_state;
-extern Algorithm ekf_predict;
+extern Algorithm alg_ekf_predict;
 
 static int8_t ok(void) { return 0; }
 static int8_t okr(AltimeterReadings *r) { (void)r; return 0; }
@@ -25,13 +25,13 @@ static void reset(void) {
     *sphinx_data.controller_output = (struct control_output){0};
     e = sphinx_data.state_est;
 }
-static void run(int n) { for (int k = 0; k < n; k++) ekf_predict.loop(&ekf_predict, &rt); }
+static void run(int n) { for (int k = 0; k < n; k++) alg_ekf_predict.loop(&alg_ekf_predict, &rt); }
 
 int main(void) {
     const double dt = ekf_predict_config.dt;
 
     reset();
-    CHECK(ekf_predict.context == &ekf_state && ekf_predict.configs == &ekf_predict_config, "context = ekf_state, configs = ekf_predict_config (dt = %.3f s)", dt);
+    CHECK(alg_ekf_predict.context == &ekf_state && alg_ekf_predict.configs == &ekf_predict_config, "context = ekf_state, configs = ekf_predict_config (dt = %.3f s)", dt);
 
     reset(); run(30);
     double t = 30 * dt;
@@ -54,12 +54,12 @@ int main(void) {
     CHECK(ekf_state.covariance[1*9+1] > p_py0 && ekf_state.covariance[1*9+4] > 0, "P(py) %.3f -> %.3f, P(py,vy) = %.4f", p_py0, ekf_state.covariance[1*9+1], ekf_state.covariance[1*9+4]);
     CHECK(asym < 1e-12, "P symmetric (max asym %.2g)", asym);
 
-    reset(); { EkfPredictParams *p = (EkfPredictParams *)ekf_predict.params; struct control_output *save = p->controller_output; p->controller_output = NULL; run(1); p->controller_output = save; }
+    reset(); { EkfPredictParams *p = (EkfPredictParams *)alg_ekf_predict.params; struct control_output *save = p->controller_output; p->controller_output = NULL; run(1); p->controller_output = save; }
     CHECK(fabs(e->vx + 9.81 * dt) < 1e-9, "NULL controller_output treated as zero thrust: vx=%.4f", e->vx);
 
-    int in_idle = 0; for (size_t i = 0; i < idle_state.algorithm_count; i++) if (idle_state.algorithms[i] == &ekf_predict) in_idle = 1;
-    int slot = -1; for (size_t i = 0; i < flight_state.algorithm_count; i++) if (flight_state.algorithms[i] == &ekf_predict) { slot = (int)i; break; }
-    CHECK(!in_idle && slot == 1, "ekf_predict not in idle, slot %d in flight_state (before the updates)", slot);
+    int in_idle = 0; for (size_t i = 0; i < idle_state.algorithm_count; i++) if (idle_state.algorithms[i] == &alg_ekf_predict) in_idle = 1;
+    int slot = -1; for (size_t i = 0; i < flight_state.algorithm_count; i++) if (flight_state.algorithms[i] == &alg_ekf_predict) { slot = (int)i; break; }
+    CHECK(!in_idle && slot == 1, "alg_ekf_predict not in idle, slot %d in flight_state (before the updates)", slot);
 
     printf("\n%d failure(s)\n", failures);
     return failures != 0;

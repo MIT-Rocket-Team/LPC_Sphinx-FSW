@@ -1,76 +1,66 @@
-#include "ekf_update_accel.h"
+#include "ekf_update_magn.h"
 #include "kalman_utils.h"
-#include "sphinx_data.h"
-#include "platform_runtime.h"
 
+void magn_update_init(Algorithm* alg, kalman_state* state, const KalmanMagnConfig* magn_config, MagnReadings* magn_readings){
+    alg->start = magn_update_start; 
+    alg->loop = magn_update_loop; 
+    alg->stop = magn_update_stop;
 
-void accel_read_init(Algorithm* alg, kalman_state* state,  const KalmanAccelConfig* accel_config, struct control_output* controller_output) {
-    alg->start = accel_read_start; 
-    alg->loop = accel_read_loop; 
-    alg->stop = accel_read_stop;
-
-    alg->configs = accel_config;
+    alg->configs = magn_config;
     alg->context = state;
-    alg->params = controller_output;
+    alg->params = magn_readings;
 
     alg->thread_idx = 1; 
 }
 
-void accel_read_start(Algorithm *self, PlatformRuntime *runtime) {}
+void magn_update_start(Algorithm *self, PlatformRuntime *runtime){} 
 
-
-// Used to be update 
-void accel_read_loop(Algorithm *self, PlatformRuntime *runtime) {
-    const KalmanAccelConfig* accel_config = (const KalmanAccelConfig*)self->configs;
-    kalman_config* config = (kalman_config*)accel_config->config;   // cast: math helpers take non-const
-    const struct system_characteristics* chars = accel_config->chars;
+void magn_update_loop(Algorithm* self, PlatformRuntime* runtime) {
+    //define variables
+    const KalmanMagnConfig* magn_config = (const KalmanMagnConfig*)self->configs;
+    kalman_config* config = (kalman_config*)magn_config->config;
+    double* r_N = (double*)magn_config->r_N;
+    MagnReadings* magn_readings = (MagnReadings*)self->params;
+    int16_t* magn_new = magn_readings->magn_mg;
     kalman_state* state = (kalman_state*)self->context;
-    struct control_output* controller_output = (struct control_output*)self->params;
 
-    ImuReadings* imu = sphinx_data.imu_readings;
-    // if (!imu->accel_fresh) return;
-    int32_t* accel_lsm_new = imu->accel_mg;
-    // imu->accel_fresh = false;
-    
+    // make sure only reading once
+    if (magn_readings == NULL || !magn_readings->available) return;
+    magn_readings->available = false;
 
-    // convert milliG -> G -> acceleration
-    double accel_lsm[3] = {
-        accel_lsm_new[0] / 1000.0 * GRAVITY_ACCEL, 
-        accel_lsm_new[1] / 1000.0 * GRAVITY_ACCEL, 
-        accel_lsm_new[2] / 1000.0 * GRAVITY_ACCEL
+
+    // convert milliGauss -> unit vec
+    double r_magnitude = sqrt(magn_new[0] * magn_new[0] + magn_new[1] * magn_new[1] + magn_new[2] * magn_new[2]); 
+    if (r_magnitude < 1e-9) return;  //avoid div by 0
+    double r_vec[3] = {
+        magn_new[0] / r_magnitude,  
+        magn_new[1] / r_magnitude, 
+        magn_new[2] / r_magnitude, 
     };
     
     double q_k[4] = {state->cur_state->qw, state->cur_state->qx, state->cur_state->qy, state->cur_state->qz}; 
 
 
     // compute innovation
-    // a_known_net = Q(q_k)TB / m + gN
-    double A_tot[3*1]; 
-    compute_A_known(q_k, controller_output, chars->m, A_tot); 
-
-    double A_actual[3*1]; 
-    // subtract by g_N, gravity in inertial frame
-    A_actual[0] = A_tot[0] - GRAVITY_ACCEL; 
-    A_actual[1] = A_tot[1]; 
-    A_actual[2] = A_tot[2]; 
+    // r_known = Q(q_k)TB * rN
 
     // compute QT
     double QTq_k[3*3];  
     quaternion_Q(q_k, QTq_k);
     tran(QTq_k, 3, 3); 
 
-    double predicted_accel[3*1]; 
-    mul(QTq_k, A_actual, 0, predicted_accel, 3, 3, 1); 
+    double predicted_r[3*1]; 
+    mul(QTq_k, r_N, 0, predicted_r, 3, 3, 1); 
 
     // computed innovation!
     double innovation[3*1]; 
-    innovation[0] = accel_lsm[0] - predicted_accel[0]; 
-    innovation[1] = accel_lsm[1] - predicted_accel[1]; 
-    innovation[2] = accel_lsm[2] - predicted_accel[2]; 
+    innovation[0] = r_vec[0] - predicted_r[0]; 
+    innovation[1] = r_vec[1] - predicted_r[1]; 
+    innovation[2] = r_vec[2] - predicted_r[2]; 
 
 
     double Cq_new[3*3]; // C_q,k+1
-    compute_attitude_jacobian(q_k, A_actual, Cq_new); 
+    compute_attitude_jacobian(q_k, r_N, Cq_new); 
 
     double C_new[3*9]; // C_k+1 
     zeros(C_new, 3, 9); 
@@ -86,13 +76,15 @@ void accel_read_loop(Algorithm *self, PlatformRuntime *runtime) {
     copy(C_new, C_new_trans, 3, 9); 
     tran(C_new_trans, 3, 9); 
 
+
+
     // compute innovation covariance
     double S_new_noise[3*3]; // C_(k+1) * P_(k+1) * C^T_(k+1) + W
     double S_new[3*3]; // C_(k+1) * P_(k+1) * C^T_(k+1)
     double S_interm[9*3]; // P_(k+1) * C^T_(k+1)
     mul(state->covariance, C_new_trans, 0, S_interm, 9, 9, 3); 
     mul(C_new, S_interm, 0, S_new, 3, 9, 3); 
-    add(S_new, config->accel_cov, S_new_noise, 3, 3, 3); 
+    add(S_new, config->magn_cov, S_new_noise, 3, 3, 3); 
 
     // compute kalman gain
     double S_inverse[3*3]; // S^-1 
@@ -157,7 +149,7 @@ void accel_read_loop(Algorithm *self, PlatformRuntime *runtime) {
 
     double P_new_interm_second[3*9];
     double P_new_second[9*9]; // second term of P_new
-    mul(config->accel_cov, K_trans, 0, P_new_interm_second, 3, 3, 9); 
+    mul(config->magn_cov, K_trans, 0, P_new_interm_second, 3, 3, 9); 
     mul(K_new, P_new_interm_second, 0, P_new_second, 9, 3, 9); 
 
     // computed P_new!
@@ -165,7 +157,5 @@ void accel_read_loop(Algorithm *self, PlatformRuntime *runtime) {
     add(P_new_first, P_new_second, P_new, 9, 9, 9); 
 
     memcpy(state->covariance, P_new, sizeof(state->covariance)); 
-
 }
-
-void accel_read_stop(Algorithm *self, PlatformRuntime *runtime) {}
+void magn_update_stop(Algorithm *self, PlatformRuntime *runtime){}

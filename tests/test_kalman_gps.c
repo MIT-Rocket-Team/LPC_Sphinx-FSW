@@ -9,7 +9,7 @@
 #include "kalman.h"
 
 extern kalman_state ekf_state;
-extern Algorithm alg_kalman_gps;
+extern Algorithm alg_ekf_update_gps;
 
 static int8_t ok(void) { return 0; }
 static int8_t okr(AltimeterReadings *r) { (void)r; return 0; }
@@ -30,7 +30,7 @@ static void fix(double north, double east, int n) {
     for (int k = 0; k < n; k++) {
         sphinx_data.gps_readings->north_m = north;
         sphinx_data.gps_readings->east_m = east;
-        alg_kalman_gps.loop(&alg_kalman_gps, &rt);
+        alg_ekf_update_gps.loop(&alg_ekf_update_gps, &rt);
     }
 }
 static double qnorm(void) { return sqrt(e->qw*e->qw + e->qx*e->qx + e->qy*e->qy + e->qz*e->qz); }
@@ -44,7 +44,7 @@ static double max_asym(void) {
 int main(void) {
     // 1. wiring
     reset();
-    CHECK(alg_kalman_gps.params == (const void *)sphinx_data.gps_readings, "params points at gps_readings");
+    CHECK(alg_ekf_update_gps.params == (const void *)sphinx_data.gps_readings, "params points at gps_readings");
 
     // 2. north fix -> py
     reset(); fix(10, 0, 30);

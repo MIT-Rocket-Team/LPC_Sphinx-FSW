@@ -186,18 +186,24 @@ C_INCLUDES =  \
 -IShared/Algorithm \
 -IShared/IO \
 -IShared/State \
--IApp/Algorithm/altimeter \
 -IApp/Algorithm/pid \
 -IApp/config \
 -IApp/utils \
 -IApp/data \
 -IEmbeddedLapack \
--IApp/Algorithm/ekf_update_accel \
--IApp/Algorithm/ekf_update_alt \
--IApp/Algorithm/ekf_update_gps \
--IApp/Algorithm/ekf_update_magn \
 -IEmbeddedLapack/LinearAlgebra \
--IApp/Algorithm/ekf_predict \
+-IApp/Algorithm/ekf/ekf_update_accel \
+-IApp/Algorithm/ekf/ekf_update_alt \
+-IApp/Algorithm/ekf/ekf_update_gps \
+-IApp/Algorithm/ekf/ekf_update_magn \
+-IApp/Algorithm/ekf/ekf_predict \
+-IApp/Algorithm/read/read_imu \
+-IApp/Algorithm/read/read_alt \
+-IApp/Algorithm/read/read_gps \
+-IApp/Algorithm/read/read_magn \
+-IApp/Algorithm/calibrate/calibrate_imu \
+-IApp/Algorithm/calibrate/calibrate_alt \
+-IApp/Algorithm/calibrate/calibrate_mag \
 
 # -IEmbeddedLapack/Lapack/Include \
 # -IEmbeddedLapack/qpOASES/Header \

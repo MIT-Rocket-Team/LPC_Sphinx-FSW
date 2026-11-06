@@ -11,4 +11,13 @@ int8_t altimeter_read(AltimeterReadings* readings);
 int8_t altimeter_tof_init(); 
 int8_t altimeter_tof_read(AltimeterReadings* readings); 
 
+int8_t imu_init(); 
+int8_t imu_read(ImuReadings* readings);
+
+int8_t magn_init(); 
+int8_t magn_read(MagnReadings* readings); 
+
+int8_t gps_init(); 
+int8_t gps_read(GpsReadings* readings);
+
 #endif
