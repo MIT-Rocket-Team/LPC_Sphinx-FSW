@@ -20,9 +20,9 @@ typedef struct {
     double altim_cov[1*1]; 
 } kalman_config; 
 
-void compute_TB(struct control_output* controller_output, double* TB_out);
+void compute_TB(control_output* controller_output, double* TB_out);
 
-void compute_A_known(const double* q_k, struct control_output* controller_output, double mass, double* A_known);
+void compute_A_known(const double* q_k, control_output* controller_output, double mass, double* A_known);
 
 
 void compute_attitude_jacobian(const double* q, const double* v, double* jacobian);

@@ -12,6 +12,7 @@
 #include "ekf_update_alt.h"
 #include "ekf_predict.h"
 #include "tvc_moment_to_beta.h"
+#include "prop_steering.h"
 #include "tvc_steering.h"
 #include "thrust_scaling.h"
 
@@ -60,11 +61,6 @@ AltLpfState tof_lpf_state;
 ImuLpfState imu_lpf_state;
 GpsLpfState gps_lpf_state;
 MagnLpfState magn_lpf_state;
-
-TVCMomentToBetaParams tvc_moment_to_beta_params;
-ThrustScalingParams thurst_scaling_params;
-TvcSteeringConfig tvc_config;
-system_characteristics prop_config;
 
 // PRE FLIGHT STATES
 
@@ -197,10 +193,6 @@ void state_setup(PlatformRuntime *runtime) {
     imu_read_params  = (ImuReadParams){ .readings = sphinx_data.imu_readings,  .biases = &imu_biases };
     magn_read_params = (MagnReadParams){ .readings = sphinx_data.magn_readings, .biases = &magn_biases };
 
-    // TODO: update values
-    prop_config = (system_characteristics) {.c = 0, .kt =0, .ktheta = 0, .m = 0};
-    tvc_config = (TvcSteeringConfig) {.y_angle = 0, .y_servo = 0, .z_angle=0, .z_servo=0};
-
     alt_read_init(&alg_read_tof,  &tof_read_params,  &tof_lpf_config,  &tof_lpf_state);
     alt_read_init(&alg_read_baro, &baro_read_params, &baro_lpf_config, &baro_lpf_state);
     imu_read_init(&alg_read_imu,  &imu_read_params,  &imu_lpf_config,  &imu_lpf_state);
@@ -232,10 +224,9 @@ void state_setup(PlatformRuntime *runtime) {
     // init actuator algs
     prop_steering_init(&alg_prop_steering, &prop_config, sphinx_data.controller_output);
     tvc_steering_init(&alg_tvc_steering, &tvc_config, sphinx_data.controller_output);
-    // tvc_moment_to_beta_init(&alg_tvc_moment_to_beta, &tvc_moment_to_beta_params);
-    // alg_thrust_scaling_init(&alg_thrust_scaling, &, sphinx_data.controller_output)
+    tvc_moment_to_beta_init(&alg_tvc_moment_to_beta, sphinx_data.controller_output);
+    thrust_scaling_init(&alg_thrust_scaling, &thrust_scaling_config, sphinx_data.controller_output);
     
-
     // more setup if we'd like (ie. global state)
 }
 

@@ -28,15 +28,15 @@ void ekf_predict_loop(Algorithm *self, PlatformRuntime *runtime) {
         params->imu_readings->gyro_mdps[2] * MDPS_TO_RADS,
     };
 
-    static struct control_output no_thrust = {0};
-    struct control_output *controller_output = params->controller_output ? params->controller_output : &no_thrust;
+    static control_output no_thrust = {0};
+    control_output *controller_output = params->controller_output ? params->controller_output : &no_thrust;
 
-    step_kalman_predict((kalman_config *)config->config, state, controller_output, (struct system_characteristics *)config->chars, omega, config->dt);
+    step_kalman_predict((kalman_config *)config->config, state, controller_output, (system_characteristics *)config->chars, omega, config->dt);
 }
 
 void ekf_predict_stop(Algorithm *self, PlatformRuntime *runtime) {}
 
-void step_kalman_predict(kalman_config* config, kalman_state* state, struct control_output* controller_output, struct system_characteristics* chars, const double* omega_k, double dt) {
+void step_kalman_predict(kalman_config* config, kalman_state* state, control_output* controller_output, system_characteristics* chars, const double* omega_k, double dt) {
 
     double q_k[4] = {state->cur_state->qw, state->cur_state->qx, state->cur_state->qy, state->cur_state->qz}; 
 

@@ -26,7 +26,7 @@ double Z_angle[SERVO_N] = {
 // TODO: tune these values, these are copied from v1
 const double control_loop_dt = 0.020;  // 50 Hz control loop
 // IMU Constants
-const struct system_characteristics vehicle_chars = {
+const system_characteristics vehicle_chars = {
     .c = 1.12,
     .kt = 2.28e-5,
     .ktheta = 5.51e-7,
@@ -111,4 +111,25 @@ const GpsLpfConfig gps_lpf_config = {
 // TODO: update ASAP
 const MagnLpfConfig magn_lpf_config = {
     .alpha = 0
+};
+
+const system_characteristics prop_config = {
+    .c = 0, 
+    .kt =0, 
+    .ktheta = 0, 
+    .m = 0
+};
+
+const system_characteristics thrust_scaling_config = {
+    .c = 0, 
+    .kt =0, 
+    .ktheta = 0, 
+    .m = 0
+};
+
+const TvcSteeringConfig tvc_config = {
+    .y_angle = 0, 
+    .y_servo = 0, 
+    .z_angle=0, 
+    .z_servo=0
 };

@@ -65,6 +65,6 @@ int init_controller_state(Controller_state* state,
     const PID_config* roll_config, 
     VehicleState* state_ref, VehicleState* state_est);
 
-void update_all_controllers(struct system_characteristics* chars, Controller_state* state, LPF_state* lpf_data, struct control_output* output, double dt); 
+void update_all_controllers(system_characteristics* chars, Controller_state* state, LPF_state* lpf_data, control_output* output, double dt); 
 
 #endif

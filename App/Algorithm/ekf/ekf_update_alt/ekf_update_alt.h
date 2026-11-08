@@ -7,7 +7,7 @@
 // define struct to pass in control_output and system_characteristics to kalman altim 
 typedef struct {
     const kalman_config *config;
-    // const struct system_characteristics *chars; 
+    // const system_characteristics *chars; 
     // const AltimeterReadings readings;
 } KalmanAltimConfig;
 

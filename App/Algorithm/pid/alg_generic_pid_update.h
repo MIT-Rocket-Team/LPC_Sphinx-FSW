@@ -22,5 +22,4 @@ void generic_pid_update_start(Algorithm *self, PlatformRuntime *runtime);
 void generic_pid_update_loop(Algorithm *self, PlatformRuntime *runtime); 
 void generic_pid_update_stop(Algorithm *self, PlatformRuntime *runtime); 
 
-
 #endif

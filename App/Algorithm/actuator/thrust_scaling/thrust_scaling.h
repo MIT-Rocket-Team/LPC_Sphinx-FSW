@@ -7,16 +7,8 @@
 #include "platform_runtime.h"
 #include <math.h>
 
-typedef struct {
-    control_output* output;
-    double beta_y_rad;
-    double beta_z_rad;
-    double thrust;
-    double moment;
-} ThrustScalingParams;
 
-
-void thrust_scaling_init(Algorithm *alg, const system_characteristics* config, ThrustScalingParams* params);
+void thrust_scaling_init(Algorithm *alg, const system_characteristics* config, control_output* output);
 
 void thrust_scaling_start(Algorithm *self, PlatformRuntime *runtime);
 void thrust_scaling_loop(Algorithm *self, PlatformRuntime *runtime);

@@ -148,7 +148,7 @@ double update_pid_roll(PID_state* pid_state, double v1_error, double gyro_x, Veh
 }
 
 
-void update_all_controllers(struct system_characteristics* chars, Controller_state* state, LPF_state* lpf_data, struct control_output* output, double dt) {
+void update_all_controllers(system_characteristics* chars, Controller_state* state, LPF_state* lpf_data, control_output* output, double dt) {
     double thrust = update_pid_altitude(&state->alt_pid_state, state->state_ref, state->state_est, dt); 
 
     double theta_y = 0; 
