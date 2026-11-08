@@ -1,5 +1,7 @@
 #include "ekf_predict.h"
 #include "platform_runtime.h"
+#include <string.h>
+#include "quaternion.h"
 
 #define MDPS_TO_RADS (1e-3 * 3.14159265358979323846 / 180.0)   // millideg/s -> rad/s
 

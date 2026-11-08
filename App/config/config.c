@@ -1,10 +1,13 @@
 #include "config.h"
+#include "sphinx_data.h"
 
-const GenericPIDConfig altitude_controller_configs = {
-    .kP = 0, 
-    .kI = 0, 
-    .kD = 0
-}; 
+
+
+// const PID_config altitude_controller_configs = {
+//     .kP = 0,
+//     .kI = 0,
+//     .kD = 0
+// };
 
 // Servo values (from old drivers.c)
 double Y_servo[SERVO_N] = {
@@ -132,20 +135,4 @@ const TvcSteeringConfig tvc_config = {
     .y_servo = 0, 
     .z_angle=0, 
     .z_servo=0
-};
-
-// Checkout State Configs
-
-const system_characteristics prop_one_test_config = {
-    .c = 0, 
-    .kt =0, //TODO: fill out the rest of these 
-    .ktheta = 0, 
-    .m = 0
-};
-
-const system_characteristics prop_two_test_config = {
-    .c = 1, 
-    .kt =0, 
-    .ktheta = 0, 
-    .m = 0
 };

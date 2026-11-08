@@ -3,3 +3,4 @@ build-host/
 STM32Make.make
 .stm32env
 .vscode/
+.DS_Store

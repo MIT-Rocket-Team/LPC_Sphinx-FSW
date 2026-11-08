@@ -1,6 +1,8 @@
 #include "ekf_update_accel.h"
 #include "sphinx_data.h"
 #include "platform_runtime.h"
+#include "quaternion.h"
+#include <string.h>
 
 
 void accel_update_init(Algorithm* alg, kalman_state* state,  const KalmanAccelConfig* accel_config, control_output* controller_output) {

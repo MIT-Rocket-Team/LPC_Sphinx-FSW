@@ -4,6 +4,7 @@
 #include "platform_runtime.h"
 #include "sphinx_data.h"
 #include "kalman_utils.h"
+#include "quaternion.h"
 
 typedef struct {
     const kalman_config* config;

@@ -1,5 +1,7 @@
 #include "ekf_update_gps.h"
 #include <math.h>
+#include <string.h>
+#include "quaternion.h"
 
 #define EARTH_RADIUS_M 6371000.0
 #define DEG_TO_RAD (3.14159265358979323846 / 180.0)

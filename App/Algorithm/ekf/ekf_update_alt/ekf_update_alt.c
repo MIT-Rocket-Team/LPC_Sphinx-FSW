@@ -2,6 +2,9 @@
 #include "sphinx_data.h"
 #include "platform_runtime.h"
 #include <math.h>
+#include <string.h>
+#include "quaternion.h"
+
 
 
 void alt_update_init(Algorithm* alg, kalman_state* state,  const KalmanAltimConfig* altim_config, AltimeterReadings* altim_readings) {

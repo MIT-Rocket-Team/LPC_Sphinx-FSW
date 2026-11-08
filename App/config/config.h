@@ -12,7 +12,8 @@
 #include "read_magn.h"
 #include "tvc_steering.h"
 
-extern const GenericPIDConfig altitude_controller_configs; 
+
+extern const PID_config altitude_controller_configs;
 
 extern const system_characteristics vehicle_chars;
 extern const kalman_config kalman_conf;
@@ -24,6 +25,14 @@ extern const KalmanGpsConfig kalman_gps_config;
 extern const KalmanMagnConfig kalman_magn_config;
 extern const KalmanAltimConfig kalman_altim_config;
 extern const EkfPredictConfig ekf_predict_config;
+
+// pid configs
+extern const PID_config alt_config;
+extern const PID_config y_pos_config;
+extern const PID_config z_pos_config;
+extern const PID_config y_tilt_config;
+extern const PID_config z_tilt_config;
+extern const PID_config roll_config;
 
 //lpf configs
 extern const AltLpfConfig baro_lpf_config;

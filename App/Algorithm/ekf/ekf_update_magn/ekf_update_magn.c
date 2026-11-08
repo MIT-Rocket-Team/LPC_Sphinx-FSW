@@ -1,4 +1,6 @@
 #include "ekf_update_magn.h"
+#include <string.h>
+
 
 void magn_update_init(Algorithm* alg, kalman_state* state, const KalmanMagnConfig* magn_config, MagnReadings* magn_readings){
     alg->start = magn_update_start; 
@@ -157,4 +159,4 @@ void magn_update_loop(Algorithm* self, PlatformRuntime* runtime) {
 
     memcpy(state->covariance, P_new, sizeof(state->covariance)); 
 }
-void magn_update_stop(Algorithm *self, PlatformRuntime *runtime){}
+void magn_update_stop(Algorithm *self, PlatformRuntime *runtime) {}

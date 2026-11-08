@@ -1,8 +1,7 @@
 #ifndef __KALMAN_UTILS_H__
 #define __KALMAN_UTILS_H__
 
-#include "pid.h"
-#include "quaternion.h"
+#include "sphinx_data.h"
 
 #define GRAVITY_ACCEL 9.81
 

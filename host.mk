@@ -60,7 +60,7 @@ C_SOURCES =
 C_SOURCES += $(wildcard Shared/**/*.c)
 C_SOURCES += $(wildcard App/**/*.c)
 C_SOURCES += $(wildcard App/Algorithm/**/*.c)
-C_SOURCES += $(wildcard App/Algorithm/*/*/*.c)
+C_SOURCES += $(wildcard App/Algorithm/**/**/*.c)
 C_SOURCES += $(wildcard App/Algorithm/*.c)
 
 # Platform/Host logic
@@ -112,6 +112,7 @@ C_INCLUDES = \
 -IPlatform/Host/State \
 -IEmbeddedLapack \
 -IEmbeddedLapack/LinearAlgebra \
+-IApp/Algorithm/pid \
 -IApp/Algorithm/read/read_imu \
 -IApp/Algorithm/read/read_alt \
 -IApp/Algorithm/read/read_gps\
@@ -122,7 +123,7 @@ C_INCLUDES = \
 -IApp/Algorithm/actuator/prop_steering \
 -IApp/Algorithm/actuator/tvc_steering \
 -IApp/Algorithm/actuator/tvc_moment_to_beta \
--IApp/Algorithm/actuator/thrust_scaling \
+-IApp/Algorithm/actuator/thrust_scaling
 
 # Compile gcc flags
 CFLAGS += $(C_DEFS) $(C_INCLUDES) $(OPT) -Wall -fdata-sections -ffunction-sections
