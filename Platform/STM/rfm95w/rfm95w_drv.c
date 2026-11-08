@@ -55,8 +55,18 @@ void RadioTransmit(sensor_data_telemetry* packaged_data) {
     
     RF95_send(&radio_transmit, radio_transmit.LoRa_buff, RH_RF95_FIFO_SIZE); // Send the data over the radio
 }
-
-void RadioReceive(uint8_t* data) {
-    RF95_receive(&radio_receive, data); //TODO: Implement timeout and error handling
-    // RF95_receive(radio_receive, data, len);
+RadioRxStatus RadioReceive(uint8_t *buffer, size_t capacity, size_t *received_length){
+    if(RF95_Check_PayloadCRCError(&radio_receive)) {
+        size_t length = RF95_read(&radio_receive, RH_RF95_REG_13_RX_NB_BYTES);
+        *received_length = length;
+        if(length == 0) {
+            return RADIO_RX_EMPTY;  
+        }
+        if (length > capacity) {
+            return RADIO_RX_TOO_LARGE;
+        }
+        RF95_receive(&radio_receive, buffer); //TODO: Implement timeout and error handling
+        return RADIO_RX_OK;
+    }
+    return RADIO_RX_CRC_ERROR;
 }

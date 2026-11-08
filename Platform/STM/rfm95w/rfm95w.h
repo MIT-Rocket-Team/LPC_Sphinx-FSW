@@ -12,6 +12,9 @@
 #define W	0x80
 #define R	0x7F
 
+// CRC Thing
+#define CRC32_POLYNOMIAL 0xEDB88320u
+
 // Max number of bytes the LORA Rx/Tx FIFO can hold
 #define RH_RF95_FIFO_SIZE 255
 

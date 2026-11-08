@@ -6,11 +6,19 @@
 #include <stddef.h>
 #include <sphinx_data.h>
 
+typedef enum {
+    RADIO_RX_OK,
+    RADIO_RX_EMPTY,
+    RADIO_RX_CRC_ERROR,
+    RADIO_RX_TOO_LARGE,
+    RADIO_RX_IO_ERROR
+} RadioRxStatus;
+
 // all io declarations, struct of function pointers for the platform runtime to use
 typedef struct {
     int8_t (*radio_init)(); // TODO: Match parametrs and run type to function in driver
     void (*radio_transmit)(sensor_data_telemetry* packaged_data); // TODO: Fix Error
-    void (*radio_receive)(); // TODO: Fix Error
+    RadioRxStatus (*radio_receive)(uint8_t *buffer, size_t capacity, size_t *received_length);
 
     // Define function pointer here for other health check stuff, placeholders for now
     void (*health_check_power_supply_voltage)(FC_Health* health); 

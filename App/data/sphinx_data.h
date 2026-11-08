@@ -95,7 +95,7 @@ extern SphinxData sphinx_data;
 
 
 // Telemetry readout
-typedef struct {
+typedef struct __attribute__((packed)) {
     // sensor data
     int16_t altitude_bmp;	// altitude_bmp = altitude (m) * 10
     int16_t altitude_tof;	// altitude_tof = altitude (mm)
@@ -131,7 +131,7 @@ typedef struct {
     // uint8_t count;
     uint16_t state;
 
-} sensor_data_telemetry; 
+} sensor_data_telemetry;
 
 // Telemetry readout
 typedef struct {

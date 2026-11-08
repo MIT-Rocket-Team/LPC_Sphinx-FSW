@@ -661,6 +661,18 @@ uint16_t ComputeCRC(uint16_t crc, uint8_t data, uint16_t polynomial)
 	return crc;
 }
 
+uint32_t computeCRC32(uint8_t *data, size_t len) {
+   uint32_t crc = __UINT32_MAX__;
+   uint8_t *end = data + len;
+   while (data < end) {
+      crc ^= *data++;
+      for (uint8_t i=0; i<8; i++) {
+         uint32_t temp = ~((crc&1)-1);
+         crc = (crc>>1) ^ (CRC32_POLYNOMIAL & temp);
+      }
+   }
+   return ~crc;
+}
 
 uint16_t RF95_ComputeCRC(uint8_t *buffer, uint8_t bufferLength, uint8_t crcType)
 {
