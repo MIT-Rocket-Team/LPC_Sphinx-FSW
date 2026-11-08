@@ -133,3 +133,19 @@ const TvcSteeringConfig tvc_config = {
     .z_angle=0, 
     .z_servo=0
 };
+
+// Checkout State Configs
+
+const system_characteristics prop_one_test_config = {
+    .c = 0, 
+    .kt =0, //TODO: fill out the rest of these 
+    .ktheta = 0, 
+    .m = 0
+};
+
+const system_characteristics prop_two_test_config = {
+    .c = 1, 
+    .kt =0, 
+    .ktheta = 0, 
+    .m = 0
+};

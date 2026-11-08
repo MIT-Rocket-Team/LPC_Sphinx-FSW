@@ -1,20 +1,4 @@
 #include "states_config.h"
-#include "read_alt.h"
-#include "read_imu.h"
-#include "read_gps.h"
-#include "read_magn.h"
-#include "alg_generic_pid_update.h"
-#include "config.h"
-#include "ekf_update_gps.h"
-#include "sphinx_data.h"
-#include "ekf_update_accel.h"
-#include "ekf_update_magn.h"
-#include "ekf_update_alt.h"
-#include "ekf_predict.h"
-#include "tvc_moment_to_beta.h"
-#include "prop_steering.h"
-#include "tvc_steering.h"
-#include "thrust_scaling.h"
 
 // algorithms (may need to move to separate file)
 // Calibrate
@@ -43,6 +27,9 @@ Algorithm alg_prop_steering;
 Algorithm alg_tvc_steering;
 Algorithm alg_tvc_moment_to_beta;
 Algorithm alg_thrust_scaling;
+
+Algorithm alg_propellor_one;
+Algorithm alg_propellor_two;
 
 //structs
 ImuCalibrate imu_biases;
@@ -155,30 +142,302 @@ State emergency_landing_state = {
     .state_id = STATE_EMERGENCY_LANDING
 };
 
-// FLIGHT STATE
-State flight_state = {
+// FLIGHT STATES
+State ascent = {
     .algorithms = {
-        // SENSOR READS FIRST
-        &alg_read_baro,
-        &alg_read_tof,
-        &alg_read_imu,
-        &alg_read_magn,
-        &alg_read_gps,
-
-        // PREDICT BEFORE UPDATE
+        //ekf algs
         &alg_ekf_predict,
-
-        // UPDATES
         &alg_ekf_update_accel,
         &alg_ekf_update_magn,
         &alg_ekf_update_gps,
         &alg_ekf_update_tof,
-        &alg_ekf_update_baro
-    },
-    .algorithm_count = 11, 
+        &alg_ekf_update_baro,
+
+        // TODO: add qauternion algs
+        //&compute_quat_err, 
+        //&compute_pos_err_ascent
+        
+        // TODO: add pid algorithms
+        //&y_pos_control,
+        //&z_pos_control,
+        //&y_tilt_control,
+        //&z_tilt_control,
+        //&altitude_control_ascent,
+        //&roll_control,
+        
+        //actuator algs
+        &alg_prop_steering,
+        &alg_tvc_steering,
+        &alg_tvc_moment_to_beta,
+        &alg_thrust_scaling,
+    }, 
+    .algorithm_count=10,
     .alg_enabled = 0xFF, 
-    .state_id = STATE_FLIGHT
+    .state_id = STATE_ASCENT
 };
+
+State hover = {
+    .algorithms = {
+        //ekf algs
+        &alg_ekf_predict,
+        &alg_ekf_update_accel,
+        &alg_ekf_update_magn,
+        &alg_ekf_update_gps,
+        &alg_ekf_update_tof,
+        &alg_ekf_update_baro,
+
+        // TODO: add qauternion algs
+        //&compute_quat_err, 
+        //&compute_pos_err_hover
+        
+        // TODO: add pid algorithms
+        //&y_pos_control,
+        //&z_pos_control,
+        //&y_tilt_control,
+        //&z_tilt_control,
+        //&altitude_control_hover,
+        //&roll_control,
+        
+        //actuator algs
+        &alg_prop_steering,
+        &alg_tvc_steering,
+        &alg_tvc_moment_to_beta,
+        &alg_thrust_scaling,
+    }, 
+    .algorithm_count=10,
+    .alg_enabled = 0xFF, 
+    .state_id = STATE_HOVER
+};
+
+State primary_descent = {
+    .algorithms = {
+        //ekf algs
+        &alg_ekf_predict,
+        &alg_ekf_update_accel,
+        &alg_ekf_update_magn,
+        &alg_ekf_update_gps,
+        &alg_ekf_update_tof,
+        &alg_ekf_update_baro,
+
+        // TODO: add qauternion algs
+        //&compute_quat_err, 
+        //&compute_pos_err_primary_descent
+        
+        // TODO: add pid algorithms
+        //&y_pos_control,
+        //&z_pos_control,
+        //&y_tilt_control,
+        //&z_tilt_control,
+        //&altitude_control_primary_descent,
+        //&roll_control,
+        
+        //actuator algs
+        &alg_prop_steering,
+        &alg_tvc_steering,
+        &alg_tvc_moment_to_beta,
+        &alg_thrust_scaling,
+    }, 
+    .algorithm_count=10,
+    .alg_enabled = 0xFF, 
+    .state_id = STATE_PRIMARY_DESCENT
+};
+
+State terminal_descent = {
+    .algorithms = {
+        //ekf algs
+        &alg_ekf_predict,
+        &alg_ekf_update_accel,
+        &alg_ekf_update_magn,
+        &alg_ekf_update_gps,
+        &alg_ekf_update_tof,
+        &alg_ekf_update_baro,
+
+        // TODO: add qauternion algs
+        //&compute_quat_err, 
+        //&compute_pos_err_terminal_descent,
+        
+        // TODO: add pid algorithms
+        //&y_pos_control,
+        //&z_pos_control,
+        //&y_tilt_control,
+        //&z_tilt_control,
+        //&altitude_control_terminal_descent,
+        //&roll_control,
+        
+        //actuator algs
+        &alg_prop_steering,
+        &alg_tvc_steering,
+        &alg_tvc_moment_to_beta,
+        &alg_thrust_scaling,
+    }, 
+    .algorithm_count=10,
+    .alg_enabled = 0xFF, 
+    .state_id = STATE_TERMINAL_DESCENT
+};
+
+State landing = {
+    .algorithms = {
+        //ekf algs
+        &alg_ekf_predict,
+        &alg_ekf_update_accel,
+        &alg_ekf_update_magn,
+        &alg_ekf_update_gps,
+        &alg_ekf_update_tof,
+        &alg_ekf_update_baro,
+
+        // TODO: add qauternion algs
+        //&compute_quat_err, 
+        //&compute_pos_err_landing,
+        
+        // TODO: add pid algorithms
+        //&y_pos_control,
+        //&z_pos_control,
+        //&y_tilt_control,
+        //&z_tilt_control,
+        //&altitude_control_landing,
+        //&roll_control,
+        
+        //actuator algs
+        &alg_prop_steering,
+        &alg_tvc_steering,
+        &alg_tvc_moment_to_beta,
+        &alg_thrust_scaling,
+    }, 
+    .algorithm_count=10,
+    .alg_enabled = 0xFF, 
+    .state_id = STATE_LANDING
+};
+
+State system_safe = {
+    .algorithms = {
+        //ekf algs
+        &alg_ekf_predict,
+        &alg_ekf_update_accel,
+        &alg_ekf_update_magn,
+        &alg_ekf_update_gps,
+        &alg_ekf_update_tof,
+        &alg_ekf_update_baro,
+
+    }, 
+    .algorithm_count=6,
+    .alg_enabled = 0xFF, 
+    .state_id = STATE_SYSTEM_SAFE
+};
+
+// CHECKOUT STATES
+State tvc_polarity_checkout = {
+    .algorithms = {
+        //ekf algs
+        &alg_ekf_predict,
+        &alg_ekf_update_accel,
+        &alg_ekf_update_magn,
+        &alg_ekf_update_gps,
+        &alg_ekf_update_tof,
+        &alg_ekf_update_baro,
+
+        // TODO: add qauternion algs
+        //&compute_quat_err, 
+        //&compute_pos_err_landing,
+        
+        // TODO: add pid algorithms
+        //&y_pos_control,
+        //&z_pos_control,
+        //&y_tilt_control,
+        //&z_tilt_control,
+        //&altitude_control_landing,
+        //&roll_control,
+        
+        //actuator algs
+        &alg_tvc_steering,
+        &alg_tvc_moment_to_beta,
+        &alg_thrust_scaling,
+    }, 
+    .algorithm_count=10,
+    .alg_enabled = 0xFF, 
+    .state_id = STATE_TVC_POLARITY_CHECKOUT
+};
+
+State propeller_one_test = {
+    .algorithms = {
+        //ekf algs
+        &alg_ekf_predict,
+        &alg_ekf_update_accel,
+        &alg_ekf_update_magn,
+        &alg_ekf_update_gps,
+        &alg_ekf_update_tof,
+        &alg_ekf_update_baro,
+
+        // TODO: add qauternion algs
+        //&compute_quat_err, 
+        //&compute_pos_err_landing,
+        
+        // TODO: add pid algorithms
+        //&y_pos_control,
+        //&z_pos_control,
+        //&y_tilt_control,
+        //&z_tilt_control,
+        //&altitude_control_landing,
+        //&roll_control,
+        
+        //actuator algs
+        &alg_propellor_one,
+        &alg_tvc_moment_to_beta,
+        &alg_thrust_scaling,
+    }, 
+    .algorithm_count=10,
+    .alg_enabled = 0xFF, 
+    .state_id = STATE_PROPELLER_ONE_TEST
+};
+
+State propeller_two_test = {
+    .algorithms = {
+        //ekf algs
+        &alg_ekf_predict,
+        &alg_ekf_update_accel,
+        &alg_ekf_update_magn,
+        &alg_ekf_update_gps,
+        &alg_ekf_update_tof,
+        &alg_ekf_update_baro,
+
+        // TODO: add qauternion algs
+        //&compute_quat_err, 
+        //&compute_pos_err_landing,
+        
+        // TODO: add pid algorithms
+        //&y_pos_control,
+        //&z_pos_control,
+        //&y_tilt_control,
+        //&z_tilt_control,
+        //&altitude_control_landing,
+        //&roll_control,
+        
+        //actuator algs
+        &alg_propellor_two,
+        &alg_tvc_moment_to_beta,
+        &alg_thrust_scaling,
+    }, 
+    .algorithm_count=10,
+    .alg_enabled = 0xFF, 
+    .state_id = STATE_PROPELLER_TWO_TEST
+};
+
+State nav_test = {
+    .algorithms = {
+        //ekf algs
+        &alg_ekf_predict,
+        &alg_ekf_update_accel,
+        &alg_ekf_update_magn,
+        &alg_ekf_update_gps,
+        &alg_ekf_update_tof,
+        &alg_ekf_update_baro,
+
+    }, 
+    .algorithm_count=6,
+    .alg_enabled = 0xFF, 
+    .state_id = STATE_NAV_TEST
+};
+
+
 
 void state_setup(PlatformRuntime *runtime) {
     // init read algorithms
@@ -226,6 +485,10 @@ void state_setup(PlatformRuntime *runtime) {
     tvc_steering_init(&alg_tvc_steering, &tvc_config, sphinx_data.controller_output);
     tvc_moment_to_beta_init(&alg_tvc_moment_to_beta, sphinx_data.controller_output);
     thrust_scaling_init(&alg_thrust_scaling, &thrust_scaling_config, sphinx_data.controller_output);
+
+    // Testing individual propellors
+    prop_steering_init(&alg_propellor_one, &prop_one_test_config, sphinx_data.controller_output);
+    prop_steering_init(&alg_propellor_two, &prop_two_test_config, sphinx_data.controller_output);
     
     // more setup if we'd like (ie. global state)
 }

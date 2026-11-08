@@ -2,6 +2,22 @@
 #define __STATES_H__
 
 #include "state.h"
+#include "read_alt.h"
+#include "read_imu.h"
+#include "read_gps.h"
+#include "read_magn.h"
+#include "alg_generic_pid_update.h"
+#include "config.h"
+#include "ekf_update_gps.h"
+#include "sphinx_data.h"
+#include "ekf_update_accel.h"
+#include "ekf_update_magn.h"
+#include "ekf_update_alt.h"
+#include "ekf_predict.h"
+#include "tvc_moment_to_beta.h"
+#include "prop_steering.h"
+#include "tvc_steering.h"
+#include "thrust_scaling.h"
 
 typedef enum FlightStates {
     // PREFLIGHT STATES
@@ -15,7 +31,17 @@ typedef enum FlightStates {
     STATE_ABORT,
     STATE_EMERGENCY_LANDING,
     // FLIGHT STATES
-    STATE_FLIGHT
+    STATE_ASCENT,
+    STATE_HOVER,
+    STATE_PRIMARY_DESCENT,
+    STATE_TERMINAL_DESCENT,
+    STATE_LANDING,
+    STATE_SYSTEM_SAFE,
+    // CHECKOUT STATES
+    STATE_TVC_POLARITY_CHECKOUT,
+    STATE_PROPELLER_ONE_TEST,
+    STATE_PROPELLER_TWO_TEST,
+    STATE_NAV_TEST,
 }; 
 
 // PREFLIGHT STATES

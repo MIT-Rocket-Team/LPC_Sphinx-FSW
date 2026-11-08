@@ -36,6 +36,9 @@ extern const MagnLpfConfig magn_lpf_config;
 extern const system_characteristics prop_config;
 extern const system_characteristics thrust_scaling_config;
 extern const TvcSteeringConfig tvc_config; 
+//prop steering tests
+extern const system_characteristics prop_one_test_config;
+extern const system_characteristics prop_two_test_config;
 
 #define SERVO_N 32
 extern double Y_servo[SERVO_N];
