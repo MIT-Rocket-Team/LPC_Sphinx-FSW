@@ -58,14 +58,15 @@ State idle_state = {
         &alg_kalman_gps,
         &alg_board_health_check,
         &alg_radio_send, 
+        &alg_radio_receive,
     },
-    .algorithm_count = 7, 
+    .algorithm_count = 8,
     .alg_enabled = 0xFF,  
     .state_id = STATE_IDLE
 };
 
 
-State flight_state = {
+State startup_state = {
     .algorithms = {
         // SENSOR READS FIRST
         &alg_read_baro,
@@ -85,19 +86,94 @@ State flight_state = {
         &alg_ekf_update_baro, 
 
         // RADIO SENDS
-        &alg_board_health_check,
         &alg_radio_send,
-        &alg_radio_receive
+        &alg_radio_receive,
+
+        // GENERAL HEALTH
+        &alg_board_health_check
     },
     .algorithm_count = 14, 
     .alg_enabled = 0xFFF, 
-    .state_id = STATE_FLIGHT
+    .state_id = STATE_STARTUP
+};
+
+State imu_calibration_state = {
+    .state_id = STATE_IMU_CALIBRATION
+};
+
+State mag_calibration_state = {
+    .state_id = STATE_MAG_CALIBRATION
+};
+
+State tof_calibration_state = {
+    .state_id = STATE_TOF_CALIBRATION
+};
+
+State baro_calibration_state = {
+    .state_id = STATE_BARO_CALIBRATION
+};
+
+State tvc_polarity_checkout_state = {
+    .state_id = STATE_TVC_POLARITY_CHECKOUT
+};
+
+State tvc_servo_one_test_state = {
+    .state_id = STATE_TVC_SERVO_ONE_TEST
+};
+
+State tvc_servo_two_test_state = {
+    .state_id = STATE_TVC_SERVO_TWO_TEST
+};
+
+State propeller_one_test_state = {
+    .state_id = STATE_PROPELLER_ONE_TEST
+};
+
+State propeller_two_test_state = {
+    .state_id = STATE_PROPELLER_TWO_TEST
+};
+
+State nav_test_state = {
+    .state_id = STATE_NAV_TEST
+};
+
+State ascent_state = {
+    .state_id = STATE_ASCENT
+};
+
+State hover_state = {
+    .state_id = STATE_HOVER
+};
+
+State primary_descent_state = {
+    .state_id = STATE_PRIMARY_DESCENT
+};
+
+State terminal_descent_state = {
+    .state_id = STATE_TERMINAL_DESCENT
+};
+
+State landing_state = {
+    .state_id = STATE_LANDING
+};
+
+State system_safing_state = {
+    .state_id = STATE_SYSTEM_SAFING
+};
+
+State abort_state = {
+    .state_id = STATE_ABORT
+};
+
+State emergency_landing_state = {
+    .state_id = STATE_EMERGENCY_LANDING
 };
 
 void state_setup(PlatformRuntime *runtime) {
     // init algorithms
     health_check_init(&alg_board_health_check);
     radio_send_init(&alg_radio_send);
+    radio_receive_init(&alg_radio_receive);
     // init read algorithms
     baro_lpf_state = (AltLpfState){0};
     tof_lpf_state = (AltLpfState){0};
@@ -135,8 +211,88 @@ void state_setup(PlatformRuntime *runtime) {
     // more setup if we'd like (ie. global state)
 }
 
+bool state_transition_allowed(FlightStates current, FlightStates next) {
+    switch (current) {
+        case STATE_IDLE:
+            return next == STATE_IMU_CALIBRATION ||
+                   next == STATE_MAG_CALIBRATION ||
+                   next == STATE_TOF_CALIBRATION ||
+                   next == STATE_BARO_CALIBRATION ||
+                   next == STATE_TVC_POLARITY_CHECKOUT ||
+                   next == STATE_TVC_SERVO_ONE_TEST ||
+                   next == STATE_TVC_SERVO_TWO_TEST ||
+                   next == STATE_PROPELLER_ONE_TEST ||
+                   next == STATE_PROPELLER_TWO_TEST ||
+                   next == STATE_NAV_TEST ||
+                   next == STATE_STARTUP;
+        case STATE_IMU_CALIBRATION:
+            return next == STATE_MAG_CALIBRATION || next == STATE_IDLE;
+        case STATE_MAG_CALIBRATION:
+            return next == STATE_TOF_CALIBRATION || next == STATE_IDLE;
+        case STATE_TOF_CALIBRATION:
+            return next == STATE_BARO_CALIBRATION || next == STATE_IDLE;
+        case STATE_BARO_CALIBRATION:
+            return next == STATE_STARTUP || next == STATE_IDLE;
+        case STATE_TVC_POLARITY_CHECKOUT:
+        case STATE_TVC_SERVO_ONE_TEST:
+        case STATE_TVC_SERVO_TWO_TEST:
+        case STATE_PROPELLER_ONE_TEST:
+        case STATE_PROPELLER_TWO_TEST:
+        case STATE_NAV_TEST:
+            return next == STATE_IDLE || next == STATE_STARTUP;
+        case STATE_STARTUP:
+            return next == STATE_ASCENT || next == STATE_ABORT || next == STATE_EMERGENCY_LANDING;
+        case STATE_ASCENT:
+            return next == STATE_HOVER || next == STATE_ABORT || next == STATE_EMERGENCY_LANDING;
+        case STATE_HOVER:
+            return next == STATE_PRIMARY_DESCENT || next == STATE_ABORT || next == STATE_EMERGENCY_LANDING;
+        case STATE_PRIMARY_DESCENT:
+            return next == STATE_TERMINAL_DESCENT || next == STATE_ABORT || next == STATE_EMERGENCY_LANDING;
+        case STATE_TERMINAL_DESCENT:
+            return next == STATE_LANDING || next == STATE_ABORT || next == STATE_EMERGENCY_LANDING;
+        case STATE_LANDING:
+            return next == STATE_SYSTEM_SAFING || next == STATE_ABORT || next == STATE_EMERGENCY_LANDING;
+        case STATE_SYSTEM_SAFING:
+            return next == STATE_ABORT || next == STATE_EMERGENCY_LANDING;
+        case STATE_ABORT:
+            return false;
+        case STATE_EMERGENCY_LANDING:
+            return false;
+        default:
+            return false;
+    }
+}
+
 State* state_check_for_transitions(PlatformRuntime *runtime, State *curState) {
-    if (curState == NULL) return &idle_state; 
-    // if (state_equal(curState, STATE_FLIGHT)) {}
-    return NULL; 
+    if (curState == NULL) {
+        return &idle_state;
+    }
+
+    FlightStates current = (FlightStates)curState->state_id;
+    State *next = NULL;
+
+    switch (current) {
+        case STATE_IDLE:
+            // Set next when a valid command requests a state.
+            break;
+
+        case STATE_IMU_CALIBRATION:
+            // Set next to mag_calibration_state when IMU calibration completes.
+            break;
+
+        // Add cases for the other states and their completion/flight conditions.
+
+        default:
+            break;
+    }
+
+    if (next == NULL) {
+        return NULL;
+    }
+
+    if (!state_transition_allowed(current, (FlightStates)next->state_id)) {
+        return NULL;
+    }
+
+    return next;
 }

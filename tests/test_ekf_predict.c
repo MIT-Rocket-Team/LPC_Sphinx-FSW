@@ -58,8 +58,8 @@ int main(void) {
     CHECK(fabs(e->vx + 9.81 * dt) < 1e-9, "NULL controller_output treated as zero thrust: vx=%.4f", e->vx);
 
     int in_idle = 0; for (size_t i = 0; i < idle_state.algorithm_count; i++) if (idle_state.algorithms[i] == &alg_ekf_predict) in_idle = 1;
-    int slot = -1; for (size_t i = 0; i < flight_state.algorithm_count; i++) if (flight_state.algorithms[i] == &alg_ekf_predict) { slot = (int)i; break; }
-    CHECK(!in_idle && slot == 1, "alg_ekf_predict not in idle, slot %d in flight_state (before the updates)", slot);
+    int slot = -1; for (size_t i = 0; i < startup_state.algorithm_count; i++) if (startup_state.algorithms[i] == &alg_ekf_predict) { slot = (int)i; break; }
+    CHECK(!in_idle && slot == 1, "alg_ekf_predict not in idle, slot %d in startup_state (before the updates)", slot);
 
     printf("\n%d failure(s)\n", failures);
     return failures != 0;

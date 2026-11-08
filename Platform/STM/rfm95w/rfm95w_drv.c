@@ -57,7 +57,6 @@ void RadioTransmit(sensor_data_telemetry* packaged_data) {
 }
 
 void RadioReceive(uint8_t* data) {
-
     RF95_receive(&radio_receive, data); //TODO: Implement timeout and error handling
     // RF95_receive(radio_receive, data, len);
 }

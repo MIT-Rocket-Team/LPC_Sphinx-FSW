@@ -24,7 +24,7 @@ void stm_main(void) {
         SphinxIO io = {}; 
     #else
         SphinxIO io = {
-            .radio_init = RadioConfig
+            .radio_init = RadioConfig,
             .radio_transmit = RadioTransmit,
             .radio_receive = RadioReceive,
             //tempearature sensor (channel 18) and VREFINT (channel 19), ADC3_IN18. 
@@ -33,10 +33,10 @@ void stm_main(void) {
 //TODO: Checkout main.c and stm32 documentation to see where to implement
 
             //TODO: figure out where to actually get this data
-            .health_check_power_supply_voltage = MCUGetPowerSupplyVoltage, 
-            .health_check_servo_voltage = MCUGetServoVoltage,
-            .health_check_logic_voltage = MCUGetLogicVoltage,
-            .health_check_overview = MCUGetOverview,
+            // .health_check_power_supply_voltage = MCUGetPowerSupplyVoltage, 
+            // .health_check_servo_voltage = MCUGetServoVoltage,
+            // .health_check_logic_voltage = MCUGetLogicVoltage,
+            // .health_check_overview = MCUGetOverview,
 
             .altimeter_init = bmp5_config,
             .altimeter_read = bmp5_read_altitude, 

@@ -136,17 +136,32 @@ typedef struct {
 // Telemetry readout
 typedef struct {
     FlightStates desiredState;
+    FlightStates currentState;
 } read_sensor_data_telemetry;
 
 typedef enum {
-    CALIBRATE_IMU,
-    CALIBRATE_MAGN,
-    CALIBRATE_BARO,
-    CALIBRATE_TOF,
-    CALIBRATE_GPS,
-    STARTUP,
-    SET_IDLE
-    
+    // All states and corresponding byte ID
+    SET_IDLE = 0x01,
+    CALIBRATE_IMU = 0x02,
+    CALIBRATE_MAGN = 0x03,
+    CALIBRATE_TOF = 0x04,
+    CALIBRATE_BARO = 0x05,
+    CHECKOUT_TVC_POLARITY = 0x06,
+    TEST_TVC_SERVO_ONE = 0x07,
+    TEST_TVC_SERVO_TWO = 0x08,
+    TEST_PROPELLER_ONE = 0x09,
+    TEST_PROPELLER_TWO = 0x0A,
+    TEST_NAV = 0x0B,
+    STARTUP = 0x0C,
+    ASCEND = 0x0D,
+    HOVER = 0x0E,
+    DO_PRIMARY_DESCENT = 0x0F,
+    DO_TERMINAL_DESCENT = 0x10,
+    LAND = 0x11,
+    DO_SYSTEM_SAFE = 0x12,
+    ABORT = 0x13,
+    DO_EMERGENCY_LANDING = 0x14,
+    CALIBRATE_GPS = 0x15, /* Reserved: no GPS-calibration state is defined. */
 } FlightCommands;
 
 #endif
