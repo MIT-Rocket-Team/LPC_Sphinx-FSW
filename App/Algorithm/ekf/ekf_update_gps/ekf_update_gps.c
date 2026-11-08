@@ -1,6 +1,7 @@
 #include "ekf_update_gps.h"
-#include "kalman_utils.h"
 #include <math.h>
+#include <string.h>
+#include "quaternion.h"
 
 #define EARTH_RADIUS_M 6371000.0
 #define DEG_TO_RAD (3.14159265358979323846 / 180.0)
@@ -15,7 +16,7 @@ void gps_update_init(Algorithm *alg, kalman_state* state, const KalmanGpsConfig 
     alg->context = state;
     alg->params = readings;
 
-    alg->thread_idx = 1; 
+    alg->thread_idx = 1; // TODO: thread idx may be changed (depends on this sensor's data rate)
 }
 
 void gps_update_start(Algorithm *self, PlatformRuntime *runtime) {}
@@ -31,7 +32,7 @@ void gps_update_loop(Algorithm *self, PlatformRuntime *runtime) {
     gps_readings->available = false;
 
 
-    double y_k[2] = {gps_readings->north_m, gps_readings->east_m};
+    double y_k[2] = {gps_readings->north_filtered_m, gps_readings->east_filtered_m};
 
     double q_k[4] = {state->cur_state->qw, state->cur_state->qx, state->cur_state->qy, state->cur_state->qz}; 
 

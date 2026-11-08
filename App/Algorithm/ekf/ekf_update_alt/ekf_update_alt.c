@@ -1,8 +1,10 @@
 #include "ekf_update_alt.h"
-#include "kalman_utils.h"
 #include "sphinx_data.h"
 #include "platform_runtime.h"
 #include <math.h>
+#include <string.h>
+#include "quaternion.h"
+
 
 
 void alt_update_init(Algorithm* alg, kalman_state* state,  const KalmanAltimConfig* altim_config, AltimeterReadings* altim_readings) {
@@ -14,7 +16,7 @@ void alt_update_init(Algorithm* alg, kalman_state* state,  const KalmanAltimConf
     alg->context = state;
     alg->params = altim_readings;
 
-    alg->thread_idx = 1; 
+    alg->thread_idx = 1; // TODO: thread idx may be changed (depends on this sensor's data rate)
 }
 
 void alt_update_start(Algorithm *self, PlatformRuntime *runtime) {}

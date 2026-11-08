@@ -12,7 +12,7 @@ extern Algorithm alg_ekf_predict;
 
 static int8_t ok(void) { return 0; }
 static int8_t okr(AltimeterReadings *r) { (void)r; return 0; }
-static SphinxIO io = { .altimeter_init = ok, .altimeter_read = okr, .altimeter_tof_init = ok, .altimeter_tof_read = okr };
+static SphinxIO io = { .baro_init = ok, .baro_read = okr, .tof_init = ok, .tof_read = okr };
 static PlatformRuntime rt = { .io = &io, .enable_threads = false };
 static int failures = 0;
 #define CHECK(cond, ...) do { printf("%s  ", (cond) ? "PASS" : "FAIL"); printf(__VA_ARGS__); printf("\n"); if (!(cond)) failures++; } while (0)
@@ -22,7 +22,7 @@ static void reset(void) {
     state_setup(&rt);
     *sphinx_data.state_est = (VehicleState){ .qw = 1.0 };
     *sphinx_data.imu_readings = (ImuReadings){0};
-    *sphinx_data.controller_output = (struct control_output){0};
+    *sphinx_data.controller_output = (control_output){0};
     e = sphinx_data.state_est;
 }
 static void run(int n) { for (int k = 0; k < n; k++) alg_ekf_predict.loop(&alg_ekf_predict, &rt); }
@@ -54,7 +54,7 @@ int main(void) {
     CHECK(ekf_state.covariance[1*9+1] > p_py0 && ekf_state.covariance[1*9+4] > 0, "P(py) %.3f -> %.3f, P(py,vy) = %.4f", p_py0, ekf_state.covariance[1*9+1], ekf_state.covariance[1*9+4]);
     CHECK(asym < 1e-12, "P symmetric (max asym %.2g)", asym);
 
-    reset(); { EkfPredictParams *p = (EkfPredictParams *)alg_ekf_predict.params; struct control_output *save = p->controller_output; p->controller_output = NULL; run(1); p->controller_output = save; }
+    reset(); { EkfPredictParams *p = (EkfPredictParams *)alg_ekf_predict.params; control_output *save = p->controller_output; p->controller_output = NULL; run(1); p->controller_output = save; }
     CHECK(fabs(e->vx + 9.81 * dt) < 1e-9, "NULL controller_output treated as zero thrust: vx=%.4f", e->vx);
 
     int in_idle = 0; for (size_t i = 0; i < idle_state.algorithm_count; i++) if (idle_state.algorithms[i] == &alg_ekf_predict) in_idle = 1;

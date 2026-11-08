@@ -1,14 +1,18 @@
-#ifndef __CALIBRATE_IMU_H__
-#define __CALIBRATE_IMU_H__
+#ifndef __CALIBRATE_ALT_H__
+#define __CALIBRATE_ALT_H__
 
 #include "algorithm.h"
 #include "sphinx_data.h"
+#include "platform_runtime.h"
+#include "sphinx_io.h"
+#include "lpf.h"
+#include "states_config.h"
 
 typedef struct { 
-    double magn_max[3];
-    double magn_min[3];
+    double alt_max;
+    double alt_min;
+    double max_packets; // TODO: DEFINEEEE
 } AltCalibrateContext;
-
 
 typedef struct {
     AltCalibrate* biases;

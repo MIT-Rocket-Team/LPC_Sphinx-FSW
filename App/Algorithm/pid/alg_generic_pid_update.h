@@ -3,8 +3,6 @@
 
 #include "algorithm.h"
 #include "sphinx_data.h"
-#include "drivers.h"
-#include "estimator.h"
 
 // Derivative calculation mode
 typedef enum {

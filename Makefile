@@ -203,7 +203,11 @@ C_INCLUDES =  \
 -IApp/Algorithm/read/read_magn \
 -IApp/Algorithm/calibrate/calibrate_imu \
 -IApp/Algorithm/calibrate/calibrate_alt \
--IApp/Algorithm/calibrate/calibrate_mag \
+-IApp/Algorithm/calibrate/calibrate_magn \
+-IApp/Algorithm/actuator/prop_steering \
+-IApp/Algorithm/actuator/tvc_steering \
+-IApp/Algorithm/actuator/tvc_moment_to_beta \
+-IApp/Algorithm/actuator/thrust_scaling \
 
 # -IEmbeddedLapack/Lapack/Include \
 # -IEmbeddedLapack/qpOASES/Header \

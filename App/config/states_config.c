@@ -12,6 +12,10 @@
 #include "ekf_update_magn.h"
 #include "ekf_update_alt.h"
 #include "ekf_predict.h"
+#include "tvc_moment_to_beta.h"
+#include "prop_steering.h"
+#include "tvc_steering.h"
+#include "thrust_scaling.h"
 
 
 //dt for PID control
@@ -29,6 +33,12 @@ Algorithm alg_pid_z_tilt;
 Algorithm alg_pid_roll;
 Algorithm alg_update_controllers;
 
+// Calibrate
+Algorithm alg_calibrate_imu;
+Algorithm alg_calibrate_magn;
+Algorithm alg_calibrate_baro;
+Algorithm alg_calibrate_tof;
+
 Algorithm alg_read_tof;
 Algorithm alg_read_baro;
 Algorithm alg_read_imu;
@@ -42,15 +52,23 @@ Algorithm alg_ekf_update_baro;
 Algorithm alg_ekf_update_tof;
 Algorithm alg_ekf_predict;
 
+Algorithm alg_prop_steering;
+Algorithm alg_tvc_steering;
+Algorithm alg_tvc_moment_to_beta;
+Algorithm alg_thrust_scaling;
+
+//structs
 ImuCalibrate imu_biases;
 MagnCalibrate magn_biases;
-ImuReadParams imu_read_params;
-MagnReadParams magn_read_params;
+AltCalibrate baro_biases;
+AltCalibrate tof_biases;
 
 kalman_state ekf_state;
 EkfPredictParams ekf_predict_params;
-AltimeterReadings tof_read_params;
-AltimeterReadings baro_read_params;
+AltReadParams baro_read_params;
+AltReadParams tof_read_params;
+ImuReadParams imu_read_params;
+MagnReadParams magn_read_params;
 AltLpfState baro_lpf_state;
 AltLpfState tof_lpf_state;
 ImuLpfState imu_lpf_state;
@@ -196,19 +214,100 @@ Kinematics_Params kinematics_params = {
     .state_pid_y_tilt = &state_pid_y_tilt, 
     .state_pid_z_tilt = &state_pid_z_tilt
 };
+// PRE FLIGHT STATES
 
 State idle_state = {
     // ONLY READ ON IDLE STATE
     .algorithms = {
-        &alg_read_tof,
-        &alg_read_baro
+        // TODO: add radio algs
+
     },
-    .algorithm_count = 1,
-    .alg_enabled = 0xFFF,
+    .algorithm_count = 0, 
+    .alg_enabled = 0xFF, 
     .state_id = STATE_IDLE
 };
 
+State startup_state = {
+    .algorithms = {
+        &alg_ekf_predict,
+        &alg_ekf_update_accel,
+        &alg_ekf_update_magn,
+        &alg_ekf_update_gps,
+        &alg_ekf_update_tof,
+    },
+    .algorithm_count = 5, 
+    .alg_enabled = 0xFF, 
+    .state_id = STATE_STARTUP
+};
 
+State imu_calibration_state = {
+    .algorithms = {
+        &alg_calibrate_imu,
+        &alg_read_imu
+    },
+    .algorithm_count = 2, 
+    .alg_enabled = 0xFF, 
+    .state_id = STATE_IMU_CALIBRATION
+};
+
+State magn_calibration_state = {
+    .algorithms = {
+        &alg_calibrate_magn,
+        &alg_read_magn,
+    },
+    .algorithm_count = 2, 
+    .alg_enabled = 0xFF, 
+    .state_id = STATE_MAGN_CALIBRATION
+};
+
+State baro_calibration_state = {
+    .algorithms = {
+        &alg_calibrate_baro,
+        &alg_read_baro,
+    },
+    .algorithm_count = 2, 
+    .alg_enabled = 0xFF, 
+    .state_id = STATE_BARO_CALIBRATION
+};
+
+State tof_calibration_state = {
+    .algorithms = {
+        &alg_read_tof,
+        &alg_calibrate_tof,
+    },
+    .algorithm_count = 2, 
+    .alg_enabled = 0xFF, 
+    .state_id = STATE_TOF_CALIBRATION
+};
+
+// OFF NOMINAL STATES
+State abort_state = {
+    .algorithms = {
+        &alg_ekf_predict,
+        &alg_ekf_update_accel,
+        &alg_ekf_update_magn,
+        &alg_ekf_update_gps,
+        &alg_ekf_update_tof,
+    },
+    .algorithm_count = 5, 
+    .alg_enabled = 0xFF, 
+    .state_id = STATE_ABORT
+};
+
+State emergency_landing_state = {
+    .algorithms = {
+        &alg_ekf_predict,
+        &alg_ekf_update_accel,
+        &alg_ekf_update_magn,
+        &alg_ekf_update_gps,
+        &alg_ekf_update_tof,
+    },
+    .algorithm_count = 5, 
+    .alg_enabled = 0xFF, 
+    .state_id = STATE_EMERGENCY_LANDING
+};
+
+// FLIGHT STATE
 State flight_state = {
     .algorithms = {
         // SENSOR READS FIRST
@@ -238,8 +337,8 @@ State flight_state = {
         &alg_pid_roll,
         &alg_update_controllers,
     },
-    .algorithm_count = 19,
-    .alg_enabled = 0xFFF,
+    .algorithm_count = 19, 
+    .alg_enabled = 0xFF, 
     .state_id = STATE_FLIGHT
 };
 
@@ -251,12 +350,16 @@ void state_setup(PlatformRuntime *runtime) {
     gps_lpf_state = (GpsLpfState){0};
     magn_lpf_state = (MagnLpfState){0};
 
-    // read algs
-    alt_read_init(&alg_read_tof, sphinx_data.tof_readings,  &tof_lpf_config, &tof_lpf_state);
-    alt_read_init(&alg_read_baro, sphinx_data.baro_readings,  &baro_lpf_config, &baro_lpf_state);
-    imu_read_init(&alg_read_imu, sphinx_data.imu_readings, &imu_lpf_config, &imu_lpf_state);
+    baro_read_params = (AltReadParams){ .readings = sphinx_data.baro_readings, .biases = &baro_biases };
+    tof_read_params  = (AltReadParams){ .readings = sphinx_data.tof_readings,  .biases = &tof_biases };
+    imu_read_params  = (ImuReadParams){ .readings = sphinx_data.imu_readings,  .biases = &imu_biases };
+    magn_read_params = (MagnReadParams){ .readings = sphinx_data.magn_readings, .biases = &magn_biases };
+
+    alt_read_init(&alg_read_tof,  &tof_read_params,  &tof_lpf_config,  &tof_lpf_state);
+    alt_read_init(&alg_read_baro, &baro_read_params, &baro_lpf_config, &baro_lpf_state);
+    imu_read_init(&alg_read_imu,  &imu_read_params,  &imu_lpf_config,  &imu_lpf_state);
     gps_read_init(&alg_read_gps, sphinx_data.gps_readings, &gps_lpf_config, &gps_lpf_state);
-    magn_read_init(&alg_read_magn, sphinx_data.magn_readings, &magn_lpf_config, &magn_lpf_state);
+    magn_read_init(&alg_read_magn, &magn_read_params, &magn_lpf_config, &magn_lpf_state);
 
 
 
@@ -296,6 +399,14 @@ void state_setup(PlatformRuntime *runtime) {
     generic_pid_update_init(&alg_pid_z_tilt, &z_tilt_config, &state_pid_z_tilt, &z_tilt_params);
     generic_pid_update_init(&alg_pid_roll,   &roll_config,   &state_pid_roll, &roll_params);
     update_all_controllers_init(&alg_update_controllers, &pid_allupdate_params);
+
+    
+    // init actuator algs
+    prop_steering_init(&alg_prop_steering, &prop_config, sphinx_data.controller_output);
+    tvc_steering_init(&alg_tvc_steering, &tvc_config, sphinx_data.controller_output);
+    tvc_moment_to_beta_init(&alg_tvc_moment_to_beta, sphinx_data.controller_output);
+    thrust_scaling_init(&alg_thrust_scaling, &thrust_scaling_config, sphinx_data.controller_output);
+    
     // more setup if we'd like (ie. global state)
 }
 

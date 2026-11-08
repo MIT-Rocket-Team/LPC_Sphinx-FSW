@@ -11,7 +11,7 @@ void magn_calibrate_init(Algorithm* alg, MagnCalibrateParams* params, MagnCalibr
     alg->params = params;
     alg->context = context;
 
-    alg->thread_idx = 1;
+    alg->thread_idx = 1; // TODO: thread idx may be changed (depends on this sensor's data rate)
 }
 
 void magn_calibrate_start(Algorithm *self, PlatformRuntime *runtime) {
@@ -29,6 +29,7 @@ void magn_calibrate_loop(Algorithm *self, PlatformRuntime *runtime) {
     MagnCalibrate* biases = (MagnCalibrate*) params->biases;   
     MagnReadings* magn_readings = (MagnReadings*) params->readings;
     MagnCalibrateContext* context = (MagnCalibrateContext*) self->context;
+
     for (int i = 0; i <3; i++) {
         if(magn_readings->magn_mg[i] > context->magn_max[i]){
             context->magn_max[i] = magn_readings->magn_mg[i];
@@ -37,6 +38,9 @@ void magn_calibrate_loop(Algorithm *self, PlatformRuntime *runtime) {
             context->magn_min[i] = magn_readings->magn_mg[i];
         }
     }
+
+    if (biases->num_packets > context->max_packets) runtime->request_transition(runtime->state_machine_ctx, &idle_state);
+
 }
 
 void magn_calibrate_stop(Algorithm *self, PlatformRuntime *runtime) {
@@ -48,4 +52,5 @@ void magn_calibrate_stop(Algorithm *self, PlatformRuntime *runtime) {
         biases->magn_bias[i] = (context->magn_max[i] + context->magn_min[i])/2;
         biases->magn_scale[i] = (context->magn_max[i] - context->magn_min[i])/2;
     }
+
 }

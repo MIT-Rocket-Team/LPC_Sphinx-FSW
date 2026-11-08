@@ -1,10 +1,11 @@
 #include "ekf_update_accel.h"
-#include "kalman_utils.h"
 #include "sphinx_data.h"
 #include "platform_runtime.h"
+#include "quaternion.h"
+#include <string.h>
 
 
-void accel_update_init(Algorithm* alg, kalman_state* state,  const KalmanAccelConfig* accel_config, struct control_output* controller_output) {
+void accel_update_init(Algorithm* alg, kalman_state* state,  const KalmanAccelConfig* accel_config, control_output* controller_output) {
     alg->start = accel_update_start; 
     alg->loop = accel_update_loop; 
     alg->stop = accel_update_stop;
@@ -13,7 +14,7 @@ void accel_update_init(Algorithm* alg, kalman_state* state,  const KalmanAccelCo
     alg->context = state;
     alg->params = controller_output;
 
-    alg->thread_idx = 1; 
+    alg->thread_idx = 1; // TODO: thread idx may be changed (depends on this sensor's data rate)
 }
 
 void accel_update_start(Algorithm *self, PlatformRuntime *runtime) {}
@@ -23,9 +24,9 @@ void accel_update_start(Algorithm *self, PlatformRuntime *runtime) {}
 void accel_update_loop(Algorithm *self, PlatformRuntime *runtime) {
     const KalmanAccelConfig* accel_config = (const KalmanAccelConfig*)self->configs;
     kalman_config* config = (kalman_config*)accel_config->config;   // cast: math helpers take non-const
-    const struct system_characteristics* chars = accel_config->chars;
+    const system_characteristics* chars = accel_config->chars;
     kalman_state* state = (kalman_state*)self->context;
-    struct control_output* controller_output = (struct control_output*)self->params;
+    control_output* controller_output = (control_output*)self->params;
 
     ImuReadings* imu = sphinx_data.imu_readings;
 
@@ -50,7 +51,8 @@ void accel_update_loop(Algorithm *self, PlatformRuntime *runtime) {
 
     double A_actual[3*1]; 
     // subtract by g_N, gravity in inertial frame
-    A_actual[0] = A_tot[0] - GRAVITY_ACCEL; 
+    // being on the ground will cause this estimate to drift downwards, but our barometer should correct for it
+    A_actual[0] = A_tot[0] - GRAVITY_ACCEL;
     A_actual[1] = A_tot[1]; 
     A_actual[2] = A_tot[2]; 
 
