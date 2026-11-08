@@ -22,7 +22,8 @@
 #include "usbd_cdc_if.h"
 
 /* USER CODE BEGIN INCLUDE */
-
+uint8_t recvDone = 0;
+uint32_t recvLen = 0;
 /* USER CODE END INCLUDE */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -242,9 +243,6 @@ static int8_t CDC_Control_FS(uint8_t cmd, uint8_t* pbuf, uint16_t length)
   return (USBD_OK);
   /* USER CODE END 5 */
 }
-
-uint8_t recvDone = 0;
-uint32_t recvLen = 0;
 
 /**
   * @brief  Data received over USB OUT endpoint are sent over CDC interface
