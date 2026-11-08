@@ -13,6 +13,6 @@ void RadioGetTemp(FC_Health* health);
 
 void RadioTransmit(sensor_data_telemetry* packaged_data);
 
-void RadioReceive(uint8_t* data);
+RadioRxStatus RadioReceive(uint8_t *buffer, size_t capacity, size_t *received_length);
 
 #endif

@@ -15,8 +15,12 @@ RF95_Radio radio_transmit;
 int8_t RadioConfig() { 
     //TODO: Get these from pcb layout/schematic
     //Receive radio config:
-    RadioConfigGeneral(&radio_receive, &hspi1, GPIOE, GPIO_PIN_14, GPIOD, GPIO_PIN_10, RHModeTx, RF95_FREQUENCY_868_MHZ, 0, '0');
-    RadioConfigGeneral(&radio_transmit, &hspi1, GPIOE, GPIO_PIN_15, GPIOD, GPIO_PIN_11, RHModeRx, RF95_FREQUENCY_924_MHZ, 0, '0');
+    int8_t receive_status = RadioConfigGeneral(&radio_receive, &hspi1, GPIOE, GPIO_PIN_14, GPIOD, GPIO_PIN_10, RHModeRx, RF95_FREQUENCY_868_MHZ, 0, '0');
+    int8_t transmit_status = RadioConfigGeneral(&radio_transmit, &hspi1, GPIOE, GPIO_PIN_15, GPIOD, GPIO_PIN_11, RHModeTx, RF95_FREQUENCY_924_MHZ, 0, '0');
+    if (!receive_status || !transmit_status) {
+        return 0;
+    }
+    RF95_setModeRx_Continuous(&radio_receive);
     // cad_timout_zero bc radios now on different frequencies, tx_header_to is a placeholder
     return 1;
 }
@@ -32,8 +36,8 @@ int8_t RadioConfigGeneral(RF95_Radio *radio, SPI_HandleTypeDef *spi, GPIO_TypeDe
         .mode = mode,
         .frequency = frequency,
         .cad_timeout = cad_timeout,
-        .tx_header_to = tx_header_to
-        .lora_buff = {0} // Initialize the LoRa buffer to zero
+        .tx_header_to = tx_header_to,
+        .LoRa_buff = {0}
     };
     int8_t status; 
     HAL_Delay(100);
@@ -55,18 +59,38 @@ void RadioTransmit(sensor_data_telemetry* packaged_data) {
     
     RF95_send(&radio_transmit, radio_transmit.LoRa_buff, RH_RF95_FIFO_SIZE); // Send the data over the radio
 }
-RadioRxStatus RadioReceive(uint8_t *buffer, size_t capacity, size_t *received_length){
-    if(RF95_Check_PayloadCRCError(&radio_receive)) {
-        size_t length = RF95_read(&radio_receive, RH_RF95_REG_13_RX_NB_BYTES);
-        *received_length = length;
-        if(length == 0) {
-            return RADIO_RX_EMPTY;  
-        }
-        if (length > capacity) {
-            return RADIO_RX_TOO_LARGE;
-        }
-        RF95_receive(&radio_receive, buffer); //TODO: Implement timeout and error handling
-        return RADIO_RX_OK;
+RadioRxStatus RadioReceive(sphinx_uplink *uplink_buf){
+    if (radio_receive.LoRa_buff == NULL || received_length == NULL) {
+        return RADIO_RX_IO_ERROR;
     }
-    return RADIO_RX_CRC_ERROR;
+
+    *received_length = 0;
+    if (!RF95_Check_RxDone(&radio_receive)) {
+        return RADIO_RX_EMPTY;
+    }
+
+    if (RF95_Check_PayloadCRCError(&radio_receive)) {
+        RF95_Clear_IRQ(&radio_receive);
+        return RADIO_RX_CRC_ERROR;
+    }
+
+    size_t length = (uint8_t)RF95_read(&radio_receive, RH_RF95_REG_13_RX_NB_BYTES);
+    if (length == 0) {
+        RF95_Clear_IRQ(&radio_receive);
+        return RADIO_RX_EMPTY;
+    }
+    if (length > RH_RF95_FIFO_SIZE) {
+        RF95_Clear_IRQ(&radio_receive);
+        return RADIO_RX_TOO_LARGE;
+    }
+
+    if (!RF95_receive(&radio_receive, radio_receive.LoRa_buff)) {
+        RF95_Clear_IRQ(&radio_receive);
+        RF95_setModeRx_Continuous(&radio_receive);
+        return RADIO_RX_IO_ERROR;
+    }
+
+    *received_length = length;
+    RF95_setModeRx_Continuous(&radio_receive);
+    return RADIO_RX_OK;
 }

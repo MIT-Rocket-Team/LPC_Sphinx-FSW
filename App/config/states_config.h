@@ -26,6 +26,7 @@ extern State emergency_landing_state;
 
 void state_setup(PlatformRuntime *runtime); 
 State* state_check_for_transitions(PlatformRuntime *runtime, State *curState); 
+bool state_transition_allowed(FlightStates current, FlightStates next);
 
 
 #endif

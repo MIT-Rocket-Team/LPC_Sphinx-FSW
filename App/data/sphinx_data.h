@@ -133,14 +133,10 @@ typedef struct __attribute__((packed)) {
 
 } sensor_data_telemetry;
 
-// Telemetry readout
-typedef struct {
-    FlightStates desiredState;
-    FlightStates currentState;
-} read_sensor_data_telemetry;
 
 typedef enum {
     // All states and corresponding byte ID
+    NO_OP = 0x00,
     SET_IDLE = 0x01,
     CALIBRATE_IMU = 0x02,
     CALIBRATE_MAGN = 0x03,
@@ -163,5 +159,10 @@ typedef enum {
     DO_EMERGENCY_LANDING = 0x14,
     CALIBRATE_GPS = 0x15, /* Reserved: no GPS-calibration state is defined. */
 } FlightCommands;
+
+typedef struct {
+    FlightCommands commands;
+
+} __attribute__((packed)) sphinx_uplink;
 
 #endif
