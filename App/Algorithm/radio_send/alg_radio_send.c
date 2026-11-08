@@ -27,6 +27,12 @@ void packetize_sensor_data(SphinxData *data, sensor_data_telemetry *packet){
     
     packet->core_temp = data->fc_health->power_board_core_temp; //Celcius
 
+    State *cur_state = runtime->get_state(runtime->state_machine_ctx);
+    if (cur_state != NULL) {
+        packet->state = cur_state->state_id;
+    }
+
+
 }
 
 void radio_send_init(Algorithm* alg) {
@@ -48,9 +54,9 @@ void radio_send_loop(Algorithm *self, PlatformRuntime *runtime) {
     //     // osMutexAcquire(sphinx_sensors.data_rw_lock, pdMS_TO_TICKS(10)); 
     // #endif
     // TODO: may need to separate if they have separate timings
-    // uint16_t cur_state_id = runtime->get_state()->state_id; //TODO Pass into packetize_sesnor_data
-    packetize_sensor_data(&sphinx_data, &telemetry); // compress data into readable form for telemetry
 
+    packetize_sensor_data(&sphinx_data, &telemetry); // compress data into readable form for telemetry
+    
     runtime->io->radio_init(); // initialize radio
     runtime->io->radio_transmit(&telemetry);
     
