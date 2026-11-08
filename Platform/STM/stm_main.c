@@ -26,11 +26,11 @@ void stm_main(void) {
     #ifdef HITL_SIM
         // TODO: update for sim
         SphinxIO io = {
-            .altimeter_init = hitl_altimeter_init,
-            .altimeter_read = hitl_altimeter_read, 
+            .baro_init = hitl_altimeter_init,
+            .baro_read = hitl_altimeter_read, 
             
-            .altimeter_tof_init = hitl_altimeter_tof_init,
-            .altimeter_tof_read = hitl_altimeter_tof_read,
+            .tof_init = hitl_altimeter_tof_init,
+            .tof_read = hitl_altimeter_tof_read,
 
             .imu_init = hitl_imu_init,
             .imu_read = hitl_imu_read,
