@@ -10,17 +10,17 @@
 
 // Persistent static context instance allocated in RAM
 // static PID_context pid_context_instance;
-extern PID_state state_pid_alt;
-extern PID_state state_pid_y_pos;
-extern PID_state state_pid_z_pos;
+// extern PID_state state_pid_alt;
+// extern PID_state state_pid_y_pos;
+// extern PID_state state_pid_z_pos;
 
-extern PID_config y_tilt_config;
-extern PID_config z_tilt_config;
+// extern PID_config y_tilt_config;
+// extern PID_config z_tilt_config;
 
 // RAM allocation for shared kinematics buffer declared in header
 KinematicsBuffer kinematics_buffer;
 
-static void compute_frame_kinematics() {
+static void compute_frame_kinematics(Kinematics_Params* params) {
     const VehicleState *ref = sphinx_data.state_ref;
     const VehicleState *est = sphinx_data.state_est;
     if (!ref || !est) return;
@@ -45,9 +45,9 @@ static void compute_frame_kinematics() {
     kinematics_buffer.vertical_efficiency = eff;
 
     // 3. Read outer-loop PID outputs to build target quaternion
-    double thrust  = state_pid_alt.prevOutput;
-    double theta_z = state_pid_y_pos.prevOutput;
-    double theta_y = -state_pid_z_pos.prevOutput;
+    double thrust  = params->state_pid_alt->prevOutput;
+    double theta_z = params->state_pid_y_tilt->prevOutput;
+    double theta_y = -params->state_pid_z_tilt->prevOutput;
 
     double q_des[4] = {1.0, 0.0, theta_y / 2.0, theta_z / 2.0};
     double norm_q_des = sqrt(q_des[0]*q_des[0] + q_des[1]*q_des[1] + q_des[2]*q_des[2] + q_des[3]*q_des[3]);
@@ -152,13 +152,14 @@ double pid_update(
 void kinematics_loop(Algorithm *self, PlatformRuntime *runtime) {
     (void)self;
     (void)runtime;
-    compute_frame_kinematics();
+    compute_frame_kinematics((Kinematics_Params*) self->params);
 }
 
-void kinematics_init(Algorithm *alg) {
+void kinematics_init(Algorithm *alg, Kinematics_Params* params) {
     if (!alg) return;
     alg->start = NULL;
     alg->loop  = kinematics_loop;
+    alg->params = params; 
     alg->stop  = NULL;
 }
 

@@ -112,14 +112,14 @@ C_INCLUDES = \
 -IPlatform/Host/State \
 -IEmbeddedLapack \
 -IEmbeddedLapack/LinearAlgebra \
--IApp/Algorithm/pid
+-IApp/Algorithm/pid \
 -IApp/Algorithm/read/read_imu \
 -IApp/Algorithm/read/read_alt \
 -IApp/Algorithm/read/read_gps \
 -IApp/Algorithm/read/read_magn \
 -IApp/Algorithm/calibrate/calibrate_imu \
 -IApp/Algorithm/calibrate/calibrate_alt \
--IApp/Algorithm/calibrate/calibrate_mag \
+-IApp/Algorithm/calibrate/calibrate_mag
 
 # Compile gcc flags
 CFLAGS += $(C_DEFS) $(C_INCLUDES) $(OPT) -Wall -fdata-sections -ffunction-sections

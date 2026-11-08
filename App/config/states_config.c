@@ -183,6 +183,20 @@ PID_params z_pos_params = {
     .scale_factor  = NULL
 };
 
+PID_UpdateAll_Params pid_allupdate_params = {
+    .state_pid_alt = &state_pid_alt, 
+    .state_pid_roll = &state_pid_roll,
+    .state_pid_y_tilt = &state_pid_y_tilt, 
+    .state_pid_z_tilt = &state_pid_z_tilt
+};
+
+Kinematics_Params kinematics_params = {
+    .state_pid_alt = &state_pid_alt, 
+    .state_pid_roll = &state_pid_roll,
+    .state_pid_y_tilt = &state_pid_y_tilt, 
+    .state_pid_z_tilt = &state_pid_z_tilt
+};
+
 State idle_state = {
     // ONLY READ ON IDLE STATE
     .algorithms = {
@@ -273,7 +287,7 @@ void state_setup(PlatformRuntime *runtime) {
         z_tilt_params.gyro_rate_ptr = &sphinx_data.imu_readings->gyro_mdps[2];
     }
     //initialize kinematics alg
-    kinematics_init(&alg_kinematics);
+    kinematics_init(&alg_kinematics, &kinematics_params);
     //initialize pid algs
     generic_pid_update_init(&alg_pid_alt,    &alt_config,    &state_pid_alt, &alt_params);
     generic_pid_update_init(&alg_pid_y_pos,  &y_pos_config,  &state_pid_y_pos, &y_pos_params);
@@ -281,7 +295,7 @@ void state_setup(PlatformRuntime *runtime) {
     generic_pid_update_init(&alg_pid_y_tilt, &y_tilt_config, &state_pid_y_tilt, &y_tilt_params);
     generic_pid_update_init(&alg_pid_z_tilt, &z_tilt_config, &state_pid_z_tilt, &z_tilt_params);
     generic_pid_update_init(&alg_pid_roll,   &roll_config,   &state_pid_roll, &roll_params);
-    update_all_controllers_init(&alg_update_controllers);
+    update_all_controllers_init(&alg_update_controllers, &pid_allupdate_params);
     // more setup if we'd like (ie. global state)
 }
 

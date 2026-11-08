@@ -71,6 +71,13 @@ typedef struct {
     const double *scale_factor;  // Pointer to dynamic scale factor (or NULL for 1.0)
 } PID_params;
 
+typedef struct {
+    PID_state* state_pid_alt;
+    PID_state* state_pid_y_tilt;
+    PID_state* state_pid_z_tilt;
+    PID_state* state_pid_roll;
+} Kinematics_Params;
+
 
 
 typedef struct {
@@ -95,6 +102,10 @@ double pid_update(
     const double* deriv_ptr,
     double output_scale_factor
 );
+
+// Kinematics Lifecycle Declarations
+void kinematics_init(Algorithm *alg, Kinematics_Params *params); 
+void kinematics_loop(Algorithm *self, PlatformRuntime *runtime); 
 
 // Framework Lifecycle Declarations
 void generic_pid_update_init(Algorithm *alg, const PID_config *config, PID_state *state, PID_params *params);
