@@ -79,7 +79,8 @@ int main() {
             FcToSimPacket* cmd = sim_link_command(); 
             cmd->state_id = (cur != NULL) ? cur->state_id : 0; 
 
-            if (!sim_link_send_command()) break; 
+            sim_link_send_command(); 
+            // if (!sim_link_send_command()) break; 
         }
 
         sim_link_shutdown(); 

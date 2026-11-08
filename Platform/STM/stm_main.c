@@ -5,6 +5,13 @@
 
 #include "bmp5_drv.h"
 #include "vl53l1x_drv.h"
+
+#ifdef HITL_SIM
+#include "stm_sim_io.h"
+#include "sim_usb.h"
+#include "FreeRTOS.h"
+#endif
+
 void stm_main(void) {
     // highest-level platform runtime context, providing bindings for everything we need
     PlatformRuntime stm_runtime = {0}; 
@@ -16,9 +23,24 @@ void stm_main(void) {
 
     
     // configure IO layer to be fed into runtime
-    #ifdef HIL_SIM
+    #ifdef HITL_SIM
         // TODO: update for sim
-        SphinxIO io = {}; 
+        SphinxIO io = {
+            .baro_init = hitl_altimeter_init,
+            .baro_read = hitl_altimeter_read, 
+            
+            .tof_init = hitl_altimeter_tof_init,
+            .tof_read = hitl_altimeter_tof_read,
+
+            .imu_init = hitl_imu_init,
+            .imu_read = hitl_imu_read,
+
+            .magn_init = hitl_magn_init,
+            .magn_read = hitl_magn_read,
+
+            .gps_init = hitl_gps_init,
+            .gps_read = hitl_gps_read
+        }; 
     #else
         SphinxIO io = {
             .baro_init = bmp5_config,
@@ -67,5 +89,39 @@ void stm_main(void) {
     osThreadNew(stm_state_machine_thread, &thread_30hz, NULL);
     osThreadNew(stm_state_machine_thread, &thread_100hz, NULL);
 
+    #ifdef HITL_SIM
+    
+    StmThreadConfig hitl_thread_conf;
+    hitl_thread_conf.ctx = &stm_sm;
+    hitl_thread_conf.thread_idx = 3;
+    hitl_thread_conf.period_ms = 10;
+
+    osThreadNew(hitl_thread, &hitl_thread_conf, NULL);
+    #endif
     // yield control to rtos scheduler
 }
+
+#ifdef HITL_SIM
+
+void hitl_thread(void* argument){
+    StmThreadConfig* hitl_thread_conf = (StmThreadConfig*) argument;
+    uint32_t hitl_period_ms = hitl_thread_conf->period_ms;
+
+    TickType_t period = pdMS_TO_TICKS(hitl_period_ms);
+
+    sim_usb_init();
+
+    while (sim_usb_recv_state()){
+        TickType_t last_wake = osKernelGetTickCount();
+        
+        State* cur = stm_state_machine_get_state(hitl_thread_conf->ctx);
+        FcToSimPacket* cmd = sim_usb_command(); 
+        cmd->state_id = (cur != NULL) ? cur->state_id : 0; 
+
+        if (!sim_usb_send_command()) break; 
+
+        osDelayUntil(last_wake + period);
+    }
+
+}
+#endif

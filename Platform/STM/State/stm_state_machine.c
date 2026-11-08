@@ -114,9 +114,9 @@ void stm_state_machine_thread(void *argument)
     StmThreadConfig *config = (StmThreadConfig *)argument;
 
     TickType_t period = pdMS_TO_TICKS(config->period_ms);
-    TickType_t last_wake = osKernelGetTickCount();
 
     while (1) {
+        TickType_t last_wake = osKernelGetTickCount();
         stm_state_machine_worker_loop(config->ctx, config->thread_idx);
         osDelayUntil(last_wake + period);
     }
@@ -127,9 +127,9 @@ void stm_state_machine_master_thread(void *argument)
     StmStateMachine *sm = (StmStateMachine *)argument;
 
     const TickType_t period = pdMS_TO_TICKS(10);
-    TickType_t last_wake = osKernelGetTickCount();
 
     while (1) {
+        TickType_t last_wake = osKernelGetTickCount();
         stm_state_machine_master_loop(sm);
         osDelayUntil(last_wake + period);
     }

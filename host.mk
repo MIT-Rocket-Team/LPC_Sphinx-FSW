@@ -91,7 +91,7 @@ SZ = size
 C_DEFS = \
 $(PLATFORM_DEF) \
 -DSIM \
--DDISABLE_LINK \
+# -DDISABLE_LINK \
 
 # C includes (Targeting Platform/Host instead of Platform/STM)
 C_INCLUDES = \
@@ -115,7 +115,7 @@ C_INCLUDES = \
 -IApp/Algorithm/pid \
 -IApp/Algorithm/read/read_imu \
 -IApp/Algorithm/read/read_alt \
--IApp/Algorithm/read/read_gps\
+-IApp/Algorithm/read/read_gps \
 -IApp/Algorithm/read/read_magn \
 -IApp/Algorithm/calibrate/calibrate_imu \
 -IApp/Algorithm/calibrate/calibrate_alt \

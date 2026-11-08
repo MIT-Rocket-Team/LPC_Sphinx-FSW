@@ -1,5 +1,5 @@
-#ifndef __SIM_LINK_PROTOCOL_H__
-#define __SIM_LINK_PROTOCOL_H__
+#ifndef __SIM_PROTOCOL_H__
+#define __SIM_PROTOCOL_H__
 
 // ---------------------------------------------------------------------------
 // Wire contract between the host build of the flight software and the rocket
@@ -28,12 +28,15 @@
 // ---------------------------------------------------------------------------
 typedef struct {
     double   sim_time_s;        // sim clock at the start of this tick
+    double   accelerometer[3];  // m/s^2, body frame
+    double   gyroscope[3];      // rad/s, body frame
+    double   magnetometer[3];   // magnetometer direction, body frame
+    double   gps[2];             // gps position
     double   altitude_m;        // barometric altitude
     double   altitude_tof_m;    // time-of-flight altitude          
 
-    uint32_t sensor_valid;      // SIM_SENSOR_* bits
     uint32_t sim_flags;         // SIM_FLAG_* bits
-} SimToFcPacket;
+} __attribute__((packed)) SimToFcPacket;
 
 // ---------------------------------------------------------------------------
 // fc -> sim: what the flight software wants the vehicle to do for this tick.
@@ -42,13 +45,13 @@ typedef struct {
     uint32_t state_id;          // FlightStates value the fc is in
 
     // TODO: actuator commands (likely TVC gimbal angles) once the vehicle's actuators are defined
-} FcToSimPacket;
+} __attribute__((packed)) FcToSimPacket;
 
 // Both programs must agree byte-for-byte. If these fire, a compiler is padding
 // differently than expected and the structs need explicit padding members.
 
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(SimToFcPacket) == 32, "SimToFcPacket layout changed");
+_Static_assert(sizeof(SimToFcPacket) == 116, "SimToFcPacket layout changed");
 _Static_assert(sizeof(FcToSimPacket) == 4, "FcToSimPacket layout changed");
 #endif
 #endif
