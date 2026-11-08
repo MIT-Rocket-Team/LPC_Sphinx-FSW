@@ -22,14 +22,17 @@ void stm_main(void) {
         SphinxIO io = {}; 
     #else
         SphinxIO io = {
-            .altimeter_init = bmp5_config,
-            .altimeter_read = bmp5_read_altitude, 
+            .baro_init = bmp5_config,
+            .baro_read = bmp5_read_altitude, 
             
-            .altimeter_tof_init = tof_config,
-            .altimeter_tof_read = tof_read_altitude, 
+            .tof_init = tof_config,
+            .tof_read = tof_read_altitude, 
 
-            .magnetometer_init = mag_config, 
-            .magnetometer_read = mag_read_field
+            .magn_init = mag_config, 
+            .magn_read = mag_read_field,
+
+            .tof_init = tof_config,
+            .tof_read = tof_read_altitude
         }; 
     #endif
     sphinx_io_init(&io); 

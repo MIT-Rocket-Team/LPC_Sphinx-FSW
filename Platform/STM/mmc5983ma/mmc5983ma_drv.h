@@ -7,6 +7,6 @@
 
 int8_t mag_config();
 
-int8_t mag_read_field(MagnetometerReadings* readings);
+int8_t mag_read_field(MagnReadings* readings);
 
 #endif

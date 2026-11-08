@@ -95,6 +95,7 @@ Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/port.c
 C_SOURCES += $(wildcard Shared/**/*.c)
 C_SOURCES += $(wildcard App/**/*.c)
 C_SOURCES += $(wildcard App/Algorithm/**/*.c)
+C_SOURCES += $(wildcard App/Algorithm/**/**/*.c)
 C_SOURCES += $(wildcard App/Algorithm/*.c)
 C_SOURCES += $(wildcard Platform/STM/**/*.c)
 C_SOURCES += $(wildcard Platform/STM/*.c)
@@ -189,13 +190,30 @@ C_INCLUDES =  \
 -IShared/Algorithm \
 -IShared/IO \
 -IShared/State \
--IApp/Algorithm/altimeter \
 -IApp/Algorithm/pid \
 -IApp/Algorithm/magnetometer \
 -IApp/config \
+-IApp/utils \
 -IApp/data \
 -IEmbeddedLapack \
--Im
+-IEmbeddedLapack/LinearAlgebra \
+-IApp/Algorithm/ekf/ekf_update_accel \
+-IApp/Algorithm/ekf/ekf_update_alt \
+-IApp/Algorithm/ekf/ekf_update_gps \
+-IApp/Algorithm/ekf/ekf_update_magn \
+-IApp/Algorithm/ekf/ekf_predict \
+-IApp/Algorithm/read/read_imu \
+-IApp/Algorithm/read/read_alt \
+-IApp/Algorithm/read/read_gps \
+-IApp/Algorithm/read/read_magn \
+-IApp/Algorithm/calibrate/calibrate_imu \
+-IApp/Algorithm/calibrate/calibrate_alt \
+-IApp/Algorithm/calibrate/calibrate_magn \
+-IApp/Algorithm/actuator/prop_steering \
+-IApp/Algorithm/actuator/tvc_steering \
+-IApp/Algorithm/actuator/tvc_moment_to_beta \
+-IApp/Algorithm/actuator/thrust_scaling \
+
 # -IEmbeddedLapack/Lapack/Include \
 # -IEmbeddedLapack/qpOASES/Header \
 

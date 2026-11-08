@@ -12,12 +12,9 @@ int8_t tof_read_altitude(AltimeterReadings* readings) {
 
     if (dist == -1) {
         // invalid distance, probably too far away
-        readings->altitude_tof_available = false; 
-        readings->altitude_tof_meters = -1; 
         return -1; 
     } else {
-        readings->altitude_tof_meters = ((double) dist) / 1000; // convert to meters 
-        readings->altitude_tof_available = true; 
+        readings->altitude_meters = ((double) dist) / 1000; // convert to meters 
         return 0; 
     }
 }

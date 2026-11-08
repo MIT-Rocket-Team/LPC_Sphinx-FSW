@@ -1,7 +1,7 @@
 #include "host_state_machine.h"
+#include <stdio.h>
 
 void loop_host_state_machine(HostStateMachine* context) {
-
     if (context->next_state != NULL) {
         // we have a state to transition to
         if (context->cur_state != NULL) state_stop(context->runtime, context->cur_state);
@@ -15,8 +15,10 @@ void loop_host_state_machine(HostStateMachine* context) {
     // runs all the algs basically
     if (context->cur_state != NULL) state_loop(context->runtime, 0, context->cur_state); 
 
+
     // after state loop, check for transitions
     State* next = state_check_for_transitions(context->runtime, context->cur_state);
+    // printf("next: %d\r\n", next->state_id); 
     if (next != NULL) {
         host_state_machine_request_transition(context, next); 
     }

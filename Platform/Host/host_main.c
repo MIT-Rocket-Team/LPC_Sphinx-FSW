@@ -3,6 +3,7 @@
 #include "host_state_machine.h"
 #include "states_config.h"
 #include "host_io.h"
+#include "sim_link.h"
 #include <stdio.h>
 
 int main() {
@@ -25,15 +26,22 @@ int main() {
 
     // some other methods we have to implement for IO
     SphinxIO io = {
-        .altimeter_init = altimeter_init,
-        .altimeter_read = altimeter_read, 
+        .baro_init = altimeter_init,
+        .baro_read = altimeter_read, 
         
-        .altimeter_tof_init = altimeter_tof_init,
-        .altimeter_tof_read = altimeter_tof_read, 
+        .tof_init = altimeter_tof_init,
+        .tof_read = altimeter_tof_read,
 
-        .magnetometer_init = magnetometer_init, 
-        .magnetometer_read = magnetometer_read
-    }; 
+        .imu_init = imu_init,
+        .imu_read = imu_read,
+
+        .magn_init = magn_init,
+        .magn_read = magn_read,
+
+        .gps_init = gps_init,
+        .gps_read = gps_read
+    };
+
     // calls all the init() methods in io
     sphinx_io_init(&io); 
     
@@ -48,9 +56,35 @@ int main() {
 
     host_state_machine_request_transition(&host_sm, &idle_state); 
 
-    // TODO: instead of ticking independently using a while loop, you could also loop once every "tick" from an external program if you'd like
-    while (1) {
-        loop_host_state_machine(&host_sm); 
-    }
+
+    #ifdef DISABLE_LINK
+        while (true) {
+            loop_host_state_machine(&host_sm); 
+        }
+    #else
+
+
+        // the simulator drives our clock, so there is nothing to do until it connects
+        if (!sim_link_init(0)) return 1; 
+
+
+        // one iteration == one simulator tick: block for the sensors the sim sends,
+        // run the state machine over them, then send back what we decided
+        while (sim_link_recv_state()) {
+            printf("Starting one simulation loop. \r\n"); 
+            loop_host_state_machine(&host_sm); 
+
+            State* cur = host_state_machine_get_state(&host_sm); 
+            if (cur != NULL) printf("Current State: %d\r\n", cur->state_id); 
+            FcToSimPacket* cmd = sim_link_command(); 
+            cmd->state_id = (cur != NULL) ? cur->state_id : 0; 
+
+            if (!sim_link_send_command()) break; 
+        }
+
+        sim_link_shutdown(); 
+
+    #endif
+    return 0; 
 
 }

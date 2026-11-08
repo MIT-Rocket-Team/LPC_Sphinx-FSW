@@ -41,20 +41,20 @@ int8_t mag_config() {
 #endif
 }
 
-int8_t mag_read_field(MagnetometerReadings* readings) {
+int8_t mag_read_field(MagnReadings* readings) {
     mmc5983ma_data data = {0};
 
     int8_t status = mmc5983ma_read_data(&mmc5983ma_io, &data);
 
     if (status != MMC5983MA_OK) {
-        readings->mag_available = false;
+        readings->available = false;
         return status;
     }
 
-    readings->mag_x_gauss = data.gauss[0];
-    readings->mag_y_gauss = data.gauss[1];
-    readings->mag_z_gauss = data.gauss[2];
-    readings->mag_available = true;
+    readings->magn_mg[0] = data.gauss[0];
+    readings->magn_mg[1] = data.gauss[1];
+    readings->magn_mg[1] = data.gauss[2];
+    readings->available = true;
 
     return 0;
 }
