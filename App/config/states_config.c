@@ -17,15 +17,15 @@
 #include "tvc_steering.h"
 #include "thrust_scaling.h"
 
-
-//dt for PID control
-const double controller_dt = 1.0/50.0;
-
-
-// algorithms (may need to move to separate file)
 // independent PID algs
 Algorithm alg_kinematics;
-Algorithm alg_pid_alt;
+
+Algorithm alg_pid_alt_ascent;
+Algorithm alg_pid_alt_hover;
+Algorithm alg_pid_alt_primary_descent;
+Algorithm alg_pid_alt_terminal_descent;
+Algorithm alg_pid_alt_landing;
+
 Algorithm alg_pid_y_pos;
 Algorithm alg_pid_z_pos;
 Algorithm alg_pid_y_tilt;
@@ -60,6 +60,8 @@ Algorithm alg_thrust_scaling;
 Algorithm alg_propellor_one;
 Algorithm alg_propellor_two;
 
+Algorithm altitude_control_ascent;
+
 //structs
 ImuCalibrate imu_biases;
 MagnCalibrate magn_biases;
@@ -88,35 +90,12 @@ PID_state state_pid_z_tilt;
 PID_state state_pid_roll;
 
 //pid setup
-const PID_config alt_config = {
-    .kP = 10,
-    .kI = .4494,
-    .kD = 25,
-    .tau = .1,
-    .tau_d = .0005,
-    .output_min = 7.848,
-    .output_max = 12.753,
-    .tilt_L = 0,
-    .dt = controller_dt,
-};
 
 PID_params alt_params = {
     .error_src     = &kinematics_buffer.x_error,
     .deriv_mode    = PID_DERIV_CALCULATED,
     .gyro_rate_ptr = NULL,
     .scale_factor  = &kinematics_buffer.vertical_efficiency
-};
-
-const PID_config y_tilt_config = {
-    .kP = 0.7,
-    .kI = 0.5,
-    .kD = 0.2,
-    .tau = 0.1,
-    .tau_d = 0.0005,
-    .output_min = -0.1745,
-    .output_max = 0.1745,
-    .tilt_L = 0.107442,
-    .dt = controller_dt,
 };
 
 PID_params y_tilt_params = {
@@ -126,36 +105,11 @@ PID_params y_tilt_params = {
     .scale_factor  = &kinematics_buffer.tilt_scale_y
 };
 
-
-const PID_config z_tilt_config = {
-    .kP = -0.7,
-    .kI = -0.5,
-    .kD = -0.2,
-    .tau = 0.1,
-    .tau_d = 0.0005,
-    .output_min = -0.1745,
-    .output_max = 0.1745,
-    .tilt_L = 0.107442,
-    .dt = controller_dt,
-};
-
 PID_params z_tilt_params = {
     .error_src     = &kinematics_buffer.v3_error,
     .deriv_mode    = PID_DERIV_EXTERNAL_PTR,
     .gyro_rate_ptr = NULL,
     .scale_factor  = &kinematics_buffer.tilt_scale_z
-};
-
-const PID_config roll_config = {
-    .kP = 0.00056,
-    .kI = 0.0056,
-    .kD = 0.056,
-    .tau = 0.1,
-    .tau_d = 0.0005,
-    .output_min = -0.00056,
-    .output_max = 0.00056,
-    .tilt_L = 0.0,
-    .dt = controller_dt,
 };
 
 PID_params roll_params = {
@@ -165,36 +119,11 @@ PID_params roll_params = {
     .scale_factor  = NULL
 };
 
-//z and y pos set as 0 for first flight, change later.
-const PID_config y_pos_config = {
-    .kP = 0.0,
-    .kI = 0.0,
-    .kD = 0.0,
-    .tau = 0.1,
-    .tau_d = 0.0005,
-    .output_min = -.1745,
-    .output_max = .1745,
-    .tilt_L = 0.0,
-    .dt = controller_dt,
-};
-
 PID_params y_pos_params = {
     .error_src     = &kinematics_buffer.y_error,
     .deriv_mode    = PID_DERIV_CALCULATED,
     .gyro_rate_ptr = NULL,
     .scale_factor  = NULL
-};
-
-const PID_config z_pos_config = {
-    .kP = 0.0,
-    .kI = 0.0,
-    .kD = 0.0,
-    .tau = 0.1,
-    .tau_d = 0.0005,
-    .output_min = -.1745,
-    .output_max = 0.1745,
-    .tilt_L = 0.0,
-    .dt = controller_dt,
 };
 
 PID_params z_pos_params = {
@@ -320,34 +249,22 @@ State ascent = {
         &alg_ekf_update_gps,
         &alg_ekf_update_tof,
         &alg_ekf_update_baro,
-
-        // TODO: add qauternion algs
-        //&compute_quat_err, 
-        //&compute_pos_err_ascent
         
-        // TODO: add pid algorithms
-        //&y_pos_control,
-        //&z_pos_control,
-        //&y_tilt_control,
-        //&z_tilt_control,
-        //&altitude_control_ascent,
-        //&roll_control,
+        //PID UPDATE
+        &alg_pid_y_pos,
+        &alg_pid_z_pos,
+        &alg_pid_y_tilt,
+        &alg_pid_z_tilt,
+        &alg_pid_alt_ascent,
+        &alg_pid_roll,
+        &alg_kinematics,
+        &alg_update_controllers,
         
         //actuator algs
         &alg_prop_steering,
         &alg_tvc_steering,
         &alg_tvc_moment_to_beta,
         &alg_thrust_scaling,
-
-        //PID UPDATE
-        &alg_kinematics,
-        &alg_pid_alt,
-        &alg_pid_y_pos,
-        &alg_pid_z_pos,
-        &alg_pid_y_tilt,
-        &alg_pid_z_tilt,
-        &alg_pid_roll,
-        &alg_update_controllers,
     },
     .algorithm_count = 18, 
     .alg_enabled = 0xFF, 
@@ -364,17 +281,15 @@ State hover = {
         &alg_ekf_update_tof,
         &alg_ekf_update_baro,
 
-        // TODO: add qauternion algs
-        //&compute_quat_err, 
-        //&compute_pos_err_hover
-        
-        // TODO: add pid algorithms
-        //&y_pos_control,
-        //&z_pos_control,
-        //&y_tilt_control,
-        //&z_tilt_control,
-        //&altitude_control_hover,
-        //&roll_control,
+        //PID update algs
+        &alg_pid_y_pos,
+        &alg_pid_z_pos,
+        &alg_pid_y_tilt,
+        &alg_pid_z_tilt,
+        &alg_pid_alt_hover,
+        &alg_pid_roll,
+        &alg_kinematics,
+        &alg_update_controllers,
         
         //actuator algs
         &alg_prop_steering,
@@ -382,7 +297,7 @@ State hover = {
         &alg_tvc_moment_to_beta,
         &alg_thrust_scaling,
     }, 
-    .algorithm_count=10,
+    .algorithm_count=18,
     .alg_enabled = 0xFF, 
     .state_id = STATE_HOVER
 };
@@ -396,18 +311,16 @@ State primary_descent = {
         &alg_ekf_update_gps,
         &alg_ekf_update_tof,
         &alg_ekf_update_baro,
-
-        // TODO: add qauternion algs
-        //&compute_quat_err, 
-        //&compute_pos_err_primary_descent
         
-        // TODO: add pid algorithms
-        //&y_pos_control,
-        //&z_pos_control,
-        //&y_tilt_control,
-        //&z_tilt_control,
-        //&altitude_control_primary_descent,
-        //&roll_control,
+        //PID update algs
+        &alg_pid_y_pos,
+        &alg_pid_z_pos,
+        &alg_pid_y_tilt,
+        &alg_pid_z_tilt,
+        &alg_pid_alt_primary_descent,
+        &alg_pid_roll,
+        &alg_kinematics,
+        &alg_update_controllers,
         
         //actuator algs
         &alg_prop_steering,
@@ -415,7 +328,7 @@ State primary_descent = {
         &alg_tvc_moment_to_beta,
         &alg_thrust_scaling,
     }, 
-    .algorithm_count=10,
+    .algorithm_count=18,
     .alg_enabled = 0xFF, 
     .state_id = STATE_PRIMARY_DESCENT
 };
@@ -430,17 +343,15 @@ State terminal_descent = {
         &alg_ekf_update_tof,
         &alg_ekf_update_baro,
 
-        // TODO: add qauternion algs
-        //&compute_quat_err, 
-        //&compute_pos_err_terminal_descent,
-        
-        // TODO: add pid algorithms
-        //&y_pos_control,
-        //&z_pos_control,
-        //&y_tilt_control,
-        //&z_tilt_control,
-        //&altitude_control_terminal_descent,
-        //&roll_control,
+        //PID update algs
+        &alg_pid_y_pos,
+        &alg_pid_z_pos,
+        &alg_pid_y_tilt,
+        &alg_pid_z_tilt,
+        &alg_pid_alt_terminal_descent,
+        &alg_pid_roll,
+        &alg_kinematics,
+        &alg_update_controllers,
         
         //actuator algs
         &alg_prop_steering,
@@ -448,7 +359,7 @@ State terminal_descent = {
         &alg_tvc_moment_to_beta,
         &alg_thrust_scaling,
     }, 
-    .algorithm_count=10,
+    .algorithm_count=18,
     .alg_enabled = 0xFF, 
     .state_id = STATE_TERMINAL_DESCENT
 };
@@ -462,18 +373,16 @@ State landing = {
         &alg_ekf_update_gps,
         &alg_ekf_update_tof,
         &alg_ekf_update_baro,
-
-        // TODO: add qauternion algs
-        //&compute_quat_err, 
-        //&compute_pos_err_landing,
         
-        // TODO: add pid algorithms
-        //&y_pos_control,
-        //&z_pos_control,
-        //&y_tilt_control,
-        //&z_tilt_control,
-        //&altitude_control_landing,
-        //&roll_control,
+        //PID update algorithms
+        &alg_pid_y_pos,
+        &alg_pid_z_pos,
+        &alg_pid_y_tilt,
+        &alg_pid_z_tilt,
+        &alg_pid_alt_landing,
+        &alg_pid_roll,
+        &alg_kinematics,
+        &alg_update_controllers,
         
         //actuator algs
         &alg_prop_steering,
@@ -481,7 +390,7 @@ State landing = {
         &alg_tvc_moment_to_beta,
         &alg_thrust_scaling,
     }, 
-    .algorithm_count=10,
+    .algorithm_count=18,
     .alg_enabled = 0xFF, 
     .state_id = STATE_LANDING
 };
@@ -495,7 +404,6 @@ State system_safe = {
         &alg_ekf_update_gps,
         &alg_ekf_update_tof,
         &alg_ekf_update_baro,
-
     }, 
     .algorithm_count=6,
     .alg_enabled = 0xFF, 
@@ -511,26 +419,21 @@ State tvc_polarity_checkout = {
         &alg_ekf_update_magn,
         &alg_ekf_update_gps,
         &alg_ekf_update_tof,
-        &alg_ekf_update_baro,
+        &alg_ekf_update_baro, 
 
-        // TODO: add qauternion algs
-        //&compute_quat_err, 
-        //&compute_pos_err_landing,
-        
-        // TODO: add pid algorithms
-        //&y_pos_control,
-        //&z_pos_control,
-        //&y_tilt_control,
-        //&z_tilt_control,
-        //&altitude_control_landing,
-        //&roll_control,
+        //PID update algs
+        &alg_pid_y_tilt,
+        &alg_pid_z_tilt,
+        &alg_pid_alt_ascent,
+        &alg_kinematics,
+        &alg_update_controllers,
         
         //actuator algs
         &alg_tvc_steering,
         &alg_tvc_moment_to_beta,
         &alg_thrust_scaling,
     }, 
-    .algorithm_count=10,
+    .algorithm_count=15,
     .alg_enabled = 0xFF, 
     .state_id = STATE_TVC_POLARITY_CHECKOUT
 };
@@ -544,25 +447,23 @@ State propeller_one_test = {
         &alg_ekf_update_gps,
         &alg_ekf_update_tof,
         &alg_ekf_update_baro,
-
-        // TODO: add qauternion algs
-        //&compute_quat_err, 
-        //&compute_pos_err_landing,
         
-        // TODO: add pid algorithms
-        //&y_pos_control,
-        //&z_pos_control,
-        //&y_tilt_control,
-        //&z_tilt_control,
-        //&altitude_control_landing,
-        //&roll_control,
+        //PID update algs
+        &alg_pid_y_pos,
+        &alg_pid_z_pos,
+        &alg_pid_y_tilt,
+        &alg_pid_z_tilt,
+        &alg_pid_roll,
+        &alg_pid_alt_ascent,
+        &alg_kinematics,
+        &alg_update_controllers,
         
         //actuator algs
         &alg_propellor_one,
         &alg_tvc_moment_to_beta,
         &alg_thrust_scaling,
     }, 
-    .algorithm_count=10,
+    .algorithm_count=17,
     .alg_enabled = 0xFF, 
     .state_id = STATE_PROPELLER_ONE_TEST
 };
@@ -576,25 +477,23 @@ State propeller_two_test = {
         &alg_ekf_update_gps,
         &alg_ekf_update_tof,
         &alg_ekf_update_baro,
-
-        // TODO: add qauternion algs
-        //&compute_quat_err, 
-        //&compute_pos_err_landing,
         
-        // TODO: add pid algorithms
-        //&y_pos_control,
-        //&z_pos_control,
-        //&y_tilt_control,
-        //&z_tilt_control,
-        //&altitude_control_landing,
-        //&roll_control,
+        //PID update algorithms
+        &alg_pid_y_pos,
+        &alg_pid_z_pos,
+        &alg_pid_y_tilt,
+        &alg_pid_z_tilt,
+        &alg_pid_roll,
+        &alg_pid_alt_ascent,
+        &alg_kinematics,
+        &alg_update_controllers,
         
         //actuator algs
         &alg_propellor_two,
         &alg_tvc_moment_to_beta,
         &alg_thrust_scaling,
     }, 
-    .algorithm_count=10,
+    .algorithm_count=17,
     .alg_enabled = 0xFF, 
     .state_id = STATE_PROPELLER_TWO_TEST
 };
@@ -614,85 +513,3 @@ State nav_test = {
     .alg_enabled = 0xFF, 
     .state_id = STATE_NAV_TEST
 };
-
-
-
-void state_setup(PlatformRuntime *runtime) {
-    // init read algorithms
-    baro_lpf_state = (AltLpfState){0};
-    tof_lpf_state = (AltLpfState){0};
-    imu_lpf_state = (ImuLpfState){0};
-    gps_lpf_state = (GpsLpfState){0};
-    magn_lpf_state = (MagnLpfState){0};
-
-    baro_read_params = (AltReadParams){ .readings = sphinx_data.baro_readings, .biases = &baro_biases };
-    tof_read_params  = (AltReadParams){ .readings = sphinx_data.tof_readings,  .biases = &tof_biases };
-    imu_read_params  = (ImuReadParams){ .readings = sphinx_data.imu_readings,  .biases = &imu_biases };
-    magn_read_params = (MagnReadParams){ .readings = sphinx_data.magn_readings, .biases = &magn_biases };
-
-    alt_read_init(&alg_read_tof,  &tof_read_params,  &tof_lpf_config,  &tof_lpf_state);
-    alt_read_init(&alg_read_baro, &baro_read_params, &baro_lpf_config, &baro_lpf_state);
-    imu_read_init(&alg_read_imu,  &imu_read_params,  &imu_lpf_config,  &imu_lpf_state);
-    gps_read_init(&alg_read_gps, sphinx_data.gps_readings, &gps_lpf_config, &gps_lpf_state);
-    magn_read_init(&alg_read_magn, &magn_read_params, &magn_lpf_config, &magn_lpf_state);
-
-
-
-    // init predict
-    ekf_predict_init(&alg_ekf_predict, &ekf_state, &ekf_predict_config, &ekf_predict_params);
-
-    // init update algs
-    accel_update_init(&alg_ekf_update_accel, &ekf_state, &kalman_accel_config, sphinx_data.controller_output); // Note: PID needs to be implemented
-    gps_update_init(&alg_ekf_update_gps, &ekf_state, &kalman_gps_config, sphinx_data.gps_readings);
-    magn_update_init(&alg_ekf_update_magn, &ekf_state, &kalman_magn_config, sphinx_data.magn_readings);
-    alt_update_init(&alg_ekf_update_baro,&ekf_state, &kalman_altim_config, sphinx_data.baro_readings);
-    alt_update_init(&alg_ekf_update_tof,&ekf_state, &kalman_altim_config, sphinx_data.tof_readings);
-
-
-    // Init Kalman filter
-    init_kalman_state(&ekf_state, sphinx_data.state_est);
-
-    // set parameters for ekf
-    ekf_predict_params.imu_readings = sphinx_data.imu_readings;
-    ekf_predict_params.controller_output = sphinx_data.controller_output;
-
-    for (int i = 0; i < 9; i++) ekf_state.covariance[i * 9 + i] = kalman_initial_cov_diag[i];
-
-
-    if (sphinx_data.imu_readings != NULL) {
-        roll_params.gyro_rate_ptr   = &sphinx_data.imu_readings->gyro_mdps[0];
-        y_tilt_params.gyro_rate_ptr = &sphinx_data.imu_readings->gyro_mdps[1];
-        z_tilt_params.gyro_rate_ptr = &sphinx_data.imu_readings->gyro_mdps[2];
-    }
-    //initialize kinematics alg
-    kinematics_init(&alg_kinematics, &kinematics_params);
-    //initialize pid algs
-    generic_pid_update_init(&alg_pid_alt,    &alt_config,    &state_pid_alt, &alt_params);
-    generic_pid_update_init(&alg_pid_y_pos,  &y_pos_config,  &state_pid_y_pos, &y_pos_params);
-    generic_pid_update_init(&alg_pid_z_pos,  &z_pos_config,  &state_pid_z_pos, &z_pos_params);
-    generic_pid_update_init(&alg_pid_y_tilt, &y_tilt_config, &state_pid_y_tilt, &y_tilt_params);
-    generic_pid_update_init(&alg_pid_z_tilt, &z_tilt_config, &state_pid_z_tilt, &z_tilt_params);
-    generic_pid_update_init(&alg_pid_roll,   &roll_config,   &state_pid_roll, &roll_params);
-    update_all_controllers_init(&alg_update_controllers, &pid_allupdate_params);
-
-    
-    // init actuator algs
-    prop_steering_init(&alg_prop_steering, &prop_config, sphinx_data.controller_output);
-    tvc_steering_init(&alg_tvc_steering, &tvc_config, sphinx_data.controller_output);
-    tvc_moment_to_beta_init(&alg_tvc_moment_to_beta, sphinx_data.controller_output);
-    thrust_scaling_init(&alg_thrust_scaling, &thrust_scaling_config, sphinx_data.controller_output);
-
-    // Testing individual propellors
-    prop_steering_init(&alg_propellor_one, &prop_one_test_config, sphinx_data.controller_output);
-    prop_steering_init(&alg_propellor_two, &prop_two_test_config, sphinx_data.controller_output);
-    
-    // more setup if we'd like (ie. global state)
-}
-
-
-
-State* state_check_for_transitions(PlatformRuntime *runtime, State *curState) {
-    if (curState == NULL) return &idle_state;
-    // if (state_equal(curState, STATE_FLIGHT)) {}
-    return NULL;
-}

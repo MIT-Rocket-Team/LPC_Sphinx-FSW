@@ -27,7 +27,12 @@ extern const KalmanAltimConfig kalman_altim_config;
 extern const EkfPredictConfig ekf_predict_config;
 
 // pid configs
-extern const PID_config alt_config;
+extern const PID_config alt_ascent_config;
+extern const PID_config alt_hover_config;
+extern const PID_config alt_primary_descent_config;
+extern const PID_config alt_terminal_descent_config;
+extern const PID_config alt_landing_config;
+
 extern const PID_config y_pos_config;
 extern const PID_config z_pos_config;
 extern const PID_config y_tilt_config;
