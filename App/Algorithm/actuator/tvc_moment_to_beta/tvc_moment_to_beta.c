@@ -9,6 +9,11 @@ void tvc_moment_to_beta_init(Algorithm *alg, TVCMomentToBetaParams* params) {
     alg->params = params;
 
     alg->thread_idx = 1;
+
+    if (params != NULL && params->output != NULL) {
+        params->output->tvc_y_deg = 0;
+        params->output->tvc_z_deg = 0;
+    }
 }
 
 void tvc_moment_to_beta_start(Algorithm* self, PlatformRuntime* runtime) {}
@@ -26,8 +31,8 @@ void tvc_moment_to_beta_loop(Algorithm* self, PlatformRuntime* runtime) {
     output->beta_y_rad = beta_y_rad; 
     output->beta_z_rad = beta_z_rad; 
     
-    output->tvc_y_deg = interpolate(beta_y_rad, Y_angle, Y_servo) + Y_OFFSET; // (uint16_t) (beta_y_rad * 180.0 / 3.14 + 90) + Y_OFFSET; 
-    output->tvc_z_deg = interpolate(beta_z_rad, Z_angle, Z_servo) + Z_OFFSET; // (uint16_t) (beta_z_rad * 180.0 / 3.14 + 90) + Z_OFFSET; 
+    output->tvc_y_deg = interpolate(beta_y_rad, Y_angle, Y_servo) + Y_OFFSET;
+    output->tvc_z_deg = interpolate(beta_z_rad, Z_angle, Z_servo) + Z_OFFSET;
 
 }
 

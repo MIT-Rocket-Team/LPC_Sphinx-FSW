@@ -1,5 +1,5 @@
-#ifndef __THRUST_SCALING_H__
-#define __THRUST_SCALING_H__
+#ifndef __TVC_MOMENT_TO_BETA_H__
+#define __TVC_MOMENT_TO_BETA_H__
 
 #include "algorithm.h"
 #include "sphinx_data.h"

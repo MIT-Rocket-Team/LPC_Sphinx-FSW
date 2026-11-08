@@ -30,9 +30,11 @@ typedef struct {
     int8_t (*sd_init)(); 
     int8_t (*sd_write)(char* str); 
 
-    int8_t (*servo_x_write)();
-    int8_t (*servo_y_write)();
-
+    int8_t (*tvc_y_write)(uint16_t servo_cmd);
+    int8_t (*tvc_z_write)(uint16_t servo_cmd);
+    
+    int8_t (*pwm_top_write)(uint16_t pwm_us);
+    int8_t (*pwm_bottom_write)(uint16_t pwm_us);
     
 } SphinxIO; 
 
