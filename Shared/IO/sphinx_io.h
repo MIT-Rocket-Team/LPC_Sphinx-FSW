@@ -13,16 +13,16 @@ typedef struct {
     int8_t (*imu_read)(ImuReadings* readings);
 
     // Altimeter readings
-    int8_t (*altimeter_init)(); 
-    int8_t (*altimeter_read)(AltimeterReadings* readings); 
+    int8_t (*baro_init)(); 
+    int8_t (*baro_read)(AltimeterReadings* readings); 
 
-    int8_t (*altimeter_tof_init)(); 
-    int8_t (*altimeter_tof_read)(AltimeterReadings* readings); 
+    int8_t (*tof_init)(); 
+    int8_t (*tof_read)(AltimeterReadings* readings); 
 
     // Magn Readings
     int8_t (*magn_init)(); 
     int8_t (*magn_read)(MagnReadings* readings); 
-
+    
     // GPS readings
     int8_t (*gps_init)(); 
     int8_t (*gps_read)(GpsReadings* readings);
@@ -30,6 +30,11 @@ typedef struct {
     int8_t (*sd_init)(); 
     int8_t (*sd_write)(char* str); 
 
+    int8_t (*tvc_y_write)(uint16_t servo_cmd);
+    int8_t (*tvc_z_write)(uint16_t servo_cmd);
+    
+    int8_t (*pwm_top_write)(uint16_t pwm_us);
+    int8_t (*pwm_bottom_write)(uint16_t pwm_us);
     
 } SphinxIO; 
 

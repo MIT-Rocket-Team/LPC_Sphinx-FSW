@@ -26,11 +26,11 @@ int main() {
 
     // some other methods we have to implement for IO
     SphinxIO io = {
-        .altimeter_init = altimeter_init,
-        .altimeter_read = altimeter_read, 
+        .baro_init = altimeter_init,
+        .baro_read = altimeter_read, 
         
-        .altimeter_tof_init = altimeter_tof_init,
-        .altimeter_tof_read = altimeter_tof_read,
+        .tof_init = altimeter_tof_init,
+        .tof_read = altimeter_tof_read,
 
         .imu_init = imu_init,
         .imu_read = imu_read,
@@ -67,12 +67,15 @@ int main() {
         // the simulator drives our clock, so there is nothing to do until it connects
         if (!sim_link_init(0)) return 1; 
 
+
         // one iteration == one simulator tick: block for the sensors the sim sends,
         // run the state machine over them, then send back what we decided
         while (sim_link_recv_state()) {
+            printf("Starting one simulation loop. \r\n"); 
             loop_host_state_machine(&host_sm); 
 
             State* cur = host_state_machine_get_state(&host_sm); 
+            if (cur != NULL) printf("Current State: %d\r\n", cur->state_id); 
             FcToSimPacket* cmd = sim_link_command(); 
             cmd->state_id = (cur != NULL) ? cur->state_id : 0; 
 

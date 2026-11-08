@@ -1,16 +1,35 @@
 #include "config.h"
+#include "sphinx_data.h"
 
-const GenericPIDConfig altitude_controller_configs = {
-    .kP = 0, 
-    .kI = 0, 
-    .kD = 0
-}; 
 
+
+// const PID_config altitude_controller_configs = {
+//     .kP = 0,
+//     .kI = 0,
+//     .kD = 0
+// };
+
+// Servo values (from old drivers.c)
+double Y_servo[SERVO_N] = {
+99,99,99,99,99,99,99,99,96,93,90,87,85,102,103,105,
+106,107,108,99,99,89,93,95,101,103,109,104,102,100,93,90};
+
+double Y_angle[SERVO_N] = {
+1,1,1,2,1,1,2,2,-1,-4,-7,-10,-12,4,6,8,
+9,10,11,1,8,-8,-5,-3,3,6,15,9,7,4,-5,-8};
+
+double Z_servo[SERVO_N] = {
+107,110,113,116,103,99,96,93,107,107,107,107,107,107,107,107,
+107,107,107,109,112,97,101,103,109,112,97,99,102,104,110,112};
+
+double Z_angle[SERVO_N] = {
+0,5,9,13,-2,-6,-9,-11,0,1,1,3,2,1,1,1,
+1,1,2,3,1,-8,-6,-4,3,7,-8,-7,-5,-2,4,10};
 
 // TODO: tune these values, these are copied from v1
-
+const double control_loop_dt = 0.020;  // 50 Hz control loop
 // IMU Constants
-const struct system_characteristics vehicle_chars = {
+const system_characteristics vehicle_chars = {
     .c = 1.12,
     .kt = 2.28e-5,
     .ktheta = 5.51e-7,
@@ -32,6 +51,7 @@ const kalman_config kalman_conf = {
         0,0,0,0,0,0,0,1e-5,0,
         0,0,0,0,0,0,0,0,1e-5
     },
+    // TODO: recharacterize these values, they are from v1 core.c kalman_conf
     .accel_cov = { 2e-4, 0, 0,   0, 7e-5, 0,   0, 0, 3.6e-4 },
     .magn_cov  = { 7e-5, 0, 0,   0, 1.5e-5, 0, 0, 0, 1.5e-5 },
     .gps_cov   = { 1.35e-2, 0,   0, 1.35e-2 },
@@ -54,24 +74,65 @@ const KalmanGpsConfig kalman_gps_config = {
 
 const KalmanMagnConfig kalman_magn_config = {
     .config = &kalman_conf,
-    .r_N = { -0.914, 0.395, 0.098 }   // x up, y true north, z west (PLACEHOLDER VALUES REPLACE LATER)
+    .r_N = { 0, 1, 0 }   // x up, y true north, z west
 }; 
 
 const EkfPredictConfig ekf_predict_config = {
     .config = &kalman_conf,
     .chars = &vehicle_chars,
-    .dt = 0.033   // thread_idx 1 period (33 ms, stm_main.c thread_30hz)
+    .dt = control_loop_dt   // thread_idx 1 period (33 ms, stm_main.c thread_30hz)
 };
 
 const KalmanAltimConfig kalman_altim_config = {
     .config = &kalman_conf
 };
 
-const AltLpfConfig alt_lpf_config = {
-    .alpha = 0.49 //TODO tune (these numbers are from claude, redo them later)
+const AltLpfConfig baro_lpf_config = {
+    .alpha = 0.17, 
+    .alt_type = BAROMETER  
 };
 
+const AltLpfConfig tof_lpf_config = {
+    .alpha = 0.49, //TODO tune (this number from claude, redo them later)
+    .alt_type = TOF
+};
+
+
 const ImuLpfConfig imu_lpf_config = {
-    .accel_alpha = 0.66,
-    .gyro_alpha = 0.79 //TODO tune
+    .accel_alpha = 0.61,
+    .gyro_alpha = 0.13
+};
+
+const GpsLpfConfig gps_lpf_config = {
+    .config = &kalman_conf,
+    .base_alpha = 0.86,    // TODO: tune
+    .sats_min = 4,         // minimum for a 3D position
+    .sats_full = 10,       // tune
+    .sats_floor = 0.25     // tune
+};
+
+// TODO: update ASAP
+const MagnLpfConfig magn_lpf_config = {
+    .alpha = 0
+};
+
+const system_characteristics prop_config = {
+    .c = 0, 
+    .kt =0, 
+    .ktheta = 0, 
+    .m = 0
+};
+
+const system_characteristics thrust_scaling_config = {
+    .c = 0, 
+    .kt =0, 
+    .ktheta = 0, 
+    .m = 0
+};
+
+const TvcSteeringConfig tvc_config = {
+    .y_angle = 0, 
+    .y_servo = 0, 
+    .z_angle=0, 
+    .z_servo=0
 };

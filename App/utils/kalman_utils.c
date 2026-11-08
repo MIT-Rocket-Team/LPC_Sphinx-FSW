@@ -2,7 +2,7 @@
 #include "quaternion.h"
 // computation helpers
 
-void compute_TB(struct control_output* controller_output, double* TB_out) {
+void compute_TB(control_output* controller_output, double* TB_out) {
     // compute T_B, the thrust in the body frame
     double q_TVC[4] = {1.0, 0, controller_output->beta_y_rad / 2.0, controller_output->beta_z_rad / 2.0}; 
     quaternion_norm(q_TVC); 
@@ -20,7 +20,7 @@ void compute_TB(struct control_output* controller_output, double* TB_out) {
     TB_out[2] = T_B[2]; 
 }
 
-void compute_A_known(const double* q_k, struct control_output* controller_output, double mass, double* A_known) {
+void compute_A_known(const double* q_k, control_output* controller_output, double mass, double* A_known) {
     
     double Qq_k[3*3];  
     quaternion_Q(q_k, Qq_k);
