@@ -5,6 +5,7 @@
 
 #include "bmp5_drv.h"
 #include "vl53l1x_drv.h"
+#include "mmc5983ma_drv.h"
 void stm_main(void) {
     // highest-level platform runtime context, providing bindings for everything we need
     PlatformRuntime stm_runtime = {0}; 
@@ -24,6 +25,12 @@ void stm_main(void) {
             .baro_init = bmp5_config,
             .baro_read = bmp5_read_altitude, 
             
+            .tof_init = tof_config,
+            .tof_read = tof_read_altitude, 
+
+            .magn_init = mag_config, 
+            .magn_read = mag_read_field,
+
             .tof_init = tof_config,
             .tof_read = tof_read_altitude
         }; 

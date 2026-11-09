@@ -56,7 +56,7 @@ typedef struct {
 
 // MAGNETOMETER
 typedef struct {
-    int16_t magn_mg[3];  // body frame, milli-gauss
+    double magn_mg[3];  // body frame, milli-gauss
     double magn_filtered_mg[3]; // after LPF
     bool available;
 } MagnReadings;

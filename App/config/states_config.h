@@ -7,6 +7,7 @@
 #include "read_gps.h"
 #include "read_magn.h"
 #include "alg_generic_pid_update.h"
+#include "update_all_controllers.h"
 #include "config.h"
 #include "ekf_update_gps.h"
 #include "sphinx_data.h"
@@ -18,7 +19,6 @@
 #include "prop_steering.h"
 #include "tvc_steering.h"
 #include "thrust_scaling.h"
-
 
 typedef enum FlightStates {
     // PREFLIGHT STATES
@@ -63,22 +63,6 @@ extern State startup_state;
 void state_setup(PlatformRuntime *runtime);
 State* state_check_for_transitions(PlatformRuntime *runtime, State *curState);
 
-// // Dynamic PID States (Allocated in RAM by states_config.c)
-// extern PID_state state_pid_alt;
-// extern PID_state state_pid_y_pos;
-// extern PID_state state_pid_z_pos;
-// extern PID_state state_pid_y_tilt;
-// extern PID_state state_pid_z_tilt;
-// extern PID_state state_pid_roll;
-
-// // Parameter Wiring (Allocated in RAM by states_config.c)
-// extern PID_params alt_params;
-// extern PID_params y_pos_params;
-// extern PID_params z_pos_params;
-// extern PID_params y_tilt_params;
-// extern PID_params z_tilt_params;
-// extern PID_params roll_params;
-
 // System Algorithm Instances
 extern Algorithm alg_altim_read;
 extern Algorithm alg_kalman_accel;
@@ -87,7 +71,11 @@ extern Algorithm alg_kalman_magn;
 extern Algorithm ekf_predict;
 
 extern Algorithm alg_kinematics;
-extern Algorithm alg_pid_alt;
+extern Algorithm alg_pid_alt_ascent;
+extern Algorithm alg_pid_alt_hover;
+extern Algorithm alg_pid_alt_primary_descent;
+extern Algorithm alg_pid_alt_terminal_descent;
+extern Algorithm alg_pid_alt_landing;
 extern Algorithm alg_pid_y_pos;
 extern Algorithm alg_pid_z_pos;
 extern Algorithm alg_pid_y_tilt;
@@ -95,5 +83,71 @@ extern Algorithm alg_pid_z_tilt;
 extern Algorithm alg_pid_roll;
 extern Algorithm alg_update_controllers;
 
+
+// Calibrate
+extern Algorithm alg_calibrate_imu;
+extern Algorithm alg_calibrate_magn;
+extern Algorithm alg_calibrate_baro;
+extern Algorithm alg_calibrate_tof;
+
+extern Algorithm alg_read_tof;
+extern Algorithm alg_read_baro;
+extern Algorithm alg_read_imu;
+extern Algorithm alg_read_gps;
+extern Algorithm alg_read_magn;
+
+extern Algorithm alg_ekf_update_accel;
+extern Algorithm alg_ekf_update_gps;
+extern Algorithm alg_ekf_update_magn;
+extern Algorithm alg_ekf_update_baro;
+extern Algorithm alg_ekf_update_tof;
+extern Algorithm alg_ekf_predict;
+
+extern Algorithm alg_prop_steering;
+extern Algorithm alg_tvc_steering;
+extern Algorithm alg_tvc_moment_to_beta;
+extern Algorithm alg_thrust_scaling;
+
+extern Algorithm alg_propellor_one;
+extern Algorithm alg_propellor_two;
+
+extern Algorithm altitude_control_ascent;
+
+//structs
+extern ImuCalibrate imu_biases;
+extern MagnCalibrate magn_biases;
+extern AltCalibrate baro_biases;
+extern AltCalibrate tof_biases;
+
+extern kalman_state ekf_state;
+extern AltLpfState baro_lpf_state;
+extern AltLpfState tof_lpf_state;
+extern ImuLpfState imu_lpf_state;
+extern GpsLpfState gps_lpf_state;
+extern MagnLpfState magn_lpf_state;
+
+extern EkfPredictParams ekf_predict_params;
+extern AltReadParams baro_read_params;
+extern AltReadParams tof_read_params;
+extern ImuReadParams imu_read_params;
+extern MagnReadParams magn_read_params;
+
+//PID dynamic state instances
+extern PID_state state_pid_alt;
+extern PID_state state_pid_y_pos;
+extern PID_state state_pid_z_pos;
+extern PID_state state_pid_y_tilt;
+extern PID_state state_pid_z_tilt;
+extern PID_state state_pid_roll;
+
+//PID parameter wiring
+extern PID_params y_pos_params;
+extern PID_params z_pos_params;
+extern PID_params y_tilt_params;
+extern PID_params z_tilt_params;
+extern PID_params roll_params;
+extern PID_params alt_params;
+extern Kinematics_Params kinematics_params;
+extern PID_UpdateAll_Params pid_allupdate_params;
 
 #endif

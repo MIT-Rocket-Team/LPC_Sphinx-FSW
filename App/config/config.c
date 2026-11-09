@@ -1,7 +1,132 @@
 #include "config.h"
 #include "sphinx_data.h"
 
+//pid setup
+//dt for PID control
+const double controller_dt = 1.0/50.0;
 
+//alt configs
+//TODO: update values for each state
+const PID_config alt_ascent_config = {
+    .kP = 10,
+    .kI = .4494,
+    .kD = 25,
+    .tau = .1,
+    .tau_d = .0005,
+    .output_min = 7.848,
+    .output_max = 12.753,
+    .tilt_L = 0,
+    .dt = controller_dt,
+};
+
+const PID_config alt_hover_config = {
+    .kP = 10,
+    .kI = .4494,
+    .kD = 25,
+    .tau = .1,
+    .tau_d = .0005,
+    .output_min = 7.848,
+    .output_max = 12.753,
+    .tilt_L = 0,
+    .dt = controller_dt,
+};
+
+const PID_config alt_primary_descent_config = {
+    .kP = 10,
+    .kI = .4494,
+    .kD = 25,
+    .tau = .1,
+    .tau_d = .0005,
+    .output_min = 7.848,
+    .output_max = 12.753,
+    .tilt_L = 0,
+    .dt = controller_dt,
+};
+
+const PID_config alt_terminal_descent_config = {
+    .kP = 10,
+    .kI = .4494,
+    .kD = 25,
+    .tau = .1,
+    .tau_d = .0005,
+    .output_min = 7.848,
+    .output_max = 12.753,
+    .tilt_L = 0,
+    .dt = controller_dt,
+};
+
+const PID_config alt_landing_config = {
+    .kP = 10,
+    .kI = .4494,
+    .kD = 25,
+    .tau = .1,
+    .tau_d = .0005,
+    .output_min = 7.848,
+    .output_max = 12.753,
+    .tilt_L = 0,
+    .dt = controller_dt,
+};
+
+const PID_config y_tilt_config = {
+    .kP = 0.7,
+    .kI = 0.5,
+    .kD = 0.2,
+    .tau = 0.1,
+    .tau_d = 0.0005,
+    .output_min = -0.1745,
+    .output_max = 0.1745,
+    .tilt_L = 0.107442,
+    .dt = controller_dt,
+};
+
+const PID_config z_tilt_config = {
+    .kP = -0.7,
+    .kI = -0.5,
+    .kD = -0.2,
+    .tau = 0.1,
+    .tau_d = 0.0005,
+    .output_min = -0.1745,
+    .output_max = 0.1745,
+    .tilt_L = 0.107442,
+    .dt = controller_dt,
+};
+
+const PID_config roll_config = {
+    .kP = 0.00056,
+    .kI = 0.0056,
+    .kD = 0.056,
+    .tau = 0.1,
+    .tau_d = 0.0005,
+    .output_min = -0.00056,
+    .output_max = 0.00056,
+    .tilt_L = 0.0,
+    .dt = controller_dt,
+};
+
+//z and y pos set as 0 for first flight, change later.
+const PID_config y_pos_config = {
+    .kP = 0.0,
+    .kI = 0.0,
+    .kD = 0.0,
+    .tau = 0.1,
+    .tau_d = 0.0005,
+    .output_min = -.1745,
+    .output_max = .1745,
+    .tilt_L = 0.0,
+    .dt = controller_dt,
+};
+
+const PID_config z_pos_config = {
+    .kP = 0.0,
+    .kI = 0.0,
+    .kD = 0.0,
+    .tau = 0.1,
+    .tau_d = 0.0005,
+    .output_min = -.1745,
+    .output_max = 0.1745,
+    .tilt_L = 0.0,
+    .dt = controller_dt,
+};
 
 // const PID_config altitude_controller_configs = {
 //     .kP = 0,
@@ -135,4 +260,18 @@ const TvcSteeringConfig tvc_config = {
     .y_servo = 0, 
     .z_angle=0, 
     .z_servo=0
+};
+
+const system_characteristics prop_one_test_config = {
+    .c = 0, 
+    .kt =0, 
+    .ktheta = 0, 
+    .m = 0
+};
+
+const system_characteristics prop_two_test_config = {
+    .c = 1, 
+    .kt =0, 
+    .ktheta = 0, 
+    .m = 0
 };

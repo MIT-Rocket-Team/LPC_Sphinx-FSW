@@ -1,6 +1,15 @@
 build/
 build-host/
+
 STM32Make.make
 .stm32env
 .vscode/
+
+# local reference docs (datasheets etc.)
+MMC5983MA_RevA_4-3-19.pdf
+
+# macOS
 .DS_Store
+
+# python virtualenv
+.venv/
