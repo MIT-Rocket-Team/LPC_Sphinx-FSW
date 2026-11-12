@@ -13,7 +13,7 @@ void loop_host_state_machine(HostStateMachine* context) {
     
     // do the loop step for the current states (thread 0 since we don't have threads enabled here)
     // runs all the algs basically
-    if (context->cur_state != NULL) state_loop(context->runtime, 0, context->cur_state); 
+    if (context->cur_state != NULL) state_loop(context->runtime, THREAD_20HZ, context->cur_state); 
 
 
     // after state loop, check for transitions

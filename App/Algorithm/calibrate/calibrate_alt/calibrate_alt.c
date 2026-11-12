@@ -8,7 +8,7 @@ void alt_calibrate_init(Algorithm* alg, AltCalibrateParams* params, AltCalibrate
     alg->params = params;
     alg->context = context;
 
-    alg->thread_idx = 1; // TODO: thread idx may be changed (depends on this sensor's data rate)
+    alg->thread_idx = THREAD_30HZ; // TODO: thread idx may be changed (depends on this sensor's data rate)
 }
 
 void alt_calibrate_start(Algorithm *self, PlatformRuntime *runtime) {
@@ -32,6 +32,8 @@ void alt_calibrate_loop(Algorithm *self, PlatformRuntime *runtime) {
     }
     
     if (biases->num_packets > context->max_packets) runtime->request_transition(runtime->state_machine_ctx, &idle_state);
+
+    biases->num_packets++;
 
 }
 

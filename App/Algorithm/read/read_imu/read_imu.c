@@ -12,7 +12,7 @@ void imu_read_init(Algorithm* alg, const ImuReadParams* params, const ImuLpfConf
     alg->configs = config; 
     alg->params = params;
 
-    alg->thread_idx = 1; // TODO: thread idx may be changed (depends on this sensor's data rate)
+    alg->thread_idx = THREAD_30HZ; // TODO: thread idx may be changed (depends on this sensor's data rate)
 }
 
 void imu_read_start(Algorithm *self, PlatformRuntime *runtime) {}

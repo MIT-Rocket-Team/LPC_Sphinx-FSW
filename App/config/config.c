@@ -152,7 +152,6 @@ double Z_angle[SERVO_N] = {
 1,1,2,3,1,-8,-6,-4,3,7,-8,-7,-5,-2,4,10};
 
 // TODO: tune these values, these are copied from v1
-const double control_loop_dt = 0.020;  // 50 Hz control loop
 // IMU Constants
 const system_characteristics vehicle_chars = {
     .c = 1.12,
@@ -205,7 +204,7 @@ const KalmanMagnConfig kalman_magn_config = {
 const EkfPredictConfig ekf_predict_config = {
     .config = &kalman_conf,
     .chars = &vehicle_chars,
-    .dt = control_loop_dt   // thread_idx 1 period (33 ms, stm_main.c thread_30hz)
+    .dt = controller_dt   // THREAD_50HZ period (20 ms, stm_main.c thread_50hz)
 };
 
 const KalmanAltimConfig kalman_altim_config = {

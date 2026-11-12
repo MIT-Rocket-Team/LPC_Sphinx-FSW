@@ -48,6 +48,7 @@ typedef enum FlightStates {
 // PREFLIGHT STATES
 extern State idle_state; 
 extern State flight_state; 
+extern State hover; 
 extern State magn_calibration_state;
 extern State imu_calibration_state;
 extern State baro_calibration_state;

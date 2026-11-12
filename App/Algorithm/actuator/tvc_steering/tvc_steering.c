@@ -18,7 +18,7 @@ void tvc_steering_init(Algorithm *alg, const TvcSteeringConfig *config, control_
     alg->configs = config;
     alg->params = output;
 
-    alg->thread_idx = 1;
+    alg->thread_idx = THREAD_30HZ;
 }
 
 void tvc_steering_start(Algorithm *self, PlatformRuntime *runtime) {

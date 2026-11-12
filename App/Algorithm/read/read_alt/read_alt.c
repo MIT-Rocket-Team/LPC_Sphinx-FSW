@@ -17,7 +17,7 @@ void alt_read_init(Algorithm* alg, const AltReadParams* params, const AltLpfConf
     alg->context = state; 
     alg->params = params; 
     alg->configs = config;
-    alg->thread_idx = 1; // TODO: thread idx may be changed (depends on this sensor's data rate)
+    alg->thread_idx = THREAD_30HZ; // TODO: thread idx may be changed (depends on this sensor's data rate)
 }
 
 void alt_read_start(Algorithm *self, PlatformRuntime *runtime) {}
