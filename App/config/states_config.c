@@ -226,7 +226,7 @@ State idle_state = {
 
     },
     .algorithm_count = 0, 
-    .alg_enabled = 0xFF, 
+    .alg_enabled = 0xFFFF, 
     .state_id = STATE_IDLE
 };
 
@@ -239,7 +239,7 @@ State startup_state = {
         &alg_ekf_update_tof,
     },
     .algorithm_count = 5, 
-    .alg_enabled = 0xFF, 
+    .alg_enabled = 0xFFFF, 
     .state_id = STATE_STARTUP
 };
 
@@ -249,7 +249,7 @@ State imu_calibration_state = {
         &alg_read_imu
     },
     .algorithm_count = 2, 
-    .alg_enabled = 0xFF, 
+    .alg_enabled = 0xFFFF, 
     .state_id = STATE_IMU_CALIBRATION
 };
 
@@ -259,7 +259,7 @@ State magn_calibration_state = {
         &alg_read_magn,
     },
     .algorithm_count = 2, 
-    .alg_enabled = 0xFF, 
+    .alg_enabled = 0xFFFF, 
     .state_id = STATE_MAGN_CALIBRATION
 };
 
@@ -269,7 +269,7 @@ State baro_calibration_state = {
         &alg_read_baro,
     },
     .algorithm_count = 2, 
-    .alg_enabled = 0xFF, 
+    .alg_enabled = 0xFFFF, 
     .state_id = STATE_BARO_CALIBRATION
 };
 
@@ -279,7 +279,7 @@ State tof_calibration_state = {
         &alg_calibrate_tof,
     },
     .algorithm_count = 2, 
-    .alg_enabled = 0xFF, 
+    .alg_enabled = 0xFFFF, 
     .state_id = STATE_TOF_CALIBRATION
 };
 
@@ -293,7 +293,7 @@ State abort_state = {
         &alg_ekf_update_tof,
     },
     .algorithm_count = 5, 
-    .alg_enabled = 0xFF, 
+    .alg_enabled = 0xFFFF, 
     .state_id = STATE_ABORT
 };
 
@@ -306,7 +306,7 @@ State emergency_landing_state = {
         &alg_ekf_update_tof,
     },
     .algorithm_count = 5, 
-    .alg_enabled = 0xFF, 
+    .alg_enabled = 0xFFFF, 
     .state_id = STATE_EMERGENCY_LANDING
 };
 
@@ -350,7 +350,7 @@ State ascent = {
         &alg_update_controllers,
     },
     .algorithm_count = 18, 
-    .alg_enabled = 0xFF, 
+    .alg_enabled = 0xFFFF, 
     .state_id = STATE_ASCENT
 };
 
@@ -383,7 +383,7 @@ State hover = {
         &alg_thrust_scaling,
     }, 
     .algorithm_count=10,
-    .alg_enabled = 0xFF, 
+    .alg_enabled = 0xFFFF, 
     .state_id = STATE_HOVER
 };
 
@@ -416,7 +416,7 @@ State primary_descent = {
         &alg_thrust_scaling,
     }, 
     .algorithm_count=10,
-    .alg_enabled = 0xFF, 
+    .alg_enabled = 0xFFFF, 
     .state_id = STATE_PRIMARY_DESCENT
 };
 
@@ -449,7 +449,7 @@ State terminal_descent = {
         &alg_thrust_scaling,
     }, 
     .algorithm_count=10,
-    .alg_enabled = 0xFF, 
+    .alg_enabled = 0xFFFF, 
     .state_id = STATE_TERMINAL_DESCENT
 };
 
@@ -482,7 +482,7 @@ State landing = {
         &alg_thrust_scaling,
     }, 
     .algorithm_count=10,
-    .alg_enabled = 0xFF, 
+    .alg_enabled = 0xFFFF, 
     .state_id = STATE_LANDING
 };
 
@@ -498,7 +498,7 @@ State system_safe = {
 
     }, 
     .algorithm_count=6,
-    .alg_enabled = 0xFF, 
+    .alg_enabled = 0xFFFF, 
     .state_id = STATE_SYSTEM_SAFE
 };
 
@@ -531,7 +531,7 @@ State tvc_polarity_checkout = {
         &alg_thrust_scaling,
     }, 
     .algorithm_count=10,
-    .alg_enabled = 0xFF, 
+    .alg_enabled = 0xFFFF, 
     .state_id = STATE_TVC_POLARITY_CHECKOUT
 };
 
@@ -563,7 +563,7 @@ State propeller_one_test = {
         &alg_thrust_scaling,
     }, 
     .algorithm_count=10,
-    .alg_enabled = 0xFF, 
+    .alg_enabled = 0xFFFF, 
     .state_id = STATE_PROPELLER_ONE_TEST
 };
 
@@ -595,7 +595,7 @@ State propeller_two_test = {
         &alg_thrust_scaling,
     }, 
     .algorithm_count=10,
-    .alg_enabled = 0xFF, 
+    .alg_enabled = 0xFFFF, 
     .state_id = STATE_PROPELLER_TWO_TEST
 };
 
@@ -611,7 +611,7 @@ State nav_test = {
 
     }, 
     .algorithm_count=6,
-    .alg_enabled = 0xFF, 
+    .alg_enabled = 0xFFFF, 
     .state_id = STATE_NAV_TEST
 };
 

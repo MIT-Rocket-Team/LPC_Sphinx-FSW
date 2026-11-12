@@ -29,7 +29,7 @@ void state_start(PlatformRuntime *runtime, State *state) {
     }
 }
 
-void state_loop(PlatformRuntime *runtime, uint8_t thread_idx, State *state) {
+void state_loop(PlatformRuntime *runtime, ThreadIdx thread_idx, State *state) {
 
     for (size_t i = 0; i < state->algorithm_count; i++) {
         Algorithm *alg = state->algorithms[i];

@@ -53,5 +53,5 @@ void update_all_controllers_init(Algorithm *alg, PID_UpdateAll_Params* params) {
     alg->loop  = update_all_controllers_loop;
     alg->stop  = NULL;
     alg->params = params; 
-    alg->thread_idx = 1;
+    alg->thread_idx = THREAD_50HZ;
 }

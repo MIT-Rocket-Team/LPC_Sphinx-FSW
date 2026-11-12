@@ -9,7 +9,7 @@ void magn_read_init(Algorithm* alg, const MagnReadParams* params, const MagnLpfC
     alg->configs = config;
     alg->params  = params;
 
-    alg->thread_idx = 1; // TODO: thread idx may be changed (depends on this sensor's data rate)
+    alg->thread_idx = THREAD_30HZ; // TODO: thread idx may be changed (depends on this sensor's data rate)
 }
 
 void magn_read_start(Algorithm *self, PlatformRuntime *runtime) {}

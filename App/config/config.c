@@ -80,7 +80,7 @@ const KalmanMagnConfig kalman_magn_config = {
 const EkfPredictConfig ekf_predict_config = {
     .config = &kalman_conf,
     .chars = &vehicle_chars,
-    .dt = control_loop_dt   // thread_idx 1 period (33 ms, stm_main.c thread_30hz)
+    .dt = control_loop_dt   // THREAD_30HZ period (33 ms, stm_main.c thread_30hz)
 };
 
 const KalmanAltimConfig kalman_altim_config = {

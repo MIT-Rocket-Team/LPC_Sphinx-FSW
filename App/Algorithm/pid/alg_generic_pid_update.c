@@ -159,8 +159,9 @@ void kinematics_init(Algorithm *alg, Kinematics_Params* params) {
     if (!alg) return;
     alg->start = NULL;
     alg->loop  = kinematics_loop;
-    alg->params = params; 
     alg->stop  = NULL;
+    alg->params = params;
+    alg->thread_idx = THREAD_50HZ;
 }
 
 void generic_pid_update_init(Algorithm* alg, const PID_config* config, PID_state* state, PID_params *params) {
@@ -172,7 +173,7 @@ void generic_pid_update_init(Algorithm* alg, const PID_config* config, PID_state
     alg->context = state;  //state is our dynamic memory
     alg->configs = config;
     alg->params = params;
-    alg->thread_idx = 1;
+    alg->thread_idx = THREAD_50HZ;
 }
 
 void generic_pid_update_start(Algorithm *self, PlatformRuntime *runtime) {

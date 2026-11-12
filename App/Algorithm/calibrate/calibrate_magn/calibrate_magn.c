@@ -11,7 +11,7 @@ void magn_calibrate_init(Algorithm* alg, MagnCalibrateParams* params, MagnCalibr
     alg->params = params;
     alg->context = context;
 
-    alg->thread_idx = 1; // TODO: thread idx may be changed (depends on this sensor's data rate)
+    alg->thread_idx = THREAD_30HZ; // TODO: thread idx may be changed (depends on this sensor's data rate)
 }
 
 void magn_calibrate_start(Algorithm *self, PlatformRuntime *runtime) {
@@ -40,6 +40,8 @@ void magn_calibrate_loop(Algorithm *self, PlatformRuntime *runtime) {
     }
 
     if (biases->num_packets > context->max_packets) runtime->request_transition(runtime->state_machine_ctx, &idle_state);
+
+    biases->num_packets++;
 
 }
 

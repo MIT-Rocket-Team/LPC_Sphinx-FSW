@@ -8,7 +8,7 @@ void tvc_moment_to_beta_init(Algorithm *alg, control_output* output) {
     
     alg->params = output;
 
-    alg->thread_idx = 1;
+    alg->thread_idx = THREAD_30HZ;
 
     if (output != NULL && output != NULL) {
         output->tvc_y_deg = 0;

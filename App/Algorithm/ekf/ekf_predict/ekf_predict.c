@@ -14,7 +14,7 @@ void ekf_predict_init(Algorithm *alg, kalman_state *state, const EkfPredictConfi
     alg->context = state;
     alg->params = params;
 
-    alg->thread_idx = 1;
+    alg->thread_idx = THREAD_50HZ;
 }
 
 void ekf_predict_start(Algorithm *self, PlatformRuntime *runtime) {}

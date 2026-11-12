@@ -16,7 +16,7 @@ void gps_update_init(Algorithm *alg, kalman_state* state, const KalmanGpsConfig 
     alg->context = state;
     alg->params = readings;
 
-    alg->thread_idx = 1; // TODO: thread idx may be changed (depends on this sensor's data rate)
+    alg->thread_idx = THREAD_50HZ; 
 }
 
 void gps_update_start(Algorithm *self, PlatformRuntime *runtime) {}

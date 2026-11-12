@@ -12,7 +12,7 @@ void imu_calibrate_init(Algorithm* alg, ImuCalibrateParams* params, const ImuCal
     alg->params = params;
     alg->context = context;
 
-    alg->thread_idx = 1;
+    alg->thread_idx = THREAD_30HZ;
 }
 
 void imu_calibrate_start(Algorithm *self, PlatformRuntime *runtime) {
@@ -40,6 +40,9 @@ void imu_calibrate_loop(Algorithm *self, PlatformRuntime *runtime) {
 
     biases->num_packets = biases->num_packets + 1;
     if (biases->num_packets > configs->max_packets) runtime->request_transition(runtime->state_machine_ctx, &idle_state);
+
+    biases->num_packets++;
+
 }
 
 void imu_calibrate_stop(Algorithm *self, PlatformRuntime *runtime) {

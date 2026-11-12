@@ -19,7 +19,7 @@ typedef struct {
 
 typedef struct {
     StmStateMachine *ctx;
-    uint8_t thread_idx;
+    ThreadIdx thread_idx;
     uint32_t period_ms;
 } StmThreadConfig;
 
@@ -31,7 +31,7 @@ void stm_state_machine_request_transition(StmStateMachine *sm, State *next);
 State* stm_state_machine_get_state(StmStateMachine *sm); 
 
 // void stm_state_machine_master_loop(StmStateMachine *sm);
-// void stm_state_machine_worker_loop(StmStateMachine *sm, uint8_t thread_idx);
+// void stm_state_machine_worker_loop(StmStateMachine *sm, ThreadIdx thread_idx);
 void stm_state_machine_master_thread(void *argument);
 void stm_state_machine_thread(void *argument);
 

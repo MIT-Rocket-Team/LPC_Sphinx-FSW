@@ -11,7 +11,7 @@ void magn_update_init(Algorithm* alg, kalman_state* state, const KalmanMagnConfi
     alg->context = state;
     alg->params = magn_readings;
 
-    alg->thread_idx = 1; // TODO: thread idx may be changed (depends on this sensor's data rate)
+    alg->thread_idx = THREAD_50HZ; 
 }
 
 void magn_update_start(Algorithm *self, PlatformRuntime *runtime){} 
