@@ -60,11 +60,10 @@ void RadioTransmit(sensor_data_telemetry* packaged_data) {
     RF95_send(&radio_transmit, radio_transmit.LoRa_buff, RH_RF95_FIFO_SIZE); // Send the data over the radio
 }
 RadioRxStatus RadioReceive(sphinx_uplink *uplink_buf){
-    if (radio_receive.LoRa_buff == NULL || received_length == NULL) {
+    if (radio_receive.LoRa_buff == NULL) {
         return RADIO_RX_IO_ERROR;
     }
 
-    *received_length = 0;
     if (!RF95_Check_RxDone(&radio_receive)) {
         return RADIO_RX_EMPTY;
     }
@@ -90,7 +89,7 @@ RadioRxStatus RadioReceive(sphinx_uplink *uplink_buf){
         return RADIO_RX_IO_ERROR;
     }
 
-    *received_length = length;
+    memcpy(uplink_buf, radio_receive.LoRa_buff, sizeof(*uplink_buf));
     RF95_setModeRx_Continuous(&radio_receive);
     return RADIO_RX_OK;
 }
