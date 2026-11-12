@@ -5,7 +5,6 @@
 #include <stdint.h>
 #include <stddef.h>
 
-typedef struct SphinxIO SphinxIO;
 
 #include <sphinx_data.h>
 
@@ -14,11 +13,12 @@ typedef enum {
     RADIO_RX_EMPTY,
     RADIO_RX_CRC_ERROR,
     RADIO_RX_TOO_LARGE,
+    RADIO_RX_TOO_SMALL,
     RADIO_RX_IO_ERROR
 } RadioRxStatus;
 
 // all io declarations, struct of function pointers for the platform runtime to use
-struct SphinxIO {
+typedef struct {
     int8_t (*radio_init)(); // TODO: Match parametrs and run type to function in driver
     void (*radio_transmit)(sensor_data_telemetry* packaged_data); // TODO: Fix Error
     RadioRxStatus (*radio_receive)(sphinx_uplink *uplink_buf);
@@ -53,7 +53,7 @@ struct SphinxIO {
     int8_t (*sd_init)(); 
     int8_t (*sd_write)(char* str); 
     
-};
+} SphinxIO;
 
 void sphinx_io_init(SphinxIO *sphinx_io_inst); 
 

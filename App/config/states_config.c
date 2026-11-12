@@ -1,8 +1,12 @@
 #include "states_config.h"
+#include "sphinx_data.h"
 #include "read_alt.h"
 #include "read_imu.h"
 #include "read_gps.h"
 #include "read_magn.h"
+#include "alg_radio_receive.h"
+#include "alg_radio_send.h"
+#include "alg_health_check.h"
 #include "alg_generic_pid_update.h"
 #include "config.h"
 #include "ekf_update_gps.h"
@@ -18,6 +22,9 @@ Algorithm alg_read_baro;
 Algorithm alg_read_imu;
 Algorithm alg_read_gps;
 Algorithm alg_read_magn;
+Algorithm alg_altim_read;
+Algorithm alg_kalman_accel;
+Algorithm alg_kalman_gps;
 Algorithm alg_some_pid;
 Algorithm alg_baro_pid;
 Algorithm alg_tof_pid;
@@ -57,10 +64,8 @@ State idle_state = {
         &alg_kalman_accel,
         &alg_kalman_gps,
         &alg_board_health_check,
-        &alg_radio_send, 
-        &alg_radio_receive,
     },
-    .algorithm_count = 8,
+    .algorithm_count = 6,
     .alg_enabled = 0xFF,  
     .state_id = STATE_IDLE
 };
@@ -180,11 +185,19 @@ void state_setup(PlatformRuntime *runtime) {
     imu_lpf_state = (ImuLpfState){0};
     gps_lpf_state = (GpsLpfState){0};
     magn_lpf_state = (MagnLpfState){0};
+    imu_read_params = (ImuReadParams){
+        .readings = sphinx_data.imu_readings,
+        .biases = &imu_biases,
+    };
+    magn_read_params = (MagnReadParams){
+        .readings = sphinx_data.magn_readings,
+        .biases = &magn_biases,
+    };
     alt_read_init(&alg_read_tof, sphinx_data.tof_readings,  &tof_lpf_config, &tof_lpf_state);
     alt_read_init(&alg_read_baro, sphinx_data.baro_readings,  &baro_lpf_config, &baro_lpf_state);
-    imu_read_init(&alg_read_imu, sphinx_data.imu_readings, &imu_lpf_config, &imu_lpf_state);
+    imu_read_init(&alg_read_imu, &imu_read_params, &imu_lpf_config, &imu_lpf_state);
     gps_read_init(&alg_read_gps, sphinx_data.gps_readings, &gps_lpf_config, &gps_lpf_state);
-    magn_read_init(&alg_read_magn, sphinx_data.magn_readings, &magn_lpf_config, &magn_lpf_state);
+    magn_read_init(&alg_read_magn, &magn_read_params, &magn_lpf_config, &magn_lpf_state);
 
     // Init Kalman filter
     init_kalman_state(&ekf_state, sphinx_data.state_est);

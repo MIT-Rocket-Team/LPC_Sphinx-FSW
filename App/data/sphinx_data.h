@@ -4,9 +4,6 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <drivers.h>
-#include <state.h>
-#include <states_config.h>
-#include <platform_runtime.h>
 
 // Data on specific internal readings on how the board is functioning
 typedef struct {
@@ -95,7 +92,7 @@ extern SphinxData sphinx_data;
 
 
 // Telemetry readout
-typedef struct __attribute__((packed)) {
+typedef struct {
     // sensor data
     int16_t altitude_bmp;	// altitude_bmp = altitude (m) * 10
     int16_t altitude_tof;	// altitude_tof = altitude (mm)
@@ -131,7 +128,7 @@ typedef struct __attribute__((packed)) {
     // uint8_t count;
     uint16_t state;
 
-} sensor_data_telemetry;
+} __attribute__((packed)) sensor_data_telemetry;
 
 
 typedef enum {

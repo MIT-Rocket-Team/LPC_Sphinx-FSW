@@ -88,8 +88,15 @@ RadioRxStatus RadioReceive(sphinx_uplink *uplink_buf){
         RF95_setModeRx_Continuous(&radio_receive);
         return RADIO_RX_IO_ERROR;
     }
-
-    memcpy(uplink_buf, radio_receive.LoRa_buff, sizeof(*uplink_buf));
+    // Assuming data can only be received if its the size of sphinx_uplink (currently one byte). 
+    //If its greater than a byte, the rest of the data will be ignored for now
+    if(length == sizeof(*uplink_buf)) {
+        memcpy(uplink_buf, radio_receive.LoRa_buff, sizeof(*uplink_buf));
+    } else {
+        RF95_Clear_IRQ(&radio_receive);
+        RF95_setModeRx_Continuous(&radio_receive);
+        return RADIO_RX_TOO_SMALL;
+    }
     RF95_setModeRx_Continuous(&radio_receive);
     return RADIO_RX_OK;
 }

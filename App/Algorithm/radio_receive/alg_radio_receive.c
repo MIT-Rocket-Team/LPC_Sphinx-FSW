@@ -83,16 +83,14 @@ void radio_receive_loop(Algorithm *self, PlatformRuntime *runtime) {
         return;
     }
 
-    uint8_t *raw_command;
-    size_t received_length = 0;
-    RadioRxStatus status = runtime->io->radio_receive(
-        &raw_command, sizeof(raw_command), &received_length);
-    if (status != RADIO_RX_OK || received_length != sizeof(raw_command)) {
+    sphinx_uplink uplink;
+    RadioRxStatus status = runtime->io->radio_receive(&uplink);
+    if (status != RADIO_RX_OK) {
         return;
     }
 
     FlightCommands command;
-    if (!flight_command_decode(raw_command, &command)) {
+    if (!flight_command_decode((uint8_t)uplink.commands, &command)) {
         return;
     }
 
