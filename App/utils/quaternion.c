@@ -101,10 +101,14 @@ void quaternion_G(const double* q, double* G)
     mul(L, H, 0, G, 4, 4, 3);
 }
 
-// TODO: handle uninitialized case where q = (0, 0, 0, 0) which gets us NaN's?
 void quaternion_norm(double* q) {
-    double t = sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3]); 
-    q[0] /= t; 
+    double t = sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3]);
+    if (!(t > 1e-12)) {
+        // zero (or NaN) quaternion: fall back to identity instead of dividing by zero
+        q[0] = 1.0; q[1] = 0.0; q[2] = 0.0; q[3] = 0.0;
+        return;
+    }
+    q[0] /= t;
     q[1] /= t; 
     q[2] /= t; 
     q[3] /= t; 

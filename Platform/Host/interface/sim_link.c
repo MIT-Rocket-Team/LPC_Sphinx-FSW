@@ -105,60 +105,58 @@ bool sim_link_init(uint16_t port) {
 bool sim_link_recv_state(void) {
     if (sock == SIM_INVALID_SOCK) return false;
 
-    for (;;) {
-        SimToFcPacket pkt;
-        struct sockaddr_in from;
-        sim_socklen_t from_len = (sim_socklen_t)sizeof(from);
+    SimToFcPacket pkt;
+    struct sockaddr_in from;
+    sim_socklen_t from_len = (sim_socklen_t)sizeof(from);
 
-        int n = (int)recvfrom(sock, (char*)&pkt, (int)sizeof(pkt), 0,
-                              (struct sockaddr*)&from, &from_len);
+    int n = (int)recvfrom(sock, (char*)&pkt, (int)sizeof(pkt), 0,
+                            (struct sockaddr*)&from, &from_len);
 
-        if (n < 0) {
-            int err = sim_sock_errno();
+    if (n < 0) {
+        int err = sim_sock_errno();
 #if !defined(_WIN32)
-            if (err == EINTR) continue;
-            if (err == EWOULDBLOCK) err = SIM_ERR_TIMEDOUT;
+        if (err == EINTR) return true;
+        if (err == EWOULDBLOCK) err = SIM_ERR_TIMEDOUT;
 #endif
-            if (err == SIM_ERR_TIMEDOUT) {
-                printf("sim_link: waiting for simulator...\r\n");
-                fflush(stdout);
-                continue;
-            }
-            fprintf(stderr, "sim_link: recvfrom failed (%d)\r\n", err);
-            return false;
+        if (err == SIM_ERR_TIMEDOUT) {
+            printf("sim_link: waiting for simulator...\r\n");
+            fflush(stdout);
+            return true;
         }
+        fprintf(stderr, "sim_link: recvfrom failed (%d)\r\n", err);
+        return false;
+    }
 
-        // Size is the only check left on the wire, so a wrong-sized datagram is
-        // noise on the port -- drop it, do not hand it to the algorithms.
-        if (n != (int)sizeof(pkt)) {
-            fprintf(stderr, "sim_link: dropping %d byte datagram (expected %d) "
-                            "-- resync sim_link_protocol.h between the two repos?\r\n",
-                    n, (int)sizeof(pkt));
-            continue;
-        }
-
-        sim_addr     = from;
-        sim_addr_len = from_len;
-
-        if (!connected) {
-            connected = true;
-            printf("sim_link: simulator connected (t=%.3fs)\r\n", pkt.sim_time_s);
-        }
-
-        last_state = pkt;
-
-        // Start each tick's reply from zero so stale fields never go out.
-        memset(&out_command, 0, sizeof(out_command));
-
-        if (pkt.sim_flags & SIM_FLAG_SHUTDOWN) {
-            printf("sim_link: simulator requested shutdown at t=%.3fs\r\n",
-                   pkt.sim_time_s);
-            sim_link_send_command();   // courtesy ack so the sim is not left blocking
-            return false;
-        }
-
+    // Size is the only check left on the wire, so a wrong-sized datagram is
+    // noise on the port -- drop it, do not hand it to the algorithms.
+    if (n != (int)sizeof(pkt)) {
+        fprintf(stderr, "sim_link: dropping %d byte datagram (expected %d) "
+                        "-- resync sim_link_protocol.h between the two repos?\r\n",
+                n, (int)sizeof(pkt));
         return true;
     }
+
+    sim_addr     = from;
+    sim_addr_len = from_len;
+
+    if (!connected) {
+        connected = true;
+        printf("sim_link: simulator connected (t=%.3fs)\r\n", pkt.sim_time_s);
+    }
+
+    last_state = pkt;
+
+    // Start each tick's reply from zero so stale fields never go out.
+    memset(&out_command, 0, sizeof(out_command));
+
+    if (pkt.sim_flags & SIM_FLAG_SHUTDOWN) {
+        printf("sim_link: simulator requested shutdown at t=%.3fs\r\n",
+                pkt.sim_time_s);
+        sim_link_send_command();   // courtesy ack so the sim is not left blocking
+        return false;
+    }
+
+    return true;
 }
 
 bool sim_link_send_command(void) {

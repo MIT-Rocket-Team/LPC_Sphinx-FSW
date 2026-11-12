@@ -4,6 +4,12 @@
 #include <stdbool.h>
 #include "algorithm.h"
 #include "sphinx_data.h"
+#include "platform_runtime.h"
+#include "sphinx_io.h"
+#include "lpf.h"
+#include "declareFunctions.h"
+#include "quaternion.h"
+#include <math.h>
 
 typedef struct {
     double alpha;
@@ -15,11 +21,11 @@ typedef struct {
 } MagnLpfState;
 
 typedef struct {
-    MagnReadings* readings;
-    MagnCalibrate* biases;
+    MagnReadings* readings;        // written: raw + filtered field
+    const MagnCalibrate* biases;   // read-only here; written by calibrate_magn
 } MagnReadParams;
 
-void magn_read_init(Algorithm* alg, MagnReadParams* params, const MagnLpfConfig* config, MagnLpfState* state);
+void magn_read_init(Algorithm* alg, const MagnReadParams* params, const MagnLpfConfig* config, MagnLpfState* state);
 
 void magn_read_start(Algorithm *self, PlatformRuntime *runtime);
 void magn_read_loop(Algorithm *self, PlatformRuntime *runtime);

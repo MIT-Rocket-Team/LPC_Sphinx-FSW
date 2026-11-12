@@ -1,5 +1,7 @@
 #include "ekf_update_magn.h"
-#include "kalman_utils.h"
+#include <math.h>
+#include <string.h>
+
 
 void magn_update_init(Algorithm* alg, kalman_state* state, const KalmanMagnConfig* magn_config, MagnReadings* magn_readings){
     alg->start = magn_update_start; 
@@ -10,7 +12,7 @@ void magn_update_init(Algorithm* alg, kalman_state* state, const KalmanMagnConfi
     alg->context = state;
     alg->params = magn_readings;
 
-    alg->thread_idx = 1; 
+    alg->thread_idx = THREAD_50HZ; 
 }
 
 void magn_update_start(Algorithm *self, PlatformRuntime *runtime){} 
@@ -21,7 +23,7 @@ void magn_update_loop(Algorithm* self, PlatformRuntime* runtime) {
     kalman_config* config = (kalman_config*)magn_config->config;
     double* r_N = (double*)magn_config->r_N;
     MagnReadings* magn_readings = (MagnReadings*)self->params;
-    int16_t* magn_new = magn_readings->magn_mg;
+    double* magn_new = magn_readings->magn_filtered_mg;
     kalman_state* state = (kalman_state*)self->context;
 
     // make sure only reading once
@@ -107,7 +109,11 @@ void magn_update_loop(Algorithm* self, PlatformRuntime* runtime) {
     double Lq[4*4]; 
     quaternion_L(q_k, Lq);
 
-    double phi_transformed[4*1] = {sqrt(1 - (phi[0] * phi[0] + phi[1] * phi[1] + phi[2] * phi[2])), phi[0], phi[1], phi[2]}; 
+    // clamp so the sqrt never sees a negative (|phi| > 1 on a large correction),
+    // then normalize so the correction quaternion stays unit length
+    double phi_sq = phi[0] * phi[0] + phi[1] * phi[1] + phi[2] * phi[2];
+    double phi_transformed[4*1] = {sqrt(fmax(0.0, 1.0 - phi_sq)), phi[0], phi[1], phi[2]};
+    quaternion_norm(phi_transformed);
 
     double q_new[4*1]; 
     mul(Lq, phi_transformed, 0, q_new, 4, 4, 1); 
@@ -158,4 +164,4 @@ void magn_update_loop(Algorithm* self, PlatformRuntime* runtime) {
 
     memcpy(state->covariance, P_new, sizeof(state->covariance)); 
 }
-void magn_update_stop(Algorithm *self, PlatformRuntime *runtime){}
+void magn_update_stop(Algorithm *self, PlatformRuntime *runtime) {}

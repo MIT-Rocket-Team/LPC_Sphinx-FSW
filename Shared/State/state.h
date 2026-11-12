@@ -6,7 +6,7 @@
 #include <stdbool.h>
 #include "algorithm.h"
 
-#define MAX_ALGORITHMS 16
+#define MAX_ALGORITHMS 32
 
 typedef enum {
     STATE_IDLE,
@@ -64,7 +64,7 @@ static bool state_is_bad(FlightStates state) {
 typedef struct {
     Algorithm *algorithms[MAX_ALGORITHMS];
     size_t algorithm_count;
-    uint16_t alg_enabled;  // bitfield of algorithm enables (based on MAX_ALGORITHMS)
+    uint32_t alg_enabled;  // bitfield of algorithm enables (based on MAX_ALGORITHMS)
     uint16_t state_id; 
 } State;
 
@@ -75,7 +75,7 @@ bool state_alg_get_enabled(State* state, uint8_t idx);
 
 // state lifecycle
 void state_start(PlatformRuntime *runtime, State *state);
-void state_loop(PlatformRuntime *runtime, uint8_t thread_idx, State *state);
+void state_loop(PlatformRuntime *runtime, ThreadIdx thread_idx, State *state);
 void state_stop(PlatformRuntime *runtime, State *state);
 
 // state helpers
