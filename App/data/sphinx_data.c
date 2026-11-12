@@ -1,8 +1,5 @@
 #include "sphinx_data.h"
 
-FC_Health fc_health = {0};
-AltimeterReadings baro_readings = {0}; 
-AltimeterReadings tof_readings = {0};
 
 // identity quaternion (qw = 1) so attitude math is valid before the first update
 // TODO: UPDATE VALUES
@@ -12,6 +9,7 @@ VehicleState state_ref = { .qw = 1.0 };
 control_output controller_output = {0};
 
 // sensor readings
+FC_Health fc_health = {0};
 ImuReadings imu_readings = {0};
 GpsReadings gps_readings = {0};
 MagnReadings magn_readings = {0};

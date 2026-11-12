@@ -1,6 +1,7 @@
 #include "stm_state_machine.h"
 #include "FreeRTOS.h"
 #include "task.h"
+#include "states_transitions.h"
 
 void stm_state_machine_init(StmStateMachine *sm) {
     if (sm == NULL) {

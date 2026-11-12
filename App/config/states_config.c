@@ -161,10 +161,11 @@ Kinematics_Params kinematics_params = {
 State idle_state = {
     // ONLY READ ON IDLE STATE
     .algorithms = {
-        // TODO: add radio algs
+        &alg_radio_receive, 
 
+        &alg_radio_send
     },
-    .algorithm_count = 0, 
+    .algorithm_count = 2, 
     .alg_enabled = 0xFFFFFFFF, 
     .state_id = STATE_IDLE
 };
@@ -531,27 +532,27 @@ bool state_transition_allowed(FlightStates current, FlightStates next) {
     switch (current) {
         case STATE_IDLE:
             return next == STATE_IMU_CALIBRATION ||
-                   next == STATE_MAG_CALIBRATION ||
+                   next == STATE_MAGN_CALIBRATION ||
                    next == STATE_TOF_CALIBRATION ||
                    next == STATE_BARO_CALIBRATION ||
                    next == STATE_TVC_POLARITY_CHECKOUT ||
-                   next == STATE_TVC_SERVO_ONE_TEST ||
-                   next == STATE_TVC_SERVO_TWO_TEST ||
+                //    next == STATE_TVC_SERVO_ONE_TEST ||
+                //    next == STATE_TVC_SERVO_TWO_TEST ||
                    next == STATE_PROPELLER_ONE_TEST ||
                    next == STATE_PROPELLER_TWO_TEST ||
                    next == STATE_NAV_TEST ||
                    next == STATE_STARTUP;
         case STATE_IMU_CALIBRATION:
-            return next == STATE_MAG_CALIBRATION || next == STATE_IDLE;
-        case STATE_MAG_CALIBRATION:
+            return next == STATE_MAGN_CALIBRATION || next == STATE_IDLE;
+        case STATE_MAGN_CALIBRATION:
             return next == STATE_TOF_CALIBRATION || next == STATE_IDLE;
         case STATE_TOF_CALIBRATION:
             return next == STATE_BARO_CALIBRATION || next == STATE_IDLE;
         case STATE_BARO_CALIBRATION:
             return next == STATE_STARTUP || next == STATE_IDLE;
         case STATE_TVC_POLARITY_CHECKOUT:
-        case STATE_TVC_SERVO_ONE_TEST:
-        case STATE_TVC_SERVO_TWO_TEST:
+        // case STATE_TVC_SERVO_ONE_TEST:
+        // case STATE_TVC_SERVO_TWO_TEST:
         case STATE_PROPELLER_ONE_TEST:
         case STATE_PROPELLER_TWO_TEST:
         case STATE_NAV_TEST:
@@ -567,8 +568,8 @@ bool state_transition_allowed(FlightStates current, FlightStates next) {
         case STATE_TERMINAL_DESCENT:
             return next == STATE_LANDING || next == STATE_ABORT || next == STATE_EMERGENCY_LANDING;
         case STATE_LANDING:
-            return next == STATE_SYSTEM_SAFING || next == STATE_ABORT || next == STATE_EMERGENCY_LANDING;
-        case STATE_SYSTEM_SAFING:
+            return next == STATE_SYSTEM_SAFE || next == STATE_ABORT || next == STATE_EMERGENCY_LANDING;
+        case STATE_SYSTEM_SAFE:
             return next == STATE_ABORT || next == STATE_EMERGENCY_LANDING;
         case STATE_ABORT:
             return false;

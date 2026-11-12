@@ -9,22 +9,22 @@ static State *flight_command_state(FlightCommands command) {
     switch (command) {
         case SET_IDLE: return &idle_state;
         case CALIBRATE_IMU: return &imu_calibration_state;
-        case CALIBRATE_MAGN: return &mag_calibration_state;
+        case CALIBRATE_MAGN: return &magn_calibration_state;
         case CALIBRATE_TOF: return &tof_calibration_state;
         case CALIBRATE_BARO: return &baro_calibration_state;
-        case CHECKOUT_TVC_POLARITY: return &tvc_polarity_checkout_state;
-        case TEST_TVC_SERVO_ONE: return &tvc_servo_one_test_state;
-        case TEST_TVC_SERVO_TWO: return &tvc_servo_two_test_state;
-        case TEST_PROPELLER_ONE: return &propeller_one_test_state;
-        case TEST_PROPELLER_TWO: return &propeller_two_test_state;
-        case TEST_NAV: return &nav_test_state;
+        case CHECKOUT_TVC_POLARITY: return &tvc_polarity_checkout;
+        // case TEST_TVC_SERVO_ONE: return &tvc_servo_one_test_state;
+        // case TEST_TVC_SERVO_TWO: return &tvc_servo_two_test_state;
+        case TEST_PROPELLER_ONE: return &propeller_one_test;
+        case TEST_PROPELLER_TWO: return &propeller_two_test;
+        case TEST_NAV: return &nav_test;
         case STARTUP: return &startup_state;
-        case ASCEND: return &ascent_state;
-        case HOVER: return &hover_state;
-        case DO_PRIMARY_DESCENT: return &primary_descent_state;
-        case DO_TERMINAL_DESCENT: return &terminal_descent_state;
-        case LAND: return &landing_state;
-        case DO_SYSTEM_SAFE: return &system_safing_state;
+        case ASCEND: return &ascent;
+        case HOVER: return &hover;
+        case DO_PRIMARY_DESCENT: return &primary_descent;
+        case DO_TERMINAL_DESCENT: return &terminal_descent;
+        case LAND: return &landing;
+        case DO_SYSTEM_SAFE: return &system_safe;
         case ABORT: return &abort_state;
         case DO_EMERGENCY_LANDING: return &emergency_landing_state;
         default: return NULL;
@@ -71,7 +71,7 @@ void radio_receive_init(Algorithm* alg) {
     // no context, no params 
     alg->context = NULL; 
     alg->params = NULL; 
-    alg->thread_idx = 1; 
+    alg->thread_idx = THREAD_RADIO_RECV; 
 }
 
 void radio_receive_start(Algorithm *self, PlatformRuntime *runtime) {}

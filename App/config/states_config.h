@@ -20,7 +20,7 @@
 #include "tvc_steering.h"
 #include "thrust_scaling.h"
 
-typedef enum FlightStates {
+typedef enum {
     // PREFLIGHT STATES
     STATE_IDLE, 
     STATE_IMU_CALIBRATION,
@@ -43,16 +43,60 @@ typedef enum FlightStates {
     STATE_PROPELLER_ONE_TEST,
     STATE_PROPELLER_TWO_TEST,
     STATE_NAV_TEST,
-}; 
+} FlightStates; 
+
+
+static bool state_is_calibration(FlightStates state) {
+    return state == STATE_IMU_CALIBRATION ||
+           state == STATE_MAGN_CALIBRATION ||
+           state == STATE_TOF_CALIBRATION ||
+           state == STATE_BARO_CALIBRATION;
+}
+
+static bool state_is_checkpoint(FlightStates state) {
+    return state == STATE_TVC_POLARITY_CHECKOUT ||
+        //    state == STATE_TVC_SERVO_ONE_TEST ||
+        //    state == STATE_TVC_SERVO_TWO_TEST ||
+           state == STATE_PROPELLER_ONE_TEST ||
+           state == STATE_PROPELLER_TWO_TEST ||
+           state == STATE_NAV_TEST;
+}
+
+static bool state_is_flight(FlightStates state) {
+    return state == STATE_STARTUP ||
+           state == STATE_ASCENT ||
+           state == STATE_HOVER ||
+           state == STATE_PRIMARY_DESCENT ||
+           state == STATE_TERMINAL_DESCENT ||
+           state == STATE_LANDING ||
+           state == STATE_SYSTEM_SAFE;
+}
+
+static bool state_is_bad(FlightStates state) {
+    return state == STATE_ABORT || state == STATE_EMERGENCY_LANDING;
+}
 
 // PREFLIGHT STATES
 extern State idle_state; 
-extern State flight_state; 
-extern State hover; 
 extern State magn_calibration_state;
 extern State imu_calibration_state;
 extern State baro_calibration_state;
 extern State tof_calibration_state;
+
+// FLIGHT STATES
+extern State flight_state;
+extern State ascent; 
+extern State hover; 
+extern State primary_descent;
+extern State terminal_descent;
+extern State landing;
+extern State system_safe; 
+
+// CHECKOUT STATES
+extern State tvc_polarity_checkout; 
+extern State propeller_one_test; 
+extern State propeller_two_test; 
+extern State nav_test; 
 
 // OFF NOMINAL STATES
 extern State abort_state;
@@ -63,6 +107,7 @@ extern State startup_state;
 
 void state_setup(PlatformRuntime *runtime);
 State* state_check_for_transitions(PlatformRuntime *runtime, State *curState);
+bool state_transition_allowed(FlightStates current, FlightStates next);
 
 // System Algorithm Instances
 extern Algorithm alg_altim_read;

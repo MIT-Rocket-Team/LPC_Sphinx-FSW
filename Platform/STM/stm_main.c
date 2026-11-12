@@ -6,9 +6,11 @@
 #include <bmp5_drv.h>
 #include <vl53l1x_drv.h>
 
+
 #include "FreeRTOS.h"
 #include "task.h"
 
+#include "stm32core.h"
 #include "rfm95w_drv.h"
 #include "bmp5_drv.h"
 #include "vl53l1x_drv.h"
@@ -64,6 +66,8 @@ static StmStateMachine stm_sm;
 #endif
 
 // worker thread configs (thread_idx must match Algorithm.thread_idx)
+static StmThreadConfig thread_radio_recv  = { .ctx = &stm_sm, .thread_idx = THREAD_RADIO_RECV,  .period_ms = 100 };
+static StmThreadConfig thread_radio_send  = { .ctx = &stm_sm, .thread_idx = THREAD_RADIO_SEND,  .period_ms = 100 };
 static StmThreadConfig thread_20hz  = { .ctx = &stm_sm, .thread_idx = THREAD_20HZ,  .period_ms = 50 };
 static StmThreadConfig thread_30hz  = { .ctx = &stm_sm, .thread_idx = THREAD_30HZ,  .period_ms = 33 };
 static StmThreadConfig thread_50hz  = { .ctx = &stm_sm, .thread_idx = THREAD_50HZ,  .period_ms = 20 };
@@ -93,6 +97,10 @@ static StmThreadConfig thread_100hz = { .ctx = &stm_sm, .thread_idx = THREAD_100
 // CubeMX defaultTask (osPriorityNormal) so it can't starve the control loops.
 STM_THREAD(sm_init,    INIT_STACK_BYTES,   osPriorityAboveNormal);
 STM_THREAD(sm_master,  MASTER_STACK_BYTES, osPriorityAboveNormal1);
+
+STM_THREAD(sm_radio_send,  WORKER_STACK_BYTES, osPriorityAboveNormal1);
+STM_THREAD(sm_radio_recv,  WORKER_STACK_BYTES, osPriorityAboveNormal1);
+
 STM_THREAD(sm_w20hz,   WORKER_STACK_BYTES, osPriorityAboveNormal1);
 STM_THREAD(sm_w30hz,   WORKER_STACK_BYTES, osPriorityAboveNormal2);
 STM_THREAD(sm_w50hz,   WORKER_STACK_BYTES, osPriorityAboveNormal3);
@@ -122,6 +130,10 @@ static void stm_init_thread(void *argument) {
     osThreadNew(stm_state_machine_master_thread, &stm_sm, &sm_master_attr);
 
     // workers
+    osThreadNew(stm_state_machine_thread, &thread_radio_send,  &sm_radio_send_attr);
+    osThreadNew(stm_state_machine_thread, &thread_radio_recv,  &sm_radio_recv_attr);
+
+
     osThreadNew(stm_state_machine_thread, &thread_20hz,  &sm_w20hz_attr);
     osThreadNew(stm_state_machine_thread, &thread_30hz,  &sm_w30hz_attr);
     osThreadNew(stm_state_machine_thread, &thread_50hz,  &sm_w50hz_attr);

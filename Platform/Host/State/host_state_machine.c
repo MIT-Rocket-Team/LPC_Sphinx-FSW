@@ -1,4 +1,5 @@
 #include "host_state_machine.h"
+#include "states_transitions.h"
 #include <stdio.h>
 
 void loop_host_state_machine(HostStateMachine* context) {

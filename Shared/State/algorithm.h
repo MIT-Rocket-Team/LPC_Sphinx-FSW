@@ -10,6 +10,8 @@ typedef enum {
     THREAD_30HZ  = 1, // 33 ms period
     THREAD_50HZ  = 2, // 20 ms period
     THREAD_100HZ = 3, // 10 ms period
+    THREAD_RADIO_SEND = 4, // 100ms period
+    THREAD_RADIO_RECV = 5, // 100ms period
     THREAD_COUNT
 } ThreadIdx;
 
