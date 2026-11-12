@@ -101,8 +101,11 @@ void alt_update_loop(Algorithm *self, PlatformRuntime *runtime) {
     quaternion_L(q_k, Lq);
 
 
+    // clamp so the sqrt never sees a negative (|phi| > 1 on a large correction),
+    // then normalize so the correction quaternion stays unit length
     double phi_sq = phi[0] * phi[0] + phi[1] * phi[1] + phi[2] * phi[2];
-    double phi_transformed[4*1] = {sqrt(fmax(0.0, 1 - phi_sq)), phi[0], phi[1], phi[2]};
+    double phi_transformed[4*1] = {sqrt(fmax(0.0, 1.0 - phi_sq)), phi[0], phi[1], phi[2]};
+    quaternion_norm(phi_transformed);
 
     double q_new[4*1]; 
     mul(Lq, phi_transformed, 0, q_new, 4, 4, 1); 
