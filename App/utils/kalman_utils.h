@@ -24,7 +24,11 @@ void compute_TB(control_output* controller_output, double* TB_out);
 void compute_A_known(const double* q_k, control_output* controller_output, double mass, double* A_known);
 
 
+// d[Q(q)^T v]/d(attitude error): inertial -> body
 void compute_attitude_jacobian(const double* q, const double* v, double* jacobian);
+
+// d[Q(q) v]/d(attitude error): body -> inertial
+void compute_rotation_jacobian(const double* q, const double* v, double* jacobian);
 
 // TODO: check this: written by gemini :P
 // Helper to assemble the 9x9 Jacobian A matrix
