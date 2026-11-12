@@ -8,6 +8,7 @@
 
 #include "bmp5_drv.h"
 #include "vl53l1x_drv.h"
+#include "mmc5983ma_drv.h"
 
 // Everything the RTOS threads reference must outlive stm_main(): main()'s stack
 // is reclaimed once osKernelStart() runs (the port resets MSP), so these are static.
@@ -29,6 +30,12 @@ static StmStateMachine stm_sm;
 
         .tof_init = tof_config,
         .tof_read = tof_read_altitude,
+        
+        .magn_init = mag_config, 
+        .magn_read = mag_read_field,
+
+        .tof_init = tof_config,
+        .tof_read = tof_read_altitude
     };
 #endif
 

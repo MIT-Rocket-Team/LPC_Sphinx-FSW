@@ -1,10 +1,10 @@
 #ifndef UPDATE_ALL_CONTROLLERS_H
 #define UPDATE_ALL_CONTROLLERS_H
 
-#include "states_config.h"
+#include "state.h"
 #include "sphinx_data.h"
 #include "config.h"
-
+#include <stdio.h>
 
 
 typedef struct {

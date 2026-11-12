@@ -1,8 +1,4 @@
 #include "update_all_controllers.h"
-#include "states_config.h"
-#include "sphinx_data.h"
-#include "config.h"
-#include <stdio.h>
 
 // // Extern references to computed PID outputs
 // extern PID_state state_pid_alt;
@@ -11,14 +7,14 @@
 // extern PID_state state_pid_roll;
 
 // External function prototype for hardware output computation
-extern void compute_control_output(
-    struct system_characteristics* chars,
-    struct control_output* output,
-    double beta_y_rad,
-    double beta_z_rad,
-    double thrust,
-    double moment
-);
+// extern void compute_control_output(
+//     struct system_characteristics* chars,
+//     struct control_output* output,
+//     double beta_y_rad,
+//     double beta_z_rad,
+//     double thrust,
+//     double moment
+// );
 
 void update_all_controllers_loop(Algorithm *self, PlatformRuntime *runtime) {
     PID_UpdateAll_Params *params = (PID_UpdateAll_Params*) self->params; 
