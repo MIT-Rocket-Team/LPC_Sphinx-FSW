@@ -71,6 +71,8 @@ typedef struct {
 
 typedef struct {
     PID_state* state_pid_alt;
+    PID_state* state_pid_y_pos;
+    PID_state* state_pid_z_pos;
     PID_state* state_pid_y_tilt;
     PID_state* state_pid_z_tilt;
     PID_state* state_pid_roll;

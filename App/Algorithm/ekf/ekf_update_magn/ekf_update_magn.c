@@ -23,7 +23,7 @@ void magn_update_loop(Algorithm* self, PlatformRuntime* runtime) {
     kalman_config* config = (kalman_config*)magn_config->config;
     double* r_N = (double*)magn_config->r_N;
     MagnReadings* magn_readings = (MagnReadings*)self->params;
-    double* magn_new = magn_readings->magn_mg;
+    double* magn_new = magn_readings->magn_filtered_mg;
     kalman_state* state = (kalman_state*)self->context;
 
     // make sure only reading once

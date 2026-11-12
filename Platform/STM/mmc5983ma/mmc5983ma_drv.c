@@ -51,9 +51,9 @@ int8_t mag_read_field(MagnReadings* readings) {
         return status;
     }
 
-    readings->magn_mg[0] = data.gauss[0];
-    readings->magn_mg[1] = data.gauss[1];
-    readings->magn_mg[2] = data.gauss[2];
+    readings->magn_mg[0] = data.gauss[0] * 1000;
+    readings->magn_mg[1] = data.gauss[1] * 1000;
+    readings->magn_mg[2] = data.gauss[2] * 1000;
     readings->available = true;
 
     return 0;

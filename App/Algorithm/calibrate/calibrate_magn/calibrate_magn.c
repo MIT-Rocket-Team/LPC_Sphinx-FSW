@@ -22,6 +22,7 @@ void magn_calibrate_start(Algorithm *self, PlatformRuntime *runtime) {
         biases->magn_bias[i] = 0;
         biases->magn_scale[i] = 0;
     }
+    biases->num_packets = 0; 
 }
 
 void magn_calibrate_loop(Algorithm *self, PlatformRuntime *runtime) {

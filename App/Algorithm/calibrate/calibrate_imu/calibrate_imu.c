@@ -18,8 +18,14 @@ void imu_calibrate_init(Algorithm* alg, ImuCalibrateParams* params, const ImuCal
 void imu_calibrate_start(Algorithm *self, PlatformRuntime *runtime) {
     ImuCalibrateParams* params = (ImuCalibrateParams*) self->params;
     ImuCalibrate* biases = (ImuCalibrate*)params->biases; 
+    ImuCalibrateContext* totals = (ImuCalibrateContext*) self->context;
+
+
 
     for (int i =0; i < 3; i++) {
+        totals->accel_total[i] = 0;
+        totals->gyro_total[i] = 0;
+
         biases->accel_bias[i] = 0;
         biases->gyro_bias[i] = 0;
     }

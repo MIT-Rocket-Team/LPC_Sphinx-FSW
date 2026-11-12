@@ -38,12 +38,13 @@ int8_t imu_init() {
 
 int8_t imu_read(ImuReadings* readings) {
     const SimToFcPacket* sim = sim_link_state();
-    readings->accel_mg[0] = sim->accelerometer[0];
-    readings->accel_mg[1] = sim->accelerometer[1];
-    readings->accel_mg[2] = sim->accelerometer[2];
-    readings->gyro_mdps[0] = sim->gyroscope[0];
-    readings->gyro_mdps[1] = sim->gyroscope[1];
-    readings->gyro_mdps[2] = sim->gyroscope[2];
+    // sim sends m/s^2 and rad/s; ImuReadings are milli-g and millideg/s
+    readings->accel_mg[0] = sim->accelerometer[0] * SIM_MPS2_TO_MG;
+    readings->accel_mg[1] = sim->accelerometer[1] * SIM_MPS2_TO_MG;
+    readings->accel_mg[2] = sim->accelerometer[2] * SIM_MPS2_TO_MG;
+    readings->gyro_mdps[0] = sim->gyroscope[0] * SIM_RADS_TO_MDPS;
+    readings->gyro_mdps[1] = sim->gyroscope[1] * SIM_RADS_TO_MDPS;
+    readings->gyro_mdps[2] = sim->gyroscope[2] * SIM_RADS_TO_MDPS;
     return 0;
 }
 

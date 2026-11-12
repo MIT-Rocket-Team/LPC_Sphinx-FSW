@@ -8,7 +8,7 @@ void thrust_scaling_init(Algorithm *alg, const system_characteristics* config, c
     alg->configs = config;
     alg->params = output;
 
-    alg->thread_idx = THREAD_30HZ;
+    alg->thread_idx = THREAD_50HZ;
 }
 
 void thrust_scaling_start(Algorithm *self, PlatformRuntime *runtime) {}

@@ -24,10 +24,11 @@ void ekf_predict_loop(Algorithm *self, PlatformRuntime *runtime) {
     kalman_state *state = (kalman_state *)self->context;
     const EkfPredictParams *params = (const EkfPredictParams *)self->params;
 
+    // TODO: figure out if this should be just bias subtraction (so we don't get hella lag) or if using the LPF'd version is fine
     double omega[3] = {
-        params->imu_readings->gyro_mdps[0] * MDPS_TO_RADS,
-        params->imu_readings->gyro_mdps[1] * MDPS_TO_RADS,
-        params->imu_readings->gyro_mdps[2] * MDPS_TO_RADS,
+        params->imu_readings->gyro_filtered_mdps[0] * MDPS_TO_RADS,
+        params->imu_readings->gyro_filtered_mdps[1] * MDPS_TO_RADS,
+        params->imu_readings->gyro_filtered_mdps[2] * MDPS_TO_RADS,
     };
 
     static control_output no_thrust = {0};
@@ -80,7 +81,9 @@ void step_kalman_predict(kalman_config* config, kalman_state* state, control_out
     quaternion_R(dq_k, R_dq_k); 
     
     double q_k_new[4*1];
-    mul(R_dq_k, q_k, 0, q_k_new, 4, 4, 1); 
+    mul(R_dq_k, q_k, 0, q_k_new, 4, 4, 1);
+
+    quaternion_norm(q_k_new);
 
     // assign to state
     state->cur_state->qw = q_k_new[0]; 

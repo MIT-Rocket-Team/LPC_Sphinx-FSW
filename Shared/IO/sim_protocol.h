@@ -22,6 +22,12 @@
 // SimToFcPacket.sim_flags bits
 #define SIM_FLAG_SHUTDOWN     (1u << 0)   // last packet; fc should exit cleanly
 
+// The sim sends SI units; the flight software's ImuReadings use the hardware
+// IMU's units (milli-g, millideg/s). Readers convert with these on the fc side.
+// 9.81 must match GRAVITY_ACCEL (kalman_utils.h), which converts mg back to m/s^2.
+#define SIM_MPS2_TO_MG        (1000.0 / 9.81)
+#define SIM_RADS_TO_MDPS      (180000.0 / 3.14159265358979323846)
+
 // ---------------------------------------------------------------------------
 // sim -> fc: everything the sensors would have measured at sim_time_s.
 // Doubles first, then 4-byte fields

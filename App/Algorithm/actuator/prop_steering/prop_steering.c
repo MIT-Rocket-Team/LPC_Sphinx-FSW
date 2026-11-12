@@ -14,7 +14,7 @@ void prop_steering_init(Algorithm *alg, const system_characteristics *config, co
     alg->configs = config;
     alg->params = output;
 
-    alg->thread_idx = THREAD_30HZ;
+    alg->thread_idx = THREAD_50HZ;
 }
 
 void prop_steering_start(Algorithm *self, PlatformRuntime *runtime) {}

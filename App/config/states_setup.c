@@ -2,10 +2,11 @@
 
 void state_setup(PlatformRuntime *runtime) {
     // init pid algorithms
+    // TODO: figure out gyro_filtered_mdps vs gyro_mdps
     if (sphinx_data.imu_readings != NULL) {
-        roll_params.gyro_rate_ptr   = &sphinx_data.imu_readings->gyro_mdps[0];
-        y_tilt_params.gyro_rate_ptr = &sphinx_data.imu_readings->gyro_mdps[1];
-        z_tilt_params.gyro_rate_ptr = &sphinx_data.imu_readings->gyro_mdps[2];
+        roll_params.gyro_rate_ptr   = &sphinx_data.imu_readings->gyro_filtered_mdps[0];
+        y_tilt_params.gyro_rate_ptr = &sphinx_data.imu_readings->gyro_filtered_mdps[1];
+        z_tilt_params.gyro_rate_ptr = &sphinx_data.imu_readings->gyro_filtered_mdps[2];
     }
     //initialize kinematics alg
     kinematics_init(&alg_kinematics, &kinematics_params);

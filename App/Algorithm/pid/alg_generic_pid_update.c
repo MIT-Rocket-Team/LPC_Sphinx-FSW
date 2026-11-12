@@ -46,8 +46,10 @@ static void compute_frame_kinematics(Kinematics_Params* params) {
 
     // 3. Read outer-loop PID outputs to build target quaternion
     double thrust  = params->state_pid_alt->prevOutput;
-    double theta_z = params->state_pid_y_tilt->prevOutput;
-    double theta_y = -params->state_pid_z_tilt->prevOutput;
+    // TODO: when not just hovering, init these values to nonzero (idk if the below are correct tho)
+    // Also, be careful, since this will be one cycle behind, which is quite tragic...
+    double theta_z = 0; // params->state_pid_y_pos->prevOutput;
+    double theta_y = 0; // -params->state_pid_z_pos->prevOutput;
 
     double q_des[4] = {1.0, 0.0, theta_y / 2.0, theta_z / 2.0};
     double norm_q_des = sqrt(q_des[0]*q_des[0] + q_des[1]*q_des[1] + q_des[2]*q_des[2] + q_des[3]*q_des[3]);
@@ -59,7 +61,7 @@ static void compute_frame_kinematics(Kinematics_Params* params) {
     // 4. Attitude error quaternion math
     double q_est[4] = { est->qw, est->qx, est->qy, est->qz };
     double q_est_R_trans[16], q_error[4];
-    quaternion_R(q_est, q_est_R_trans);
+    quaternion_R(q_est, q_est_R_trans); // TODO: this might be wrong and cause cross-coupling; should be quaternion_L?
     tran(q_est_R_trans, 4, 4);
 
     mul(q_est_R_trans, q_des, 0, q_error, 4, 4, 1);
@@ -182,7 +184,7 @@ void generic_pid_update_start(Algorithm *self, PlatformRuntime *runtime) {
     printf("PID start...\r\n");
 
     PID_state *state = (PID_state*)self->context;
-    memset(state, 0, sizeof(PID_state));
+    memset(state, 0, sizeof(PID_state)); // TODO: memsetting to zero will cause unintended behavior (a "kick" whenever states transition. We should either change states to not stop/start, or change this to not memset)
 }
 
 void generic_pid_update_loop(Algorithm *self, PlatformRuntime *runtime) {

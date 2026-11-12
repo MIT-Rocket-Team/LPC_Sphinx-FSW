@@ -16,6 +16,8 @@ void alt_calibrate_start(Algorithm *self, PlatformRuntime *runtime) {
     AltCalibrate* biases = (AltCalibrate*)params->biases; 
 
     biases->alt_bias = 0;
+    biases->num_packets = 0; 
+
 }
 
 void alt_calibrate_loop(Algorithm *self, PlatformRuntime *runtime) {
@@ -24,11 +26,11 @@ void alt_calibrate_loop(Algorithm *self, PlatformRuntime *runtime) {
     AltimeterReadings* alt_readings = (AltimeterReadings*) params->readings;
     AltCalibrateContext* context = (AltCalibrateContext*) self->context;
 
-    if(alt_readings->altitude_filtered_m > context->alt_max){
-        context->alt_max = alt_readings->altitude_filtered_m;
+    if (alt_readings->altitude_meters > context->alt_max) {
+        context->alt_max = alt_readings->altitude_meters;
     }
-    else if(alt_readings->altitude_filtered_m < context->alt_min){
-        context->alt_min = alt_readings->altitude_filtered_m;
+    if (alt_readings->altitude_meters < context->alt_min) {
+        context->alt_min = alt_readings->altitude_meters;
     }
     
     if (biases->num_packets > context->max_packets) runtime->request_transition(runtime->state_machine_ctx, &idle_state);

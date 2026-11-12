@@ -137,14 +137,16 @@ PID_UpdateAll_Params pid_allupdate_params = {
     .state_pid_alt = &state_pid_alt, 
     .state_pid_roll = &state_pid_roll,
     .state_pid_y_tilt = &state_pid_y_tilt, 
-    .state_pid_z_tilt = &state_pid_z_tilt
+    .state_pid_z_tilt = &state_pid_z_tilt, 
 };
 
 Kinematics_Params kinematics_params = {
     .state_pid_alt = &state_pid_alt, 
     .state_pid_roll = &state_pid_roll,
     .state_pid_y_tilt = &state_pid_y_tilt, 
-    .state_pid_z_tilt = &state_pid_z_tilt
+    .state_pid_z_tilt = &state_pid_z_tilt,
+    .state_pid_y_pos = &state_pid_y_pos, 
+    .state_pid_z_pos = &state_pid_z_pos 
 };
 // PRE FLIGHT STATES
 
