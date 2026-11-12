@@ -13,6 +13,6 @@ void RadioGetTemp(FC_Health* health);
 
 void RadioTransmit(sensor_data_telemetry* packaged_data);
 
-RadioRxStatus RadioReceive(uint8_t *buffer, size_t capacity, size_t *received_length);
+RadioRxStatus RadioReceive(sphinx_uplink *uplink_buf);
 
 #endif
