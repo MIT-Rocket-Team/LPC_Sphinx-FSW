@@ -1,6 +1,7 @@
 #include "host_io.h"
 #include <sim_link.h>
 #include <stdio.h>
+#include "time.h"
 
 
 uint32_t host_time_ms() {

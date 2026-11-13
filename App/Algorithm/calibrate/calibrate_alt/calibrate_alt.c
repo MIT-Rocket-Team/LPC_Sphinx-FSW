@@ -1,4 +1,5 @@
 #include "calibrate_alt.h"
+#include "states_config.h"
 
 static AltCalibrateContext alt_calibrate_context = (AltCalibrateContext) {.alt_total=0, .num_packets=0, .max_packets=1813};
 

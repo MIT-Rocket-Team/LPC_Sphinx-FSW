@@ -271,7 +271,7 @@ endif
 
 # Generate dependency information
 CFLAGS += -MMD -MP -MF"$(@:%.o=%.d)"
-# CFLAGS += -Wno-unused-function -Wno-address
+CFLAGS += -Wno-unused-function -Wno-address
 
 
 #######################################

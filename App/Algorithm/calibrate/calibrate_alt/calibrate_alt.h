@@ -6,7 +6,6 @@
 #include "platform_runtime.h"
 #include "sphinx_io.h"
 #include "lpf.h"
-#include "states_config.h"
 
 typedef struct { 
     double alt_total;

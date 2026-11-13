@@ -1,4 +1,5 @@
 #include "calibrate_imu.h"
+#include "states_config.h"
 #include "platform_runtime.h"
 #include "sphinx_io.h"
 #include "lpf.h"

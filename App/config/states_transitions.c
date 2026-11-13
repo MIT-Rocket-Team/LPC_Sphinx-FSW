@@ -1,6 +1,20 @@
 #include "states_transitions.h"
 #include "states_config.h"
 
+
+static uint32_t getTimeElapsed(PlatformRuntime *runtime) {
+    return runtime->io->get_time_ms() - runtime->state_start_time;
+}
+
+
+static double eigenangle(void) {
+    VehicleState* s = (VehicleState*) sphinx_data.state_est;
+    double q[4] = { s->qw, s->qx, s->qy, s->qz };
+    quaternion_norm(q);                                   // q = [w, v]
+    double v = sqrt(q[1]*q[1] + q[2]*q[2] + q[3]*q[3]);  // |v| = sin(theta/2)
+    return 2.0 * atan2(v, fabs(q[0])) * RAD_TO_DEG;                    // w = cos(theta/2)
+}
+
 State* state_check_for_transitions(PlatformRuntime *runtime, State *curState) {
     if (curState == NULL) return &idle_state;
     // if (state_equal(curState, STATE_FLIGHT)) {}
@@ -54,17 +68,4 @@ State* state_check_for_transitions(PlatformRuntime *runtime, State *curState) {
 
     // if (state_equal(curState, STATE_HOVER) && )
     return next;
-}
-
-uint32_t getTimeElapsed(PlatformRuntime *runtime) {
-    return runtime->io->get_time_ms() - runtime->state_start_time;
-}
-
-
-double eigenangle() {
-    VehicleState* s = (VehicleState*) sphinx_data.state_est;
-    double q[4] = { s->qw, s->qx, s->qy, s->qz };
-    quaternion_norm(q);                                   // q = [w, v]
-    double v = sqrt(q[1]*q[1] + q[2]*q[2] + q[3]*q[3]);  // |v| = sin(theta/2)
-    return 2.0 * atan2(v, fabs(q[0])) * RAD_TO_DEG;                    // w = cos(theta/2)
 }

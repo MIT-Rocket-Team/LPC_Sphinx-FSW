@@ -3,7 +3,6 @@
 
 #include "algorithm.h"
 #include "sphinx_data.h"
-#include "states_config.h"
 
 typedef struct { 
     double gravity;  // Gravity is +9.81
