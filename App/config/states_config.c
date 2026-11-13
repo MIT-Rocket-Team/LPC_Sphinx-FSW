@@ -188,7 +188,7 @@ State startup_state = {
         &alg_read_tof,
         &alg_read_gps,
         &alg_read_imu,
-        &alg_read_magn
+        &alg_read_magn,
 
         // EKF
         &alg_ekf_predict,
@@ -251,7 +251,7 @@ State abort_state = {
         &alg_read_tof,
         &alg_read_gps,
         &alg_read_imu,
-        &alg_read_magn
+        &alg_read_magn,
 
         // EKF
         &alg_ekf_predict,
