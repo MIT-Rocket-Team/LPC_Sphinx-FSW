@@ -69,7 +69,10 @@ void radio_receive_loop(Algorithm *self, PlatformRuntime *runtime) {
     }
 
     FlightCommands command;
-    if (!flight_command_decode((uint8_t)uplink.commands, &command)) {
+
+    if (uplink.command != uplink.command_ack) return; // probably noise, ignore uplink
+
+    if (!flight_command_decode(uplink.command, &command)) {
         return;
     }
 

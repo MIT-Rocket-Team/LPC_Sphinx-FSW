@@ -217,6 +217,7 @@ C_INCLUDES += -IPlatform/STM \
 -IPlatform/STM/interface \
 -IPlatform/STM/interface/usb \
 -IPlatform/STM/mmc5983ma \
+-IPlatform/STM/spi_bus \
 
 C_INCLUDES += -IShared/Algorithm \
 -IShared/IO \

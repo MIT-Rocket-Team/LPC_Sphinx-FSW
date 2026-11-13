@@ -1,5 +1,6 @@
 #include "rfm95w.h"
 #include "cmsis_os2.h"                  // ::CMSIS:RTOS2
+#include "spi_bus.h"
 
 
 char MODEM_CONFIG_TABLE[5][3] =
@@ -25,9 +26,12 @@ HAL_StatusTypeDef RF95_write(RF95_Radio *radio, char reg, char wValue)
 	buff[0] = RF_WRITE | reg;
 	buff[1] = wValue;
 
+	if (!spi_bus_lock())
+		return HAL_TIMEOUT;
 	HAL_GPIO_WritePin(radio->cs_port, radio->cs_pin, GPIO_PIN_RESET);
 	err = HAL_SPI_Transmit(radio->spi, (uint8_t*)&buff, 2, 100);
 	HAL_GPIO_WritePin(radio->cs_port, radio->cs_pin, GPIO_PIN_SET);
+	spi_bus_unlock();
 	
 	return err;
 }
@@ -38,10 +42,14 @@ HAL_StatusTypeDef RF95_write_burst(RF95_Radio *radio, char reg, const uint8_t* d
 	uint8_t cmd = RF_WRITE | reg;
 	HAL_StatusTypeDef err;
 	
+	if (!spi_bus_lock())
+		return HAL_TIMEOUT;
 	HAL_GPIO_WritePin(radio->cs_port, radio->cs_pin, GPIO_PIN_RESET);
-	HAL_SPI_Transmit(radio->spi, (uint8_t*)&cmd, 1, 100);
-	err = HAL_SPI_Transmit(radio->spi, (uint8_t*)data, length, 100);
+	err = HAL_SPI_Transmit(radio->spi, (uint8_t*)&cmd, 1, 100);
+	if (err == HAL_OK)
+		err = HAL_SPI_Transmit(radio->spi, (uint8_t*)data, length, 100);
 	HAL_GPIO_WritePin(radio->cs_port, radio->cs_pin, GPIO_PIN_SET);
+	spi_bus_unlock();
 	
 	return err;
 }
@@ -58,10 +66,14 @@ char RF95_read(RF95_Radio *radio, char reg)
 {
 	char buff = RF_READ & reg;
 
+	// On a bus timeout this reads as 0 (no IRQ flags set, nothing received)
+	if (!spi_bus_lock())
+		return 0;
 	HAL_GPIO_WritePin(radio->cs_port, radio->cs_pin, GPIO_PIN_RESET);
 	HAL_SPI_Transmit(radio->spi, (uint8_t*)&buff, 1, 100);
 	HAL_SPI_Receive(radio->spi, (uint8_t*)&buff, 1, 100);
 	HAL_GPIO_WritePin(radio->cs_port, radio->cs_pin, GPIO_PIN_SET);
+	spi_bus_unlock();
 	
 	return buff;
 }
@@ -72,10 +84,14 @@ HAL_StatusTypeDef RF95_read_burst(RF95_Radio *radio, char reg, char* buffer, int
 	buffer[0] = RF_READ & reg;
 	HAL_StatusTypeDef err;
 	
+	if (!spi_bus_lock())
+		return HAL_TIMEOUT;
 	HAL_GPIO_WritePin(radio->cs_port, radio->cs_pin, GPIO_PIN_RESET);
-	HAL_SPI_Transmit(radio->spi, (uint8_t*)buffer, 1, 100);
-	err = HAL_SPI_Receive(radio->spi, (uint8_t*)buffer, length, 100);
+	err = HAL_SPI_Transmit(radio->spi, (uint8_t*)buffer, 1, 100);
+	if (err == HAL_OK)
+		err = HAL_SPI_Receive(radio->spi, (uint8_t*)buffer, length, 100);
 	HAL_GPIO_WritePin(radio->cs_port, radio->cs_pin, GPIO_PIN_SET);
+	spi_bus_unlock();
 	
 	return err;
 }
