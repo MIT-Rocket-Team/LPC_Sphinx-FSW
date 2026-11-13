@@ -3,7 +3,6 @@
 
 #include <stdbool.h>
 #include <stdint.h>
-#include <drivers.h>
 
 // Data on specific internal readings on how the board is functioning
 typedef struct {
@@ -24,6 +23,8 @@ typedef struct {
 } VehicleState;
 
 // sensor structs
+
+// ALTIMETER
 typedef struct {
     double altitude_meters; 
     double altitude_filtered_m;
@@ -31,10 +32,12 @@ typedef struct {
 } AltimeterReadings; 
 
 typedef struct {
-    double magn_bias[3]; //x, y, zx
-    double magn_scale[3];
-} AltimeterCalibrate;
+    double alt_bias;
+    double num_packets;
+} AltCalibrate;
 
+
+// IMU
 typedef struct {
     double accel_mg[3];     // LSM6DSO accel (milli-g), body frame
     double gyro_mdps[3];    // LSM6DSO gyro (millideg/s), body frame
@@ -49,6 +52,8 @@ typedef struct {
     double num_packets;
 } ImuCalibrate;
 
+
+// GPS
 typedef struct {
     double north_m;          // metres north of the origin (computed by the GPS reader)
     double east_m;           // metres east of the origin
@@ -60,8 +65,9 @@ typedef struct {
     bool available;
 } GpsReadings;
 
+// MAGNETOMETER
 typedef struct {
-    int16_t magn_mg[3];  // body frame, milli-gauss
+    double magn_mg[3];  // body frame, milli-gauss
     double magn_filtered_mg[3]; // after LPF
     bool available;
 } MagnReadings;
@@ -69,14 +75,36 @@ typedef struct {
 typedef struct {
     double magn_bias[3]; //x, y, zx
     double magn_scale[3];
+    double num_packets;
 } MagnCalibrate;
+
+// CONTROLLER STRUCTS
+typedef struct {
+    // computed PID output values
+    double thrust;
+    double moment;
+    double beta_y_rad; // y angle
+    double beta_z_rad;  
+
+    uint16_t props_top_pwm; 
+    uint16_t props_btm_pwm;
+    uint16_t tvc_y_deg; //y servo
+    uint16_t tvc_z_deg; 
+} control_output; 
+
+typedef struct {
+    double c; 
+    double kt; 
+    double ktheta; 
+    double m; 
+} system_characteristics; 
 
 typedef struct {
     VehicleState *state_est;  // estimate, written by the EKF
     VehicleState *state_ref;  // setpoint, read by the controllers
 
     ImuReadings *imu_readings; // IMU readings, read by the EKF
-    struct control_output *controller_output; // control output, read by the EKF
+    control_output *controller_output; // control output, read by the EKF
     GpsReadings *gps_readings; // GPS readings, read by the EKF
     FC_Health *fc_health; // FC health readings
     

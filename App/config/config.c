@@ -1,16 +1,159 @@
 #include "config.h"
+#include "sphinx_data.h"
 
-const GenericPIDConfig altitude_controller_configs = {
-    .kP = 0, 
-    .kI = 0, 
-    .kD = 0
-}; 
+//pid setup
+//dt for PID control
+const double controller_dt = 1.0/50.0;
 
+//alt configs
+//TODO: update values for each state
+const PID_config alt_ascent_config = {
+    .kP = 10,
+    .kI = .4494,
+    .kD = 25,
+    .tau = .1,
+    .tau_d = .0005,
+    .output_min = 7.848,
+    .output_max = 12.753,
+    .tilt_L = 0,
+    .dt = controller_dt,
+};
+
+const PID_config alt_hover_config = {
+    .kP = 10,
+    .kI = .4494,
+    .kD = 25,
+    .tau = .1,
+    .tau_d = .0005,
+    .output_min = 7.848,
+    .output_max = 12.753,
+    .tilt_L = 0,
+    .dt = controller_dt,
+};
+
+const PID_config alt_primary_descent_config = {
+    .kP = 10,
+    .kI = .4494,
+    .kD = 25,
+    .tau = .1,
+    .tau_d = .0005,
+    .output_min = 7.848,
+    .output_max = 12.753,
+    .tilt_L = 0,
+    .dt = controller_dt,
+};
+
+const PID_config alt_terminal_descent_config = {
+    .kP = 10,
+    .kI = .4494,
+    .kD = 25,
+    .tau = .1,
+    .tau_d = .0005,
+    .output_min = 7.848,
+    .output_max = 12.753,
+    .tilt_L = 0,
+    .dt = controller_dt,
+};
+
+const PID_config alt_landing_config = {
+    .kP = 10,
+    .kI = .4494,
+    .kD = 25,
+    .tau = .1,
+    .tau_d = .0005,
+    .output_min = 7.848,
+    .output_max = 12.753,
+    .tilt_L = 0,
+    .dt = controller_dt,
+};
+
+const PID_config y_tilt_config = {
+    .kP = 0.7,
+    .kI = 0.5,
+    .kD = 0.2,
+    .tau = 0.1,
+    .tau_d = 0.0005,
+    .output_min = -0.1745,
+    .output_max = 0.1745,
+    .tilt_L = 0.107442,
+    .dt = controller_dt,
+};
+
+const PID_config z_tilt_config = {
+    .kP = -0.7,
+    .kI = -0.5,
+    .kD = -0.2,
+    .tau = 0.1,
+    .tau_d = 0.0005,
+    .output_min = -0.1745,
+    .output_max = 0.1745,
+    .tilt_L = 0.107442,
+    .dt = controller_dt,
+};
+
+const PID_config roll_config = {
+    .kP = 0.00056,
+    .kI = 0.0056,
+    .kD = 0.056,
+    .tau = 0.1,
+    .tau_d = 0.0005,
+    .output_min = -0.00056,
+    .output_max = 0.00056,
+    .tilt_L = 0.0,
+    .dt = controller_dt,
+};
+
+//z and y pos set as 0 for first flight, change later.
+const PID_config y_pos_config = {
+    .kP = 0.0,
+    .kI = 0.0,
+    .kD = 0.0,
+    .tau = 0.1,
+    .tau_d = 0.0005,
+    .output_min = -.1745,
+    .output_max = .1745,
+    .tilt_L = 0.0,
+    .dt = controller_dt,
+};
+
+const PID_config z_pos_config = {
+    .kP = 0.0,
+    .kI = 0.0,
+    .kD = 0.0,
+    .tau = 0.1,
+    .tau_d = 0.0005,
+    .output_min = -.1745,
+    .output_max = 0.1745,
+    .tilt_L = 0.0,
+    .dt = controller_dt,
+};
+
+// const PID_config altitude_controller_configs = {
+//     .kP = 0,
+//     .kI = 0,
+//     .kD = 0
+// };
+
+// Servo values (from old drivers.c)
+double Y_servo[SERVO_N] = {
+99,99,99,99,99,99,99,99,96,93,90,87,85,102,103,105,
+106,107,108,99,99,89,93,95,101,103,109,104,102,100,93,90};
+
+double Y_angle[SERVO_N] = {
+1,1,1,2,1,1,2,2,-1,-4,-7,-10,-12,4,6,8,
+9,10,11,1,8,-8,-5,-3,3,6,15,9,7,4,-5,-8};
+
+double Z_servo[SERVO_N] = {
+107,110,113,116,103,99,96,93,107,107,107,107,107,107,107,107,
+107,107,107,109,112,97,101,103,109,112,97,99,102,104,110,112};
+
+double Z_angle[SERVO_N] = {
+0,5,9,13,-2,-6,-9,-11,0,1,1,3,2,1,1,1,
+1,1,2,3,1,-8,-6,-4,3,7,-8,-7,-5,-2,4,10};
 
 // TODO: tune these values, these are copied from v1
-
 // IMU Constants
-const struct system_characteristics vehicle_chars = {
+const system_characteristics vehicle_chars = {
     .c = 1.12,
     .kt = 2.28e-5,
     .ktheta = 5.51e-7,
@@ -32,6 +175,7 @@ const kalman_config kalman_conf = {
         0,0,0,0,0,0,0,1e-5,0,
         0,0,0,0,0,0,0,0,1e-5
     },
+    // TODO: recharacterize these values, they are from v1 core.c kalman_conf
     .accel_cov = { 2e-4, 0, 0,   0, 7e-5, 0,   0, 0, 3.6e-4 },
     .magn_cov  = { 7e-5, 0, 0,   0, 1.5e-5, 0, 0, 0, 1.5e-5 },
     .gps_cov   = { 1.35e-2, 0,   0, 1.35e-2 },
@@ -54,13 +198,13 @@ const KalmanGpsConfig kalman_gps_config = {
 
 const KalmanMagnConfig kalman_magn_config = {
     .config = &kalman_conf,
-    .r_N = { -0.914, 0.395, 0.098 }   // x up, y true north, z west (PLACEHOLDER VALUES REPLACE LATER)
+    .r_N = { 0, 1, 0 }   // x up, y true north, z west
 }; 
 
 const EkfPredictConfig ekf_predict_config = {
     .config = &kalman_conf,
     .chars = &vehicle_chars,
-    .dt = 0.033   // thread_idx 1 period (33 ms, stm_main.c thread_30hz)
+    .dt = controller_dt   // THREAD_50HZ period (20 ms, stm_main.c thread_50hz)
 };
 
 const KalmanAltimConfig kalman_altim_config = {
@@ -68,25 +212,65 @@ const KalmanAltimConfig kalman_altim_config = {
 };
 
 const AltLpfConfig baro_lpf_config = {
-    .alpha = 0.49 //TODO tune (these numbers are from claude, redo them later)
+    .alpha = 0.17, 
+    .alt_type = BAROMETER  
 };
 
 const AltLpfConfig tof_lpf_config = {
-    .alpha = 0.49 //TODO tune (these numbers are from claude, redo them later)
+    .alpha = 0.49, //TODO tune (this number from claude, redo them later)
+    .alt_type = TOF
 };
 
+
 const ImuLpfConfig imu_lpf_config = {
-    .accel_alpha = 0.66,
-    .gyro_alpha = 0.79 //TODO tune
+    .accel_alpha = 0.61,
+    .gyro_alpha = 0.13
 };
 
 const GpsLpfConfig gps_lpf_config = {
     .config = &kalman_conf,
-    .min_fix_quality = 0,
-    .min_sats = 0, 
+    .base_alpha = 0.86,    // TODO: tune
+    .sats_min = 4,         // minimum for a 3D position
+    .sats_full = 10,       // tune
+    .sats_floor = 0.25     // tune
+};
+
+// TODO: update ASAP
+const MagnLpfConfig magn_lpf_config = {
     .alpha = 0
 };
 
-const MagnLpfConfig magn_lpf_config = {
-    .alpha = 0
+const system_characteristics prop_config = {
+    .c = 0, 
+    .kt =0, 
+    .ktheta = 0, 
+    .m = 0
+};
+
+const system_characteristics thrust_scaling_config = {
+    .c = 0, 
+    .kt =0, 
+    .ktheta = 0, 
+    .m = 0
+};
+
+const TvcSteeringConfig tvc_config = {
+    .y_angle = 0, 
+    .y_servo = 0, 
+    .z_angle=0, 
+    .z_servo=0
+};
+
+const system_characteristics prop_one_test_config = {
+    .c = 0, 
+    .kt =0, 
+    .ktheta = 0, 
+    .m = 0
+};
+
+const system_characteristics prop_two_test_config = {
+    .c = 1, 
+    .kt =0, 
+    .ktheta = 0, 
+    .m = 0
 };

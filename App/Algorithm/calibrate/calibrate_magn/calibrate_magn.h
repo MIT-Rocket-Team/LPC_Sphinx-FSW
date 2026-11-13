@@ -1,12 +1,14 @@
-#ifndef __CALIBRATE_IMU_H__
-#define __CALIBRATE_IMU_H__
+#ifndef __CALIBRATE_MAGN_H__
+#define __CALIBRATE_MAGN_H__
 
 #include "algorithm.h"
 #include "sphinx_data.h"
+#include "states_config.h"
 
 typedef struct { 
     double magn_max[3];
     double magn_min[3];
+    double max_packets; //TODO: Define
 } MagnCalibrateContext;
 
 

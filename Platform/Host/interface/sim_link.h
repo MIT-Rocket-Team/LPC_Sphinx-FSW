@@ -21,7 +21,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
-#include "sim_link_protocol.h"
+#include "sim_protocol.h"
 
 // Binds the UDP socket. port == 0 uses $SIM_LINK_PORT, else SIM_LINK_FC_PORT.
 // Returns false (and explains on stderr) if the socket could not be bound.

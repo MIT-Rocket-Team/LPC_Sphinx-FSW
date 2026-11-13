@@ -60,7 +60,7 @@ C_SOURCES =
 C_SOURCES += $(wildcard Shared/**/*.c)
 C_SOURCES += $(wildcard App/**/*.c)
 C_SOURCES += $(wildcard App/Algorithm/**/*.c)
-C_SOURCES += $(wildcard App/Algorithm/*/*/*.c)
+C_SOURCES += $(wildcard App/Algorithm/**/**/*.c)
 C_SOURCES += $(wildcard App/Algorithm/*.c)
 
 # Platform/Host logic
@@ -91,7 +91,7 @@ SZ = size
 C_DEFS = \
 $(PLATFORM_DEF) \
 -DSIM \
--DDISABLE_LINK \
+# -DDISABLE_LINK \
 
 # C includes (Targeting Platform/Host instead of Platform/STM)
 C_INCLUDES = \
@@ -116,13 +116,18 @@ C_INCLUDES = \
 -IPlatform/Host/State \
 -IEmbeddedLapack \
 -IEmbeddedLapack/LinearAlgebra \
+-IApp/Algorithm/pid \
 -IApp/Algorithm/read/read_imu \
 -IApp/Algorithm/read/read_alt \
 -IApp/Algorithm/read/read_gps \
 -IApp/Algorithm/read/read_magn \
 -IApp/Algorithm/calibrate/calibrate_imu \
 -IApp/Algorithm/calibrate/calibrate_alt \
--IApp/Algorithm/calibrate/calibrate_mag \
+-IApp/Algorithm/calibrate/calibrate_magn \
+-IApp/Algorithm/actuator/prop_steering \
+-IApp/Algorithm/actuator/tvc_steering \
+-IApp/Algorithm/actuator/tvc_moment_to_beta \
+-IApp/Algorithm/actuator/thrust_scaling
 
 # Compile gcc flags
 CFLAGS += $(C_DEFS) $(C_INCLUDES) $(OPT) -Wall -fdata-sections -ffunction-sections

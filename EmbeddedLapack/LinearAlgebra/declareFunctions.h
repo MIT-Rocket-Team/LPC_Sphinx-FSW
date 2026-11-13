@@ -12,6 +12,7 @@
 #define FALSE 0
 
 #include <string.h>
+#include <stdlib.h> // must precede f2c.h, which defines abs/min/max macros
 #include <stdbool.h>
 #include <stdint.h> // For uint8_t and others
 #include <stdio.h>

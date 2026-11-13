@@ -1,8 +1,10 @@
 #include "ekf_update_alt.h"
-#include "kalman_utils.h"
 #include "sphinx_data.h"
 #include "platform_runtime.h"
 #include <math.h>
+#include <string.h>
+#include "quaternion.h"
+
 
 
 void alt_update_init(Algorithm* alg, kalman_state* state,  const KalmanAltimConfig* altim_config, AltimeterReadings* altim_readings) {
@@ -14,7 +16,7 @@ void alt_update_init(Algorithm* alg, kalman_state* state,  const KalmanAltimConf
     alg->context = state;
     alg->params = altim_readings;
 
-    alg->thread_idx = 1; 
+    alg->thread_idx = THREAD_50HZ; 
 }
 
 void alt_update_start(Algorithm *self, PlatformRuntime *runtime) {}
@@ -99,8 +101,11 @@ void alt_update_loop(Algorithm *self, PlatformRuntime *runtime) {
     quaternion_L(q_k, Lq);
 
 
+    // clamp so the sqrt never sees a negative (|phi| > 1 on a large correction),
+    // then normalize so the correction quaternion stays unit length
     double phi_sq = phi[0] * phi[0] + phi[1] * phi[1] + phi[2] * phi[2];
-    double phi_transformed[4*1] = {sqrt(fmax(0.0, 1 - phi_sq)), phi[0], phi[1], phi[2]};
+    double phi_transformed[4*1] = {sqrt(fmax(0.0, 1.0 - phi_sq)), phi[0], phi[1], phi[2]};
+    quaternion_norm(phi_transformed);
 
     double q_new[4*1]; 
     mul(Lq, phi_transformed, 0, q_new, 4, 4, 1); 

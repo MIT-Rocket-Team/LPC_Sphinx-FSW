@@ -6,7 +6,7 @@
 
 typedef struct { 
     double accel_alpha; 
-    double gyro_alpha; 
+    double gyro_alpha;
 } ImuLpfConfig;
 
 typedef struct {
@@ -16,11 +16,11 @@ typedef struct {
 } ImuLpfState;
 
 typedef struct {
-    ImuReadings* readings;
-    ImuCalibrate* biases;
+    ImuReadings* readings;         // written: raw + filtered accel/gyro
+    const ImuCalibrate* biases;    // read-only here; written by calibrate_imu
 } ImuReadParams;
 
-void imu_read_init(Algorithm* alg, ImuReadParams* imu_read_params, const ImuLpfConfig* config, ImuLpfState* state); 
+void imu_read_init(Algorithm* alg, const ImuReadParams* params, const ImuLpfConfig* config, ImuLpfState* state);
 
 void imu_read_start(Algorithm *self, PlatformRuntime *runtime); 
 void imu_read_loop(Algorithm *self, PlatformRuntime *runtime); 

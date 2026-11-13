@@ -1,6 +1,7 @@
 #include "ekf_update_gps.h"
-#include "kalman_utils.h"
 #include <math.h>
+#include <string.h>
+#include "quaternion.h"
 
 #define EARTH_RADIUS_M 6371000.0
 #define DEG_TO_RAD (3.14159265358979323846 / 180.0)
@@ -15,7 +16,7 @@ void gps_update_init(Algorithm *alg, kalman_state* state, const KalmanGpsConfig 
     alg->context = state;
     alg->params = readings;
 
-    alg->thread_idx = 1; 
+    alg->thread_idx = THREAD_50HZ; 
 }
 
 void gps_update_start(Algorithm *self, PlatformRuntime *runtime) {}
@@ -31,7 +32,7 @@ void gps_update_loop(Algorithm *self, PlatformRuntime *runtime) {
     gps_readings->available = false;
 
 
-    double y_k[2] = {gps_readings->north_m, gps_readings->east_m};
+    double y_k[2] = {gps_readings->north_filtered_m, gps_readings->east_filtered_m};
 
     double q_k[4] = {state->cur_state->qw, state->cur_state->qx, state->cur_state->qy, state->cur_state->qz}; 
 
@@ -102,10 +103,16 @@ void gps_update_loop(Algorithm *self, PlatformRuntime *runtime) {
     double Lq[4*4]; 
     quaternion_L(q_k, Lq);
 
-    double phi_transformed[4*1] = {sqrt(1 - (phi[0] * phi[0] + phi[1] * phi[1] + phi[2] * phi[2])), phi[0], phi[1], phi[2]}; 
+    // clamp so the sqrt never sees a negative (|phi| > 1 on a large correction),
+    // then normalize so the correction quaternion stays unit length
+    double phi_sq = phi[0] * phi[0] + phi[1] * phi[1] + phi[2] * phi[2];
+    double phi_transformed[4*1] = {sqrt(fmax(0.0, 1.0 - phi_sq)), phi[0], phi[1], phi[2]};
+    quaternion_norm(phi_transformed);
 
     double q_new[4*1]; 
     mul(Lq, phi_transformed, 0, q_new, 4, 4, 1); 
+
+    quaternion_norm(q_new);
 
     state->cur_state->qw = q_new[0]; 
     state->cur_state->qx = q_new[1]; 

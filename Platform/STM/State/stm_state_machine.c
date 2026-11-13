@@ -1,5 +1,7 @@
 #include "stm_state_machine.h"
 #include "FreeRTOS.h"
+#include "task.h"
+#include "states_transitions.h"
 
 void stm_state_machine_init(StmStateMachine *sm) {
     if (sm == NULL) {
@@ -29,16 +31,15 @@ State* stm_state_machine_get_state(StmStateMachine *sm) {
 }
 
 void stm_state_machine_master_loop(StmStateMachine *sm) {
-
-    State* potential_next_state = state_check_for_transitions(sm->runtime, sm->current_state); 
-    if (potential_next_state != NULL) {
-        stm_state_machine_request_transition(sm, potential_next_state); 
-    }
-
     State *next = NULL;
 
     if (sm == NULL) {
         return;
+    }
+
+    State* potential_next_state = state_check_for_transitions(sm->runtime, sm->current_state);
+    if (potential_next_state != NULL) {
+        stm_state_machine_request_transition(sm, potential_next_state);
     }
 
     osMutexAcquire(sm->mutex, osWaitForever);
@@ -62,7 +63,8 @@ void stm_state_machine_master_loop(StmStateMachine *sm) {
             break;
         }
 
-        osThreadYield();
+        // block so workers at any priority can finish their pass
+        osDelay(1);
     }
 
     if (sm->current_state != NULL) {
@@ -80,7 +82,7 @@ void stm_state_machine_master_loop(StmStateMachine *sm) {
     osMutexRelease(sm->mutex);
 }
 
-void stm_state_machine_worker_loop(StmStateMachine *sm, uint8_t thread_idx) {
+void stm_state_machine_worker_loop(StmStateMachine *sm, ThreadIdx thread_idx) {
     State *state = NULL;
 
     if (sm == NULL) {
@@ -113,12 +115,14 @@ void stm_state_machine_thread(void *argument)
 {
     StmThreadConfig *config = (StmThreadConfig *)argument;
 
-    TickType_t period = pdMS_TO_TICKS(config->period_ms);
-    TickType_t last_wake = osKernelGetTickCount();
+    const TickType_t period = pdMS_TO_TICKS(config->period_ms);
+    TickType_t last_wake = xTaskGetTickCount();
 
     while (1) {
         stm_state_machine_worker_loop(config->ctx, config->thread_idx);
-        osDelayUntil(last_wake + period);
+        // advances last_wake by one period each call (fixed-rate, no drift);
+        // if a pass overruns, it returns immediately and catches up
+        vTaskDelayUntil(&last_wake, period);
     }
 }
 
@@ -127,10 +131,10 @@ void stm_state_machine_master_thread(void *argument)
     StmStateMachine *sm = (StmStateMachine *)argument;
 
     const TickType_t period = pdMS_TO_TICKS(10);
-    TickType_t last_wake = osKernelGetTickCount();
+    TickType_t last_wake = xTaskGetTickCount();
 
     while (1) {
         stm_state_machine_master_loop(sm);
-        osDelayUntil(last_wake + period);
+        vTaskDelayUntil(&last_wake, period);
     }
 }

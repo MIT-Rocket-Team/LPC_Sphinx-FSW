@@ -2,7 +2,7 @@
 #include "quaternion.h"
 // computation helpers
 
-void compute_TB(struct control_output* controller_output, double* TB_out) {
+void compute_TB(control_output* controller_output, double* TB_out) {
     // compute T_B, the thrust in the body frame
     double q_TVC[4] = {1.0, 0, controller_output->beta_y_rad / 2.0, controller_output->beta_z_rad / 2.0}; 
     quaternion_norm(q_TVC); 
@@ -20,7 +20,7 @@ void compute_TB(struct control_output* controller_output, double* TB_out) {
     TB_out[2] = T_B[2]; 
 }
 
-void compute_A_known(const double* q_k, struct control_output* controller_output, double mass, double* A_known) {
+void compute_A_known(const double* q_k, control_output* controller_output, double mass, double* A_known) {
     
     double Qq_k[3*3];  
     quaternion_Q(q_k, Qq_k);
@@ -37,8 +37,10 @@ void compute_A_known(const double* q_k, struct control_output* controller_output
     A_known[2] = T_inertial[2] / mass; 
 }
 
-// TODO: check this: written by gemini :P
-// Computes the generic 3x3 Jacobian: H^T * [L^T(q)L(Hv) + R(q)R(Hv)T] * G(q)
+// Jacobian of Q(q)^T v (inertial -> body)
+// with respect to the attitude error d, where q_true = q (x) [sqrt(1-|d|^2), d]:
+//   H^T * [L^T(q)L(Hv) + R(q)R(Hv)T] * G(q)
+// TODO: this can be simplified, if calculations are too expensive
 void compute_attitude_jacobian(const double* q, const double* v, double* jacobian) 
 {
     // 1. Create pure vector quaternion Hv (pad 0 at the scalar position)
@@ -88,8 +90,60 @@ void compute_attitude_jacobian(const double* q, const double* v, double* jacobia
     mul(tmp_H_sum, G_qk, FALSE, jacobian, 3, 4, 3);
 }
 
+// Jacobian of Q(q) v (body -> inertial)
+// with respect to the attitude error d, where q_true = q (x) [sqrt(1-|d|^2), d]:
+//   H^T * [R^T(q)R(Hv) + L(q)L(Hv)T] * G(q)
+// TODO: this can be simplified, if calculations are too expensive
+void compute_rotation_jacobian(const double* q, const double* v, double* jacobian)
+{
+    // 1. Pure vector quaternion Hv
+    double Hv[4] = {0.0, v[0], v[1], v[2]};
 
-// TODO: check this: written by gemini :P
+    // 2. Left and right multiply matrices
+    double L_qk[16], L_Hv[16];
+    quaternion_L(q, L_qk);       // L(q)
+    quaternion_L(Hv, L_Hv);      // L(H * v)
+
+    double R_qk[16], R_qk_T[16], R_Hv[16], T_mat[16];
+    quaternion_R(q, R_qk);
+    copy(R_qk, R_qk_T, 4, 4);
+    tran(R_qk_T, 4, 4);          // R^T(q)
+    quaternion_R(Hv, R_Hv);      // R(H * v)
+    quaternion_T(T_mat);         // Conjugate matrix T
+
+    // 3. term1 = R^T(q) * R(H * v)
+    double term1[16];
+    mul(R_qk_T, R_Hv, FALSE, term1, 4, 4, 4);
+
+    // 4. term2 = L(q) * L(H * v) * T
+    double tmp_L_T[16], term2[16];
+    mul(L_Hv, T_mat, FALSE, tmp_L_T, 4, 4, 4);
+    mul(L_qk, tmp_L_T, FALSE, term2, 4, 4, 4);
+
+    // 5. sum_terms = term1 + term2
+    double sum_terms[16];
+    for (int i = 0; i < 16; ++i) {
+        sum_terms[i] = term1[i] + term2[i];
+    }
+
+    // 6. Multiply by H^T on the left
+    double H_mat[12], H_mat_T[12];
+    quaternion_H(H_mat);
+    copy(H_mat, H_mat_T, 4, 3);
+    tran(H_mat_T, 4, 3); // Now 3x4
+
+    double tmp_H_sum[12]; // 3x4 * 4x4 -> 3x4
+    mul(H_mat_T, sum_terms, FALSE, tmp_H_sum, 3, 4, 4);
+
+    // 7. Multiply by G(q) on the right
+    double G_qk[12]; // 4x3
+    quaternion_G(q, G_qk);
+
+    // Final result is 3x3
+    mul(tmp_H_sum, G_qk, FALSE, jacobian, 3, 4, 3);
+}
+
+
 void compute_A_matrix(const double* q_k, const double* q_k_new, const double* dq_k, 
                       const double* T_B, double dt, double mass, double* A) 
 {
@@ -107,10 +161,10 @@ void compute_A_matrix(const double* q_k, const double* q_k_new, const double* dq
     // 3. Compute Block (1,2): dv_k+1 / dq_k  (Equation 60)
     // ====================================================================
     
+    // v_k+1 depends on Q(q_k) T^B (body -> inertial), so this needs the Jacobian of
+    // Q(q) v, not Q(q)^T v: compute_attitude_jacobian() would be wrong here.
     double dv_dq[9];
-    
-    // Use our new generic function with v = T^B
-    compute_attitude_jacobian(q_k, T_B, dv_dq);
+    compute_rotation_jacobian(q_k, T_B, dv_dq);
 
     // Scale by dt / m
     scale(dv_dq, dt / mass, 3, 3);

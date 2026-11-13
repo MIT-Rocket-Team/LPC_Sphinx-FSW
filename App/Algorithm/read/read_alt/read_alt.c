@@ -10,14 +10,14 @@
 #include "FreeRTOS.h"
 #endif
 
-void alt_read_init(Algorithm* alg, AltimeterReadings* params, const AltLpfConfig* config, AltLpfState* state) {
+void alt_read_init(Algorithm* alg, const AltReadParams* params, const AltLpfConfig* config, AltLpfState* state) {
     alg->start = alt_read_start; 
     alg->loop = alt_read_loop; 
     alg->stop = alt_read_stop;
     alg->context = state; 
     alg->params = params; 
     alg->configs = config;
-    alg->thread_idx = 1; 
+    alg->thread_idx = THREAD_30HZ; // TODO: thread idx may be changed (depends on this sensor's data rate)
 }
 
 void alt_read_start(Algorithm *self, PlatformRuntime *runtime) {}
@@ -30,27 +30,26 @@ void alt_read_loop(Algorithm *self, PlatformRuntime *runtime) {
     // TODO: may need to separate if they have separate timings
     const AltLpfConfig *config = self->configs;
     AltLpfState *state = self->context;
-    AltimeterReadings *alt = (const AltimeterReadings *)self->params;
+    const AltReadParams *params = (const AltReadParams *)self->params;
+    if (params == NULL) return;
+    AltimeterReadings *alt = params->readings;
+    const AltCalibrate *biases = params->biases;
 
-    int8_t read = (config->type) ? runtime->io->tof_read : runtime->io->baro_read;
-    int8_t read_alt = (config->type) ? runtime->io->tof_read(alt): runtime->io->baro_read(alt);
+    int8_t (*read_fn)(AltimeterReadings*) = (config->alt_type == TOF) ? runtime->io->tof_read : runtime->io->baro_read;
     
-    if (read && read_alt == 0){
-        state->filtered = alt->altitude_meters;
+    if (alt == NULL || read_fn == NULL) return;
+    if (read_fn(alt) != 0) return;          // no new sample: change nothing
+    if((config->alt_type == TOF) && alt->altitude_meters == -1) return; // TOF sensor returns -1 sometimes, ignore
+
+    double sample = alt->altitude_meters - biases->alt_bias;
+    if (!state->initialized) {
+        state->filtered = sample;
         state->initialized = true;
-    }
-    else{
-        state->filtered = lpf(state->filtered, alt->altitude_meters, config->alpha);
+    } else {
+        state->filtered = lpf(state->filtered, sample, config->alpha);
     }
     alt->altitude_filtered_m = state->filtered;
-    alt->available = true;
-    //tof altimeter not filtered for now, will implement when tof kalman filter is implemented
-    // if (runtime->io->altimeter_tof_read && runtime->io->altimeter_tof_read(tof) == 0) 
-    //    tof->available = true;
-    
-    // #ifdef FREERTOS_ENABLED
-    //     // osMutexRelease(sphinx_sensors.data_rw_lock); 
-    // #endif
+    alt->available = true;                   // only after a real new sample
 }
 
 void alt_read_stop(Algorithm *self, PlatformRuntime *runtime) {}

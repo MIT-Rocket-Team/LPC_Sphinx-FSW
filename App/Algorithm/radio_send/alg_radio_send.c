@@ -36,7 +36,7 @@ void radio_send_init(Algorithm* alg) {
     // no context, no params 
     alg->context = NULL; 
     alg->params = NULL; 
-    alg->thread_idx = 1; 
+    alg->thread_idx = THREAD_RADIO_SEND; 
 }
 
 void radio_send_start(Algorithm *self, PlatformRuntime *runtime) {}

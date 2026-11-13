@@ -4,9 +4,9 @@
 // state helpers
 void state_alg_set_enabled(State* state, uint8_t idx, bool enabled) {
     if (enabled) {
-        state->alg_enabled |= ((uint16_t) 0x01) << idx;
+        state->alg_enabled |= ((uint32_t) 0x01) << idx;
     } else {
-        state->alg_enabled &= ~(((uint16_t) 0x01) << idx);
+        state->alg_enabled &= ~(((uint32_t) 0x01) << idx);
     }
 }
 
@@ -29,7 +29,7 @@ void state_start(PlatformRuntime *runtime, State *state) {
     }
 }
 
-void state_loop(PlatformRuntime *runtime, uint8_t thread_idx, State *state) {
+void state_loop(PlatformRuntime *runtime, ThreadIdx thread_idx, State *state) {
 
     for (size_t i = 0; i < state->algorithm_count; i++) {
         Algorithm *alg = state->algorithms[i];
