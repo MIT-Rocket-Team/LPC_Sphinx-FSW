@@ -7,6 +7,8 @@
 #include "read_gps.h"
 #include "read_magn.h"
 #include "alg_generic_pid_update.h"
+#include "alg_radio_send.h"
+#include "alg_radio_receive.h"
 #include "update_all_controllers.h"
 #include "config.h"
 #include "ekf_update_gps.h"
@@ -128,6 +130,9 @@ extern Algorithm alg_pid_y_tilt;
 extern Algorithm alg_pid_z_tilt;
 extern Algorithm alg_pid_roll;
 extern Algorithm alg_update_controllers;
+
+extern Algorithm alg_radio_send; 
+extern Algorithm alg_radio_receive; 
 
 
 // Calibrate
