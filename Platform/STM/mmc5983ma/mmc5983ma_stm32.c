@@ -1,4 +1,5 @@
 #include "mmc5983ma_stm32.h"
+#include "spi_bus.h"
 
 static I2C_HandleTypeDef *_mmc5983ma_i2c_port = NULL;
 
@@ -65,6 +66,7 @@ int8_t mmc5983ma_spi_read(uint8_t reg_addr, uint8_t *read_data, uint32_t len, vo
 
     if (_mmc5983ma_spi_port == NULL || _mmc5983ma_cs_port == NULL) return MMC5983MA_E_NULL_PTR;
 
+    if (!spi_bus_lock()) return MMC5983MA_E_COM_FAIL;
     mmc5983ma_cs_select();
 
     HAL_StatusTypeDef status =
@@ -74,6 +76,7 @@ int8_t mmc5983ma_spi_read(uint8_t reg_addr, uint8_t *read_data, uint32_t len, vo
     }
 
     mmc5983ma_cs_deselect();
+    spi_bus_unlock();
 
     return (status == HAL_OK) ? MMC5983MA_OK : MMC5983MA_E_COM_FAIL;
 }
@@ -89,10 +92,12 @@ int8_t mmc5983ma_spi_write(uint8_t reg_addr, const uint8_t *write_data, uint32_t
         txdata[1 + i] = write_data[i];
     }
 
+    if (!spi_bus_lock()) return MMC5983MA_E_COM_FAIL;
     mmc5983ma_cs_select();
     HAL_StatusTypeDef status =
         HAL_SPI_Transmit(_mmc5983ma_spi_port, txdata, len + 1, MMC5983MA_SPI_TIMEOUT_MS);
     mmc5983ma_cs_deselect();
+    spi_bus_unlock();
 
     return (status == HAL_OK) ? MMC5983MA_OK : MMC5983MA_E_COM_FAIL;
 }

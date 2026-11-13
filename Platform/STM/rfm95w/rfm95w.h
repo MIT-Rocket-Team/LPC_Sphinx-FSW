@@ -1,6 +1,12 @@
 #ifndef __RFM95W_H__
 #define __RFM95W_H__
 
+#ifdef FREERTOS_ENABLED
+#include "FreeRTOS.h"
+#include "task.h"
+#include "cmsis_os.h"
+#endif
+
 #include <main.h>
 #include <stm32h7xx_hal.h>
 #include <stdio.h>
@@ -9,8 +15,8 @@
 #include <string.h>
 
 // Modifiers for read and send
-#define W	0x80
-#define R	0x7F
+#define RF_WRITE	0x80
+#define RF_READ		0x7F
 
 // CRC Thing
 #define CRC32_POLYNOMIAL 0xEDB88320u
@@ -32,6 +38,9 @@
 #ifndef RH_RF95_MAX_MESSAGE_LEN
  #define RH_RF95_MAX_MESSAGE_LEN (RH_RF95_MAX_PAYLOAD_LEN - RH_RF95_HEADER_LEN)
 #endif
+
+// Longest a transmission may stay on air before the radio is treated as stuck
+#define RF95_TX_TIMEOUT_MS 1000
 
 // The crystal oscillator frequency of the module
 #define RH_RF95_FXOSC 32000000.0
@@ -224,7 +233,6 @@
 #define CRC_IBM_SEED	0xFFFF
 #define CRC_CCITT_SEED	0x1D0F
 
-
 typedef enum
 {
 	Bw125Cr45Sf128 = 0,	   ///< Bw = 125 kHz, Cr = 4/5, Sf = (2^7)128chips/symbol, CRC on. Default medium range
@@ -261,10 +269,13 @@ typedef struct
 	RF95_Frequency frequency;
 	uint16_t cad_timeout;
 	char tx_header_to;
-	uint8_t LoRa_buff[RH_RF95_FIFO_SIZE];
+	uint32_t tx_start_ms;	// HAL tick when the current transmission started
+	uint8_t LoRa_buff[RH_RF95_MAX_MESSAGE_LEN];
 } RF95_Radio;
 
 void RF95_RadioConfigure(RF95_Radio *radio);
+
+void RF95_Delay(uint32_t time);
 
 HAL_StatusTypeDef RF95_write(RF95_Radio *radio, char reg, char wValue);
 HAL_StatusTypeDef RF95_write_burst(RF95_Radio *radio, char reg, const uint8_t* data, int length);
@@ -282,7 +293,12 @@ bool RF95_setFrequency(RF95_Radio *radio, float centre);
 //=====Send and receive=====//
 bool RF95_receive(RF95_Radio *radio, uint8_t* buf);
 bool RF95_receive_Timeout(RF95_Radio *radio, uint8_t* buf, uint16_t timeout);
+// Loads the packet into the radio's FIFO and starts transmitting, then returns
+// immediately (the caller's buffer can be reused right away). Returns false if
+// the previous packet is still on air, CAD saw activity, or len is out of range.
 bool RF95_send(RF95_Radio *radio, uint8_t* data, int len);
+// True while a packet started by RF95_send is still on air.
+bool RF95_tx_busy(RF95_Radio *radio);
 
 //=====Control=====//
 bool RF95_available(RF95_Radio *radio);

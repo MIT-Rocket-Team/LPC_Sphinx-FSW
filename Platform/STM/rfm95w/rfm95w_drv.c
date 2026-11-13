@@ -15,8 +15,8 @@ RF95_Radio radio_transmit;
 int8_t RadioConfig() { 
     //TODO: Get these from pcb layout/schematic
     //Receive radio config:
-    int8_t receive_status = RadioConfigGeneral(&radio_receive, &hspi1, GPIOE, GPIO_PIN_14, GPIOD, GPIO_PIN_10, RHModeRx, RF95_FREQUENCY_868_MHZ, 0, '0');
-    int8_t transmit_status = RadioConfigGeneral(&radio_transmit, &hspi1, GPIOE, GPIO_PIN_15, GPIOD, GPIO_PIN_11, RHModeTx, RF95_FREQUENCY_924_MHZ, 0, '0');
+    int8_t receive_status = RadioConfigGeneral(&radio_receive, &hspi1, GPIOE, GPIO_PIN_14, GPIOD, GPIO_PIN_10, RF95_FREQUENCY_868_MHZ, 0, '0');
+    int8_t transmit_status = RadioConfigGeneral(&radio_transmit, &hspi1, GPIOE, GPIO_PIN_15, GPIOD, GPIO_PIN_11, RF95_FREQUENCY_924_MHZ, 0, '0');
     if (!receive_status || !transmit_status) {
         return 0;
     }
@@ -26,21 +26,21 @@ int8_t RadioConfig() {
 }
 
 int8_t RadioConfigGeneral(RF95_Radio *radio, SPI_HandleTypeDef *spi, GPIO_TypeDef *cs_port, uint16_t cs_pin, GPIO_TypeDef *reset_port, 
-    uint16_t reset_pin, RHMode mode, RF95_Frequency frequency, uint16_t cad_timeout, char tx_header_to) { 
+    uint16_t reset_pin, RF95_Frequency frequency, uint16_t cad_timeout, char tx_header_to) { 
     *radio = (RF95_Radio){
         .spi = spi,
         .cs_port = cs_port,
         .cs_pin = cs_pin,
         .reset_port = reset_port,
         .reset_pin = reset_pin,
-        .mode = mode,
+        .mode = RHModeInitializing,
         .frequency = frequency,
         .cad_timeout = cad_timeout,
         .tx_header_to = tx_header_to,
         .LoRa_buff = {0}
     };
     int8_t status; 
-    HAL_Delay(100);
+    RF95_Delay(100);
     RF95_RadioConfigure(radio); // function in lower rfm95w.c code
     status = RF95_Init(radio); 
     return status; // 0 bad, 1 good
@@ -53,11 +53,20 @@ void RadioGetTemp(FC_Health* health){
 
 //TODO: Write Implementation for transmit and receive functions:
 
-void RadioTransmit(sensor_data_telemetry* packaged_data) {
-    memset(radio_transmit.LoRa_buff, 0, RH_RF95_FIFO_SIZE); // Clear the buffer before transmitting
+// Starts sending the telemetry packet and returns immediately.
+// If the previous packet is still on air, this one is skipped.
+// 0 = started, -1 = skipped (radio busy) or send failed.
+// RF95_send copies straight into the radio's FIFO, so no staging buffer is needed.
+int8_t RadioTransmit(sensor_data_telemetry* packaged_data) {
+    if (RF95_tx_busy(&radio_transmit)) {
+        return -1;
+    }
+
+    
+    memset(radio_transmit.LoRa_buff, 0, RH_RF95_MAX_MESSAGE_LEN); // Clear the buffer before transmitting
     memcpy(radio_transmit.LoRa_buff, packaged_data, sizeof(*packaged_data)); // Copy the packaged data into the buffer
     
-    RF95_send(&radio_transmit, radio_transmit.LoRa_buff, RH_RF95_FIFO_SIZE); // Send the data over the radio
+    return RF95_send(&radio_transmit, radio_transmit.LoRa_buff, RH_RF95_MAX_MESSAGE_LEN); // Send the data over the radio
 }
 RadioRxStatus RadioReceive(sphinx_uplink *uplink_buf){
     if (radio_receive.LoRa_buff == NULL) {
@@ -78,7 +87,7 @@ RadioRxStatus RadioReceive(sphinx_uplink *uplink_buf){
         RF95_Clear_IRQ(&radio_receive);
         return RADIO_RX_EMPTY;
     }
-    if (length > RH_RF95_FIFO_SIZE) {
+    if (length > RH_RF95_MAX_MESSAGE_LEN ) {
         RF95_Clear_IRQ(&radio_receive);
         return RADIO_RX_TOO_LARGE;
     }

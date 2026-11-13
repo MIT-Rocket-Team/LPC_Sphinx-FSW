@@ -1,6 +1,11 @@
 #include "states_setup.h"
 
 void state_setup(PlatformRuntime *runtime) {
+    // init radio algs
+    radio_send_init(&alg_radio_send); 
+    radio_receive_init(&alg_radio_receive); 
+
+
     // init pid algorithms
     // TODO: figure out gyro_filtered_mdps vs gyro_mdps
     if (sphinx_data.imu_readings != NULL) {
