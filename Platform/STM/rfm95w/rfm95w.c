@@ -20,7 +20,7 @@ HAL_StatusTypeDef RF95_write(RF95_Radio *radio, char reg, char wValue)
 	char buff[2]={0};
 	HAL_StatusTypeDef err;
 	
-	buff[0] = W | reg;
+	buff[0] = RF_WRITE | reg;
 	buff[1] = wValue;
 
 	HAL_GPIO_WritePin(radio->cs_port, radio->cs_pin, GPIO_PIN_RESET);
@@ -33,7 +33,7 @@ HAL_StatusTypeDef RF95_write(RF95_Radio *radio, char reg, char wValue)
 
 HAL_StatusTypeDef RF95_write_burst(RF95_Radio *radio, char reg, const uint8_t* data, int length)
 {
-	uint8_t cmd = W | reg;
+	uint8_t cmd = RF_WRITE | reg;
 	HAL_StatusTypeDef err;
 	
 	HAL_GPIO_WritePin(radio->cs_port, radio->cs_pin, GPIO_PIN_RESET);
@@ -54,7 +54,7 @@ void RF95_Delay(uint32_t time){
 
 char RF95_read(RF95_Radio *radio, char reg)
 {
-	char buff = R & reg;
+	char buff = RF_READ & reg;
 
 	HAL_GPIO_WritePin(radio->cs_port, radio->cs_pin, GPIO_PIN_RESET);
 	HAL_SPI_Transmit(radio->spi, (uint8_t*)&buff, 1, 100);
@@ -67,7 +67,7 @@ char RF95_read(RF95_Radio *radio, char reg)
 
 HAL_StatusTypeDef RF95_read_burst(RF95_Radio *radio, char reg, char* buffer, int length)
 {
-	buffer[0] = R & reg;
+	buffer[0] = RF_READ & reg;
 	HAL_StatusTypeDef err;
 	
 	HAL_GPIO_WritePin(radio->cs_port, radio->cs_pin, GPIO_PIN_RESET);

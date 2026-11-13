@@ -9,8 +9,8 @@
 #include <string.h>
 
 // Modifiers for read and send
-#define W	0x80
-#define R	0x7F
+#define RF_WRITE	0x80
+#define RF_READ		0x7F
 
 // CRC Thing
 #define CRC32_POLYNOMIAL 0xEDB88320u
