@@ -100,8 +100,9 @@ uint8_t rfm95w_read_temp(RF95_Radio *radio)
 void RF95_Reset(RF95_Radio *radio)
 {
 	HAL_GPIO_WritePin(radio->reset_port, radio->reset_pin, GPIO_PIN_RESET);
-	HAL_Delay(20);
+	RF95_Delay(20);
 	HAL_GPIO_WritePin(radio->reset_port, radio->reset_pin, GPIO_PIN_SET);
+	RF95_Delay(20);
 }
 
 bool RF95_Init(RF95_Radio *radio)
@@ -120,7 +121,7 @@ bool RF95_Init(RF95_Radio *radio)
 	RF95_sleep(radio);
 	
     RF95_write(radio, RH_RF95_REG_01_OP_MODE, RH_RF95_LONG_RANGE_MODE);
-    HAL_Delay(100); // Wait for sleep mode to take over from say, CAD
+    RF95_Delay(100); // Wait for sleep mode to take over from say, CAD
 
     // Check we are in sleep mode, with LORA set
 		rbuff = RF95_read(radio, RH_RF95_REG_01_OP_MODE);
@@ -293,24 +294,39 @@ bool RF95_receive_Timeout(RF95_Radio *radio, uint8_t* buf, uint16_t timeout)
 }
 
 
+bool RF95_tx_busy(RF95_Radio *radio)
+{
+	// The chip drops back to standby by itself when TxDone is set, so the cached
+	// mode stays RHModeTx until the next send; TxDone is what says it finished.
+	// After RF95_TX_TIMEOUT_MS the radio is treated as stuck (not busy), so the
+	// next send restarts it instead of waiting forever.
+	return radio->mode == RHModeTx && !RF95_Check_TxDone(radio) &&
+	       (HAL_GetTick() - radio->tx_start_ms) < RF95_TX_TIMEOUT_MS;
+}
+
 bool RF95_send(RF95_Radio *radio, uint8_t* data, int len)
 {
-	// int len = strlen((char*)data);
-
 	#if Header == Header_used
 	uint16_t header_len = sizeof(radio->tx_header_to);
 	#endif
-	
-    if (len > RH_RF95_MAX_MESSAGE_LEN)
-			return false;
 
-	RF95_waitPacketSent(radio); // Make sure we dont interrupt an outgoing message
+	if (radio == NULL || data == NULL || len <= 0 || len > RH_RF95_MAX_MESSAGE_LEN)
+		return false;
+
+	// Don't interrupt a packet that is still on air
+	if (RF95_tx_busy(radio))
+		return false;
+
 	RF95_setModeIdle(radio);
-		
+
 	if (!RF95_waitCAD(radio))
 		return false;  // Check channel activity
 
 	RF95_setModeIdle(radio);
+
+	// Clear the TxDone left over from the previous packet; otherwise
+	// RF95_tx_busy would see it and think this packet had already finished.
+	RF95_Clear_IRQ(radio);
 
     // Position at the beginning of the FIFO
 	RF95_write(radio, RH_RF95_REG_0D_FIFO_ADDR_PTR, 0);
@@ -334,12 +350,10 @@ bool RF95_send(RF95_Radio *radio, uint8_t* data, int len)
 	// RF95_write(RH_RF95_REG_0D_FIFO_ADDR_PTR, lenght_);
 	// RF95_read_burst(RH_RF95_REG_00_FIFO,(char*)rBuff, len);
 
-	RF95_setModeTx(radio); // Start the transmitter
-	while(!RF95_Check_TxDone(radio)){}
-		
-	RF95_setModeIdle(radio);
-
-	RF95_Clear_IRQ(radio);
+	// Start the transmitter and return; the chip sends from its own FIFO and
+	// returns to standby on TxDone. RF95_tx_busy() reports when it's finished.
+	RF95_setModeTx(radio);
+	radio->tx_start_ms = HAL_GetTick();
     return true;
 }
 
@@ -370,12 +384,14 @@ bool RF95_waitCAD(RF95_Radio *radio)
 
 bool RF95_waitPacketSent(RF95_Radio *radio)
 {
-	if (radio->mode == RHModeTx)
-    {
-		while(!RF95_Check_TxDone(radio));
-    }
+	// Blocks (yielding) until the current packet is done, or returns false if the
+	// radio is still not done after RF95_TX_TIMEOUT_MS.
+	while (RF95_tx_busy(radio))
+	{
+		RF95_Delay(1);
+	}
 
-    return true;
+	return !(radio->mode == RHModeTx && !RF95_Check_TxDone(radio));
 }
 
 

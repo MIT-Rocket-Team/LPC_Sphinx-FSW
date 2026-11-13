@@ -39,6 +39,9 @@
  #define RH_RF95_MAX_MESSAGE_LEN (RH_RF95_MAX_PAYLOAD_LEN - RH_RF95_HEADER_LEN)
 #endif
 
+// Longest a transmission may stay on air before the radio is treated as stuck
+#define RF95_TX_TIMEOUT_MS 1000
+
 // The crystal oscillator frequency of the module
 #define RH_RF95_FXOSC 32000000.0
 
@@ -266,7 +269,8 @@ typedef struct
 	RF95_Frequency frequency;
 	uint16_t cad_timeout;
 	char tx_header_to;
-	uint8_t LoRa_buff[RH_RF95_FIFO_SIZE];
+	uint32_t tx_start_ms;	// HAL tick when the current transmission started
+	uint8_t LoRa_buff[RH_RF95_MAX_MESSAGE_LEN];
 } RF95_Radio;
 
 void RF95_RadioConfigure(RF95_Radio *radio);
@@ -289,7 +293,12 @@ bool RF95_setFrequency(RF95_Radio *radio, float centre);
 //=====Send and receive=====//
 bool RF95_receive(RF95_Radio *radio, uint8_t* buf);
 bool RF95_receive_Timeout(RF95_Radio *radio, uint8_t* buf, uint16_t timeout);
+// Loads the packet into the radio's FIFO and starts transmitting, then returns
+// immediately (the caller's buffer can be reused right away). Returns false if
+// the previous packet is still on air, CAD saw activity, or len is out of range.
 bool RF95_send(RF95_Radio *radio, uint8_t* data, int len);
+// True while a packet started by RF95_send is still on air.
+bool RF95_tx_busy(RF95_Radio *radio);
 
 //=====Control=====//
 bool RF95_available(RF95_Radio *radio);

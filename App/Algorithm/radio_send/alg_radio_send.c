@@ -42,6 +42,10 @@ void radio_send_init(Algorithm* alg) {
 void radio_send_start(Algorithm *self, PlatformRuntime *runtime) {}
 
 void radio_send_loop(Algorithm *self, PlatformRuntime *runtime) {
+    if (runtime == NULL || runtime->io == NULL || runtime->io->radio_transmit == NULL) {
+        return; 
+    }
+
     sensor_data_telemetry telemetry = {0};
     // #ifdef FREERTOS_ENABLED
     //     // don't wait longer than the thread loop time

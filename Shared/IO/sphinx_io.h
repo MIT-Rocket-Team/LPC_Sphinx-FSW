@@ -21,7 +21,7 @@ typedef enum {
 // all io declarations, struct of function pointers for the platform runtime to use
 typedef struct {
     int8_t (*radio_init)(); // TODO: Match parametrs and run type to function in driver
-    void (*radio_transmit)(sensor_data_telemetry* packaged_data); // TODO: Fix Error
+    int8_t (*radio_transmit)(sensor_data_telemetry* packaged_data); 
     RadioRxStatus (*radio_receive)(sphinx_uplink *uplink_buf);
 
     // Define function pointer here for other health check stuff, placeholders for now

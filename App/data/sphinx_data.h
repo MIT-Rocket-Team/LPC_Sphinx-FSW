@@ -187,7 +187,7 @@ typedef enum {
 } FlightCommands;
 
 typedef struct {
-    FlightCommands commands;
+    uint8_t commands;
 
 } __attribute__((packed)) sphinx_uplink;
 

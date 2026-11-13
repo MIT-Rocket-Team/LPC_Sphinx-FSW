@@ -104,10 +104,6 @@ Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_ctlreq.c \
 Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_ioreq.c \
 Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Src/usbd_cdc.c \
 FATFS/Target/fatfs_platform.c \
-Middlewares/Third_Party/FreeRTOS/Source/portable/Common/mpu_wrappers_v2.c
-# Middlewares/Third_Party/FreeRTOS/Source/portable/Common/mpu_wrappers_v2.c
-# Middlewares/Third_Party/FreeRTOS/Source/portable/Common/mpu_wrappers_v2.c# Middlewares/Third_Party/FreeRTOS/Source/portable/Common/mpu_wrappers_v2.c
-# Middlewares/Third_Party/FreeRTOS/Source/portable/Common/mpu_wrappers_v2.c# Middlewares/Third_Party/FreeRTOS/Source/portable/Common/mpu_wrappers_v2.c
 # Middlewares/Third_Party/FreeRTOS/Source/portable/Common/mpu_wrappers_v2.c
 
 C_SOURCES += $(wildcard Shared/**/*.c)
