@@ -4,18 +4,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stddef.h>
+#include <rfm95w.h>
 
 
 #include <sphinx_data.h>
-
-typedef enum {
-    RADIO_RX_OK,
-    RADIO_RX_EMPTY,
-    RADIO_RX_CRC_ERROR,
-    RADIO_RX_TOO_LARGE,
-    RADIO_RX_TOO_SMALL,
-    RADIO_RX_IO_ERROR
-} RadioRxStatus;
 
 // all io declarations, struct of function pointers for the platform runtime to use
 typedef struct {

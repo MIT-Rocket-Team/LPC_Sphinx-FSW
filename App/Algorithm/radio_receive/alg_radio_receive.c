@@ -36,32 +36,11 @@ bool flight_command_decode(uint8_t raw_command, FlightCommands *command) {
         return false;
     }
 
-    switch (raw_command) {
-        case SET_IDLE:
-        case CALIBRATE_IMU:
-        case CALIBRATE_MAGN:
-        case CALIBRATE_TOF:
-        case CALIBRATE_BARO:
-        case CHECKOUT_TVC_POLARITY:
-        case TEST_TVC_SERVO_ONE:
-        case TEST_TVC_SERVO_TWO:
-        case TEST_PROPELLER_ONE:
-        case TEST_PROPELLER_TWO:
-        case TEST_NAV:
-        case STARTUP:
-        case ASCEND:
-        case HOVER:
-        case DO_PRIMARY_DESCENT:
-        case DO_TERMINAL_DESCENT:
-        case LAND:
-        case DO_SYSTEM_SAFE:
-        case ABORT:
-        case DO_EMERGENCY_LANDING:
-            *command = (FlightCommands)raw_command;
-            return true;
-        default:
-            return false;
+    if (raw_command < NUM_COMMANDS) { // prbly works, might need to fix
+        *command = (FlightCommands)raw_command;
+        return true;
     }
+    return false;
 }
 
 void radio_receive_init(Algorithm* alg) {

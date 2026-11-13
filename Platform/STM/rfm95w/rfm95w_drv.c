@@ -40,7 +40,7 @@ int8_t RadioConfigGeneral(RF95_Radio *radio, SPI_HandleTypeDef *spi, GPIO_TypeDe
         .LoRa_buff = {0}
     };
     int8_t status; 
-    HAL_Delay(100);
+    RF95_Delay(100);
     RF95_RadioConfigure(radio); // function in lower rfm95w.c code
     status = RF95_Init(radio); 
     return status; // 0 bad, 1 good
@@ -78,7 +78,7 @@ RadioRxStatus RadioReceive(sphinx_uplink *uplink_buf){
         RF95_Clear_IRQ(&radio_receive);
         return RADIO_RX_EMPTY;
     }
-    if (length > RH_RF95_FIFO_SIZE) {
+    if (length > RH_RF95_MAX_MESSAGE_LEN ) {
         RF95_Clear_IRQ(&radio_receive);
         return RADIO_RX_TOO_LARGE;
     }

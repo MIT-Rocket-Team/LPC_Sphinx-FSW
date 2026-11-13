@@ -56,7 +56,6 @@ void radio_send_loop(Algorithm *self, PlatformRuntime *runtime) {
         telemetry.state = cur_state->state_id;
     }
     
-    runtime->io->radio_init(); // initialize radio
     runtime->io->radio_transmit(&telemetry);
     
     // #ifdef FREERTOS_ENABLED

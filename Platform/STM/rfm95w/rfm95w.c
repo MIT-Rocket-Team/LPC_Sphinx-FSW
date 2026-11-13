@@ -2,7 +2,7 @@
 
 char MODEM_CONFIG_TABLE[5][3] =
 {
-    //  1d,     1e,      26
+	//  1d,     1e,      26
     { 0x72,   0x74,    0x00}, // Bw125Cr45Sf128 (the chip default)
     { 0x92,   0x74,    0x00}, // Bw500Cr45Sf128
     { 0x48,   0x94,    0x00}, // Bw31_25Cr48Sf512
@@ -44,6 +44,13 @@ HAL_StatusTypeDef RF95_write_burst(RF95_Radio *radio, char reg, const uint8_t* d
 	return err;
 }
 
+void RF95_Delay(uint32_t time){
+	#ifdef FREERTOS_ENABLED
+ 	osDelay(time);
+	#else
+	HAL_Delay(time);
+	#endif
+}
 
 char RF95_read(RF95_Radio *radio, char reg)
 {

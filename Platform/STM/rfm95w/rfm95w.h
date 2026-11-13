@@ -224,6 +224,14 @@
 #define CRC_IBM_SEED	0xFFFF
 #define CRC_CCITT_SEED	0x1D0F
 
+typedef enum {
+	RADIO_RX_OK,
+	RADIO_RX_EMPTY,
+	RADIO_RX_CRC_ERROR,
+	RADIO_RX_TOO_LARGE,
+	RADIO_RX_TOO_SMALL,
+	RADIO_RX_IO_ERROR
+} RadioRxStatus;
 
 typedef enum
 {
@@ -265,6 +273,8 @@ typedef struct
 } RF95_Radio;
 
 void RF95_RadioConfigure(RF95_Radio *radio);
+
+void RF95_Delay(uint32_t time);
 
 HAL_StatusTypeDef RF95_write(RF95_Radio *radio, char reg, char wValue);
 HAL_StatusTypeDef RF95_write_burst(RF95_Radio *radio, char reg, const uint8_t* data, int length);

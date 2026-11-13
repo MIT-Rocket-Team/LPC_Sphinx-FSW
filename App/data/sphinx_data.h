@@ -183,6 +183,7 @@ typedef enum {
     ABORT = 0x13,
     DO_EMERGENCY_LANDING = 0x14,
     CALIBRATE_GPS = 0x15, /* Reserved: no GPS-calibration state is defined. */
+    NUM_COMMANDS
 } FlightCommands;
 
 typedef struct {
