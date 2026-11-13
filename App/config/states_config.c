@@ -273,7 +273,7 @@ State emergency_landing_state = {
         &alg_read_tof,
         &alg_read_gps,
         &alg_read_imu,
-        &alg_read_magn
+        &alg_read_magn,
 
         // EKF
         &alg_ekf_predict,
@@ -646,10 +646,10 @@ State TVCServoOneTest = {
     .algorithm_count=23,
     .alg_enabled = 0xFFFFFFFF, 
     .state_id = STATE_TVC_SERVO_ONE_TEST
-}
+};
 
 State TVCServoTwoTest = {
-.algorithms = {
+    .algorithms = {
          // READ SENSORS
         &alg_read_baro,
         &alg_read_tof,
@@ -683,7 +683,7 @@ State TVCServoTwoTest = {
     .algorithm_count=23,
     .alg_enabled = 0xFFFFFFFF, 
     .state_id = STATE_TVC_SERVO_TWO_TEST
-}
+};
 
 State nav_test = {
     .algorithms = {

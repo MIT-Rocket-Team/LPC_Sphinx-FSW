@@ -5,6 +5,8 @@
 #include "sphinx_io.h"
 #include "sphinx_data.h"
 
+uint32_t host_time_ms(); 
+
 int8_t altimeter_init(); 
 int8_t altimeter_read(AltimeterReadings* readings); 
 

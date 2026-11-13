@@ -57,7 +57,7 @@ State* state_check_for_transitions(PlatformRuntime *runtime, State *curState) {
 }
 
 uint32_t getTimeElapsed(PlatformRuntime *runtime) {
-    return xTaskGetTickCount() - runtime->state_start_time;
+    return runtime->io->get_time_ms() - runtime->state_start_time;
 }
 
 

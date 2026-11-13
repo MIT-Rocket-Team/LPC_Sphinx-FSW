@@ -33,6 +33,8 @@ static StmStateMachine stm_sm;
 #ifdef HITL_SIM
     // TODO: update for sim
     static SphinxIO io = {
+        .get_time_ms = xTaskGetTickCount,
+
         .baro_init = hitl_altimeter_init,
         .baro_read = hitl_altimeter_read, 
         
@@ -50,6 +52,8 @@ static StmStateMachine stm_sm;
     }; 
 #else
     static SphinxIO io = {
+
+        .get_time_ms = xTaskGetTickCount,
 
         .radio_init = RadioConfig,
         .radio_transmit = RadioTransmit,

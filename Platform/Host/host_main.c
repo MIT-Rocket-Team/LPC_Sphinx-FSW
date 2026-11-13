@@ -26,6 +26,9 @@ int main() {
 
     // some other methods we have to implement for IO
     SphinxIO io = {
+
+        .get_time_ms = host_time_ms,
+
         .baro_init = altimeter_init,
         .baro_read = altimeter_read, 
         

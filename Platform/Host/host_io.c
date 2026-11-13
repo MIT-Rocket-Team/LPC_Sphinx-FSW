@@ -2,6 +2,11 @@
 #include <sim_link.h>
 #include <stdio.h>
 
+
+uint32_t host_time_ms() {
+    return (uint32_t)((clock() * 1000) / CLOCKS_PER_SEC);
+}
+
 int8_t altimeter_init() {
     printf("altimeter init\r\n"); 
     return 0; 

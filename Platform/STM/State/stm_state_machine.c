@@ -72,7 +72,7 @@ void stm_state_machine_master_loop(StmStateMachine *sm) {
     }
 
     sm->current_state = next;
-    sm->runtime->state_start_time = xTaskGetTickCount();
+    sm->runtime->state_start_time = sm->runtime->io->get_time_ms();
 
     if (sm->current_state != NULL) {
         state_start(sm->runtime, sm->current_state);
