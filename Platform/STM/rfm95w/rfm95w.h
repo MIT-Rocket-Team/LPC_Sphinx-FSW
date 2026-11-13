@@ -1,6 +1,12 @@
 #ifndef __RFM95W_H__
 #define __RFM95W_H__
 
+#ifdef FREERTOS_ENABLED
+#include "FreeRTOS.h"
+#include "task.h"
+#include "cmsis_os.h"
+#endif
+
 #include <main.h>
 #include <stm32h7xx_hal.h>
 #include <stdio.h>
@@ -223,15 +229,6 @@
 //Seeds
 #define CRC_IBM_SEED	0xFFFF
 #define CRC_CCITT_SEED	0x1D0F
-
-typedef enum {
-	RADIO_RX_OK,
-	RADIO_RX_EMPTY,
-	RADIO_RX_CRC_ERROR,
-	RADIO_RX_TOO_LARGE,
-	RADIO_RX_TOO_SMALL,
-	RADIO_RX_IO_ERROR
-} RadioRxStatus;
 
 typedef enum
 {

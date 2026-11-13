@@ -1,4 +1,6 @@
 #include "rfm95w.h"
+#include "cmsis_os2.h"                  // ::CMSIS:RTOS2
+
 
 char MODEM_CONFIG_TABLE[5][3] =
 {
@@ -45,11 +47,11 @@ HAL_StatusTypeDef RF95_write_burst(RF95_Radio *radio, char reg, const uint8_t* d
 }
 
 void RF95_Delay(uint32_t time){
-	#ifdef FREERTOS_ENABLED
- 	osDelay(time);
-	#else
+#ifdef FREERTOS_ENABLED
+	osDelay(time);
+#else
 	HAL_Delay(time);
-	#endif
+#endif
 }
 
 char RF95_read(RF95_Radio *radio, char reg)
