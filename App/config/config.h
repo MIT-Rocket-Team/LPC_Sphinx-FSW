@@ -14,7 +14,6 @@
 #include "read_magn.h"
 #include "tvc_steering.h"
 
-
 extern const PID_config altitude_controller_configs;
 
 extern const system_characteristics vehicle_chars;
@@ -51,14 +50,26 @@ extern const MagnLpfConfig magn_lpf_config;
 //actuator configs
 extern const system_characteristics prop_config;
 extern const system_characteristics thrust_scaling_config;
-extern const TvcSteeringConfig tvc_config; 
-//prop steering tests
 extern const system_characteristics prop_one_test_config;
 extern const system_characteristics prop_two_test_config;
+extern const TvcSteeringConfig tvc_config; 
+extern const TvcSteeringConfig tvc_config_y;
+extern const TvcSteeringConfig tvc_config_z;
+
 
 #define SERVO_N 32
 extern double Y_servo[SERVO_N];
 extern double Y_angle[SERVO_N];
 extern double Z_servo[SERVO_N];
 extern double Z_angle[SERVO_N];
+
+//state transition constants
+extern const double ascent_max_time;
+extern const double hover_max_time;
+
+extern const double terminal_descent_start_alt;
+extern const double landing_start_alt;
+
+extern const double r_yz_err_thresh;
+extern const double x_axis_eigang_err_thresh;
 #endif

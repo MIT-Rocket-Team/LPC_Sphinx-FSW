@@ -19,6 +19,9 @@
 #include "prop_steering.h"
 #include "tvc_steering.h"
 #include "thrust_scaling.h"
+#include "calibrate_alt.h"
+#include "calibrate_imu.h"
+#include "calibrate_magn.h"
 
 typedef enum {
     // PREFLIGHT STATES
@@ -42,6 +45,8 @@ typedef enum {
     STATE_TVC_POLARITY_CHECKOUT,
     STATE_PROPELLER_ONE_TEST,
     STATE_PROPELLER_TWO_TEST,
+    STATE_TVC_SERVO_ONE_TEST,
+    STATE_TVC_SERVO_TWO_TEST,
     STATE_NAV_TEST,
 } FlightStates; 
 
@@ -157,6 +162,9 @@ extern Algorithm alg_thrust_scaling;
 extern Algorithm alg_propellor_one;
 extern Algorithm alg_propellor_two;
 
+extern Algorithm alg_tvc_servo_y;
+extern Algorithm alg_tvc_servo_z;
+
 extern Algorithm altitude_control_ascent;
 
 //structs
@@ -177,6 +185,13 @@ extern AltReadParams baro_read_params;
 extern AltReadParams tof_read_params;
 extern ImuReadParams imu_read_params;
 extern MagnReadParams magn_read_params;
+
+//Calibration structrs
+extern ImuCalibrateParams imu_calibrate_params;
+extern AltCalibrateParams baro_calibrate_params;
+extern AltCalibrateParams tof_calibrate_params;
+extern MagnCalibrateParams magn_calibrate_params;
+extern ImuCalibrateConfig imu_calibrate_config;
 
 //PID dynamic state instances
 extern PID_state state_pid_alt;

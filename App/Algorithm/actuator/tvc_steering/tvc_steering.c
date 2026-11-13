@@ -2,12 +2,9 @@
 
 // TODO: make sure the start + stop conditions are right
 static void write_servos(const TvcSteeringConfig *config, control_output *output, PlatformRuntime *runtime, double beta_y_rad, double beta_z_rad) {
-    output->tvc_y_deg = (uint16_t) lround(interpolate(beta_y_rad * RAD_TO_DEG, config->y_angle, config->y_servo));
-    output->tvc_z_deg = (uint16_t) lround(interpolate(beta_z_rad * RAD_TO_DEG, config->z_angle, config->z_servo));
-
     if (runtime == NULL || runtime->io == NULL) return;
-    if (runtime->io->tvc_y_write != NULL) runtime->io->tvc_y_write(output->tvc_y_deg);
-    if (runtime->io->tvc_z_write != NULL) runtime->io->tvc_z_write(output->tvc_z_deg);
+    if (runtime->io->tvc_y_write != NULL) runtime->io->tvc_y_write((config->y_zero) ? 0 : output->tvc_y_deg);
+    if (runtime->io->tvc_z_write != NULL) runtime->io->tvc_z_write((config->z_zero) ? 0 : output->tvc_z_deg );
 }
 
 void tvc_steering_init(Algorithm *alg, const TvcSteeringConfig *config, control_output *output) {

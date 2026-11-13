@@ -8,10 +8,10 @@ void state_setup(PlatformRuntime *runtime) {
         y_tilt_params.gyro_rate_ptr = &sphinx_data.imu_readings->gyro_filtered_mdps[1];
         z_tilt_params.gyro_rate_ptr = &sphinx_data.imu_readings->gyro_filtered_mdps[2];
     }
-    //initialize kinematics alg
+    // KINEMATICS ALG
     kinematics_init(&alg_kinematics, &kinematics_params);
     
-    //initialize pid algs
+    // PID ALGS
     generic_pid_update_init(&alg_pid_alt_ascent, &alt_ascent_config, &state_pid_alt, &alt_params);
     generic_pid_update_init(&alg_pid_alt_hover, &alt_hover_config, &state_pid_alt, &alt_params);
     generic_pid_update_init(&alg_pid_alt_primary_descent, &alt_primary_descent_config, &state_pid_alt, &alt_params);
@@ -27,7 +27,7 @@ void state_setup(PlatformRuntime *runtime) {
     update_all_controllers_init(&alg_update_controllers, &pid_allupdate_params);
 
     
-    // init read algorithms
+    // READ ALGS
     baro_lpf_state = (AltLpfState){0};
     tof_lpf_state = (AltLpfState){0};
     imu_lpf_state = (ImuLpfState){0};
@@ -45,10 +45,30 @@ void state_setup(PlatformRuntime *runtime) {
     gps_read_init(&alg_read_gps, sphinx_data.gps_readings, &gps_lpf_config, &gps_lpf_state);
     magn_read_init(&alg_read_magn, &magn_read_params, &magn_lpf_config, &magn_lpf_state);
 
-    // init predict
+    // CALIBRATION
+    imu_calibrate_params = (ImuCalibrateParams) {.biases=&imu_biases, .readings=sphinx_data.imu_readings};
+    imu_calibrate_config = (ImuCalibrateConfig) {.gravity=9.81};
+
+    tof_calibrate_params = (AltCalibrateParams) {.biases=&tof_biases, .readings=sphinx_data.tof_readings};
+    baro_calibrate_params = (AltCalibrateParams) {.biases=&baro_biases, .readings=sphinx_data.baro_readings};
+    magn_calibrate_params = (MagnCalibrateParams) {.biases=&magn_biases, .readings=sphinx_data.magn_readings};
+
+    imu_calibrate_init(&alg_calibrate_imu, &imu_calibrate_params, &imu_calibrate_config);
+    alt_calibrate_init(&alg_calibrate_baro, &baro_calibrate_params);
+    alt_calibrate_init(&alg_calibrate_tof, &tof_calibrate_params);
+    magn_calibrate_init(&alg_calibrate_magn, &magn_calibrate_params);
+
+    // KALMAN FILTER
+    init_kalman_state(&ekf_state, sphinx_data.state_est);
+
+    // EKF PRAMS
+    ekf_predict_params.imu_readings = sphinx_data.imu_readings;
+    ekf_predict_params.controller_output = sphinx_data.controller_output;
+
+    // PREDICT
     ekf_predict_init(&alg_ekf_predict, &ekf_state, &ekf_predict_config, &ekf_predict_params);
 
-    // init update algs
+    // EKF UPDATE
     accel_update_init(&alg_ekf_update_accel, &ekf_state, &kalman_accel_config, sphinx_data.controller_output); // Note: PID needs to be implemented
     gps_update_init(&alg_ekf_update_gps, &ekf_state, &kalman_gps_config, sphinx_data.gps_readings);
     magn_update_init(&alg_ekf_update_magn, &ekf_state, &kalman_magn_config, sphinx_data.magn_readings);
@@ -56,17 +76,9 @@ void state_setup(PlatformRuntime *runtime) {
     alt_update_init(&alg_ekf_update_tof,&ekf_state, &kalman_altim_config, sphinx_data.tof_readings);
 
 
-    // Init Kalman filter
-    init_kalman_state(&ekf_state, sphinx_data.state_est);
-
-    // set parameters for ekf
-    ekf_predict_params.imu_readings = sphinx_data.imu_readings;
-    ekf_predict_params.controller_output = sphinx_data.controller_output;
-
     for (int i = 0; i < 9; i++) ekf_state.covariance[i * 9 + i] = kalman_initial_cov_diag[i];
 
-    
-    // init actuator algs
+    // ACTUATOR
     prop_steering_init(&alg_prop_steering, &prop_config, sphinx_data.controller_output);
     tvc_steering_init(&alg_tvc_steering, &tvc_config, sphinx_data.controller_output);
     tvc_moment_to_beta_init(&alg_tvc_moment_to_beta, sphinx_data.controller_output);
@@ -75,6 +87,11 @@ void state_setup(PlatformRuntime *runtime) {
     // Testing individual propellors
     prop_steering_init(&alg_propellor_one, &prop_one_test_config, sphinx_data.controller_output);
     prop_steering_init(&alg_propellor_two, &prop_two_test_config, sphinx_data.controller_output);
+
+    // Testing individual servos
+    tvc_steering_init(&alg_tvc_servo_y, &tvc_config_y, sphinx_data.controller_output);
+    tvc_steering_init(&alg_tvc_servo_z, &tvc_config_z, sphinx_data.controller_output);
+
     
     // more setup if we'd like (ie. global state)
 }

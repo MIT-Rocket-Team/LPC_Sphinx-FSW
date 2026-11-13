@@ -10,6 +10,7 @@
 
 typedef struct {
     double *y_angle, *y_servo, *z_angle, *z_servo;
+    bool y_zero, z_zero;
 } TvcSteeringConfig;
 
 

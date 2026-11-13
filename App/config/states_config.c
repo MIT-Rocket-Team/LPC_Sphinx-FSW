@@ -60,6 +60,7 @@ Algorithm alg_board_health_check;
 Algorithm alg_radio_send;
 Algorithm alg_radio_receive;
 
+// ACTUATORs
 Algorithm alg_prop_steering;
 Algorithm alg_tvc_steering;
 Algorithm alg_tvc_moment_to_beta;
@@ -67,6 +68,9 @@ Algorithm alg_thrust_scaling;
 
 Algorithm alg_propellor_one;
 Algorithm alg_propellor_two;
+
+Algorithm alg_tvc_servo_y;
+Algorithm alg_tvc_servo_z;
 
 Algorithm altitude_control_ascent;
 
@@ -76,12 +80,19 @@ MagnCalibrate magn_biases;
 AltCalibrate baro_biases;
 AltCalibrate tof_biases;
 
+ImuCalibrateParams imu_calibrate_params;
+AltCalibrateParams baro_calibrate_params;
+AltCalibrateParams tof_calibrate_params;
+MagnCalibrateParams magn_calibrate_params;
+ImuCalibrateConfig imu_calibrate_config;
+
 kalman_state ekf_state;
 EkfPredictParams ekf_predict_params;
 AltReadParams baro_read_params;
 AltReadParams tof_read_params;
 ImuReadParams imu_read_params;
 MagnReadParams magn_read_params;
+
 AltLpfState baro_lpf_state;
 AltLpfState tof_lpf_state;
 ImuLpfState imu_lpf_state;
@@ -159,7 +170,7 @@ Kinematics_Params kinematics_params = {
 // PRE FLIGHT STATES
 
 State idle_state = {
-    // ONLY READ ON IDLE STATE
+    // ONLY READ RADIO ON IDLE STATE
     .algorithms = {
         &alg_radio_receive, 
 
@@ -172,13 +183,22 @@ State idle_state = {
 
 State startup_state = {
     .algorithms = {
+        // READ SENSORS
+        &alg_read_baro,
+        &alg_read_tof,
+        &alg_read_gps,
+        &alg_read_imu,
+        &alg_read_magn
+
+        // EKF
         &alg_ekf_predict,
         &alg_ekf_update_accel,
         &alg_ekf_update_magn,
         &alg_ekf_update_gps,
         &alg_ekf_update_tof,
+
     },
-    .algorithm_count = 5, 
+    .algorithm_count = 10, 
     .alg_enabled = 0xFFFFFFFF, 
     .state_id = STATE_STARTUP
 };
@@ -226,26 +246,44 @@ State tof_calibration_state = {
 // OFF NOMINAL STATES
 State abort_state = {
     .algorithms = {
+        // READ SENSORS
+        &alg_read_baro,
+        &alg_read_tof,
+        &alg_read_gps,
+        &alg_read_imu,
+        &alg_read_magn
+
+        // EKF
         &alg_ekf_predict,
         &alg_ekf_update_accel,
         &alg_ekf_update_magn,
         &alg_ekf_update_gps,
         &alg_ekf_update_tof,
+
     },
-    .algorithm_count = 5, 
+    .algorithm_count = 10, 
     .alg_enabled = 0xFFFFFFFF, 
     .state_id = STATE_ABORT
 };
 
 State emergency_landing_state = {
     .algorithms = {
+        // READ SENSORS
+        &alg_read_baro,
+        &alg_read_tof,
+        &alg_read_gps,
+        &alg_read_imu,
+        &alg_read_magn
+
+        // EKF
         &alg_ekf_predict,
         &alg_ekf_update_accel,
         &alg_ekf_update_magn,
         &alg_ekf_update_gps,
         &alg_ekf_update_tof,
+
     },
-    .algorithm_count = 5, 
+    .algorithm_count = 10, 
     .alg_enabled = 0xFFFFFFFF, 
     .state_id = STATE_EMERGENCY_LANDING
 };
@@ -253,7 +291,14 @@ State emergency_landing_state = {
 // FLIGHT STATES
 State ascent = {
     .algorithms = {
-        //ekf algs
+        // READ SENSORS
+        &alg_read_baro,
+        &alg_read_tof,
+        &alg_read_gps,
+        &alg_read_imu,
+        &alg_read_magn,
+
+        // EKF
         &alg_ekf_predict,
         &alg_ekf_update_accel,
         &alg_ekf_update_magn,
@@ -275,9 +320,9 @@ State ascent = {
         &alg_prop_steering,
         &alg_tvc_steering,
         &alg_tvc_moment_to_beta,
-        &alg_thrust_scaling,
+        &alg_thrust_scaling
     },
-    .algorithm_count = 18, 
+    .algorithm_count = 23, 
     .alg_enabled = 0xFFFFFFFF, 
     .state_id = STATE_ASCENT
 };
@@ -285,7 +330,7 @@ State ascent = {
 
 State hover = {
     .algorithms = {
-        //ekf algs
+        // ekf algs
         &alg_ekf_predict,
         &alg_ekf_update_accel,
         &alg_ekf_update_magn,
@@ -293,7 +338,14 @@ State hover = {
         &alg_ekf_update_tof,
         &alg_ekf_update_baro,
 
-        //PID update algs
+         // READ SENSORS
+        &alg_read_baro,
+        &alg_read_tof,
+        &alg_read_gps,
+        &alg_read_imu,
+        &alg_read_magn,
+
+        // PID update algs
         &alg_pid_y_pos,
         &alg_pid_z_pos,
         &alg_pid_y_tilt,
@@ -303,13 +355,13 @@ State hover = {
         &alg_kinematics,
         &alg_update_controllers,
         
-        //actuator algs
+        // actuator algs
         &alg_prop_steering,
         &alg_tvc_steering,
         &alg_tvc_moment_to_beta,
-        &alg_thrust_scaling,
+        &alg_thrust_scaling
     }, 
-    .algorithm_count=18,
+    .algorithm_count=23,
     .alg_enabled = 0xFFFFFFFF, 
     .state_id = STATE_HOVER
 };
@@ -323,6 +375,13 @@ State primary_descent = {
         &alg_ekf_update_gps,
         &alg_ekf_update_tof,
         &alg_ekf_update_baro,
+
+         // READ SENSORS
+        &alg_read_baro,
+        &alg_read_tof,
+        &alg_read_gps,
+        &alg_read_imu,
+        &alg_read_magn,
         
         //PID update algs
         &alg_pid_y_pos,
@@ -338,9 +397,9 @@ State primary_descent = {
         &alg_prop_steering,
         &alg_tvc_steering,
         &alg_tvc_moment_to_beta,
-        &alg_thrust_scaling,
+        &alg_thrust_scaling
     }, 
-    .algorithm_count=18,
+    .algorithm_count=23,
     .alg_enabled = 0xFFFFFFFF, 
     .state_id = STATE_PRIMARY_DESCENT
 };
@@ -354,6 +413,13 @@ State terminal_descent = {
         &alg_ekf_update_gps,
         &alg_ekf_update_tof,
         &alg_ekf_update_baro,
+
+         // READ SENSORS
+        &alg_read_baro,
+        &alg_read_tof,
+        &alg_read_gps,
+        &alg_read_imu,
+        &alg_read_magn,
 
         //PID update algs
         &alg_pid_y_pos,
@@ -371,7 +437,7 @@ State terminal_descent = {
         &alg_tvc_moment_to_beta,
         &alg_thrust_scaling,
     }, 
-    .algorithm_count=18,
+    .algorithm_count=23,
     .alg_enabled = 0xFFFFFFFF, 
     .state_id = STATE_TERMINAL_DESCENT
 };
@@ -385,6 +451,13 @@ State landing = {
         &alg_ekf_update_gps,
         &alg_ekf_update_tof,
         &alg_ekf_update_baro,
+
+         // READ SENSORS
+        &alg_read_baro,
+        &alg_read_tof,
+        &alg_read_gps,
+        &alg_read_imu,
+        &alg_read_magn,
         
         //PID update algorithms
         &alg_pid_y_pos,
@@ -402,7 +475,7 @@ State landing = {
         &alg_tvc_moment_to_beta,
         &alg_thrust_scaling,
     }, 
-    .algorithm_count=18,
+    .algorithm_count=23,
     .alg_enabled = 0xFFFFFFFF, 
     .state_id = STATE_LANDING
 };
@@ -416,8 +489,15 @@ State system_safe = {
         &alg_ekf_update_gps,
         &alg_ekf_update_tof,
         &alg_ekf_update_baro,
+
+         // READ SENSORS
+        &alg_read_baro,
+        &alg_read_tof,
+        &alg_read_gps,
+        &alg_read_imu,
+        &alg_read_magn,
     }, 
-    .algorithm_count=6,
+    .algorithm_count=11,
     .alg_enabled = 0xFFFFFFFF, 
     .state_id = STATE_SYSTEM_SAFE
 };
@@ -425,6 +505,13 @@ State system_safe = {
 // CHECKOUT STATES
 State tvc_polarity_checkout = {
     .algorithms = {
+         // READ SENSORS
+        &alg_read_baro,
+        &alg_read_tof,
+        &alg_read_gps,
+        &alg_read_imu,
+        &alg_read_magn,
+
         //ekf algs
         &alg_ekf_predict,
         &alg_ekf_update_accel,
@@ -445,13 +532,20 @@ State tvc_polarity_checkout = {
         &alg_tvc_moment_to_beta,
         &alg_thrust_scaling,
     }, 
-    .algorithm_count=15,
+    .algorithm_count=23,
     .alg_enabled = 0xFFFFFFFF, 
     .state_id = STATE_TVC_POLARITY_CHECKOUT
 };
 
 State propeller_one_test = {
     .algorithms = {
+         // READ SENSORS
+        &alg_read_baro,
+        &alg_read_tof,
+        &alg_read_gps,
+        &alg_read_imu,
+        &alg_read_magn,
+
         //ekf algs
         &alg_ekf_predict,
         &alg_ekf_update_accel,
@@ -475,13 +569,20 @@ State propeller_one_test = {
         &alg_tvc_moment_to_beta,
         &alg_thrust_scaling,
     }, 
-    .algorithm_count=17,
+    .algorithm_count=23,
     .alg_enabled = 0xFFFFFFFF, 
     .state_id = STATE_PROPELLER_ONE_TEST
 };
 
 State propeller_two_test = {
     .algorithms = {
+         // READ SENSORS
+        &alg_read_baro,
+        &alg_read_tof,
+        &alg_read_gps,
+        &alg_read_imu,
+        &alg_read_magn,
+
         //ekf algs
         &alg_ekf_predict,
         &alg_ekf_update_accel,
@@ -505,10 +606,84 @@ State propeller_two_test = {
         &alg_tvc_moment_to_beta,
         &alg_thrust_scaling,
     }, 
-    .algorithm_count=17,
+    .algorithm_count=23,
     .alg_enabled = 0xFFFFFFFF, 
     .state_id = STATE_PROPELLER_TWO_TEST
 };
+
+State TVCServoOneTest = {
+.algorithms = {
+        //ekf algs
+        &alg_ekf_predict,
+        &alg_ekf_update_accel,
+        &alg_ekf_update_magn,
+        &alg_ekf_update_gps,
+        &alg_ekf_update_tof,
+        &alg_ekf_update_baro,
+
+         // READ SENSORS
+        &alg_read_baro,
+        &alg_read_tof,
+        &alg_read_gps,
+        &alg_read_imu,
+        &alg_read_magn,
+        
+        //PID update algorithms
+        &alg_pid_y_pos,
+        &alg_pid_z_pos,
+        &alg_pid_y_tilt,
+        &alg_pid_z_tilt,
+        &alg_pid_roll,
+        &alg_pid_alt_ascent,
+        &alg_kinematics,
+        &alg_update_controllers,
+        
+        //actuator algs
+        &alg_tvc_servo_y,
+        &alg_tvc_moment_to_beta,
+        &alg_thrust_scaling,
+    }, 
+    .algorithm_count=23,
+    .alg_enabled = 0xFFFFFFFF, 
+    .state_id = STATE_TVC_SERVO_ONE_TEST
+}
+
+State TVCServoTwoTest = {
+.algorithms = {
+         // READ SENSORS
+        &alg_read_baro,
+        &alg_read_tof,
+        &alg_read_gps,
+        &alg_read_imu,
+        &alg_read_magn,
+
+        //ekf algs
+        &alg_ekf_predict,
+        &alg_ekf_update_accel,
+        &alg_ekf_update_magn,
+        &alg_ekf_update_gps,
+        &alg_ekf_update_tof,
+        &alg_ekf_update_baro,
+        
+        //PID update algorithms
+        &alg_pid_y_pos,
+        &alg_pid_z_pos,
+        &alg_pid_y_tilt,
+        &alg_pid_z_tilt,
+        &alg_pid_roll,
+        &alg_pid_alt_ascent,
+        &alg_kinematics,
+        &alg_update_controllers,
+        
+        //actuator algs
+        &alg_tvc_servo_z,
+        &alg_tvc_moment_to_beta,
+        &alg_thrust_scaling,
+    }, 
+    .algorithm_count=23,
+    .alg_enabled = 0xFFFFFFFF, 
+    .state_id = STATE_TVC_SERVO_TWO_TEST
+}
 
 State nav_test = {
     .algorithms = {
@@ -520,8 +695,15 @@ State nav_test = {
         &alg_ekf_update_tof,
         &alg_ekf_update_baro,
 
+         // READ SENSORS
+        &alg_read_baro,
+        &alg_read_tof,
+        &alg_read_gps,
+        &alg_read_imu,
+        &alg_read_magn,
+
     }, 
-    .algorithm_count=6,
+    .algorithm_count=11,
     .alg_enabled = 0xFFFFFFFF, 
     .state_id = STATE_NAV_TEST
 };

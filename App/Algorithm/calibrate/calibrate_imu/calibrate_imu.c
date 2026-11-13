@@ -3,14 +3,16 @@
 #include "sphinx_io.h"
 #include "lpf.h"
 
-void imu_calibrate_init(Algorithm* alg, ImuCalibrateParams* params, const ImuCalibrateConfig* config, ImuCalibrateContext* context) {
+static ImuCalibrateContext imu_calibrate_context = {.max_packets=1818};
+
+void imu_calibrate_init(Algorithm* alg, ImuCalibrateParams* params, const ImuCalibrateConfig* config) {
     alg->start = imu_calibrate_start; 
     alg->loop = imu_calibrate_loop; 
     alg->stop = imu_calibrate_stop;
 
     alg->configs = config; 
     alg->params = params;
-    alg->context = context;
+    alg->context = &imu_calibrate_context;
 
     alg->thread_idx = THREAD_30HZ;
 }
@@ -45,7 +47,7 @@ void imu_calibrate_loop(Algorithm *self, PlatformRuntime *runtime) {
     }
 
     biases->num_packets = biases->num_packets + 1;
-    if (biases->num_packets > configs->max_packets) runtime->request_transition(runtime->state_machine_ctx, &idle_state);
+    if (biases->num_packets > totals->max_packets) runtime->request_transition(runtime->state_machine_ctx, &idle_state);
 
 }
 

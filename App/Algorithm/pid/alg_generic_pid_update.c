@@ -84,7 +84,6 @@ static void compute_frame_kinematics(Kinematics_Params* params) {
 }
 
 
-
 double pid_update(
     PID_state* pid_state,
     const PID_config* config,
@@ -176,6 +175,8 @@ void generic_pid_update_init(Algorithm* alg, const PID_config* config, PID_state
     alg->configs = config;
     alg->params = params;
     alg->thread_idx = THREAD_50HZ;
+    memset(state, 0, sizeof(PID_state)); // TODO: memsetting to zero will cause unintended behavior (a "kick" whenever states transition. We should either change states to not stop/start, or change this to not memset)
+
 }
 
 void generic_pid_update_start(Algorithm *self, PlatformRuntime *runtime) {
@@ -184,7 +185,7 @@ void generic_pid_update_start(Algorithm *self, PlatformRuntime *runtime) {
     printf("PID start...\r\n");
 
     PID_state *state = (PID_state*)self->context;
-    memset(state, 0, sizeof(PID_state)); // TODO: memsetting to zero will cause unintended behavior (a "kick" whenever states transition. We should either change states to not stop/start, or change this to not memset)
+    // memset(state, 0, sizeof(PID_state)); // TODO: memsetting to zero will cause unintended behavior (a "kick" whenever states transition. We should either change states to not stop/start, or change this to not memset)
 }
 
 void generic_pid_update_loop(Algorithm *self, PlatformRuntime *runtime) {

@@ -3,13 +3,15 @@
 #include "sphinx_io.h"
 #include "lpf.h"
 
-void magn_calibrate_init(Algorithm* alg, MagnCalibrateParams* params, MagnCalibrateContext* context) {
+static MagnCalibrateContext magn_calibrate_context = {.magn_min={0, 0, 0}, .magn_max={0, 0, 0}, .max_packets=1818, .num_packets=0};
+
+void magn_calibrate_init(Algorithm* alg, MagnCalibrateParams* params) {
     alg->start = magn_calibrate_start; 
     alg->loop = magn_calibrate_loop; 
     alg->stop = magn_calibrate_stop;
 
     alg->params = params;
-    alg->context = context;
+    alg->context = &magn_calibrate_context;
 
     alg->thread_idx = THREAD_30HZ; // TODO: thread idx may be changed (depends on this sensor's data rate)
 }

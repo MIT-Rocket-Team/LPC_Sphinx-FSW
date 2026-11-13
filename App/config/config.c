@@ -258,7 +258,27 @@ const TvcSteeringConfig tvc_config = {
     .y_angle = 0, 
     .y_servo = 0, 
     .z_angle=0, 
-    .z_servo=0
+    .z_servo=0,
+    .y_zero = FALSE,
+    .z_zero = FALSE
+};
+
+const TvcSteeringConfig tvc_config_y = {
+    .y_angle = 0, 
+    .y_servo = 0, 
+    .z_angle=0, 
+    .z_servo=0,
+    .y_zero = FALSE,
+    .z_zero = TRUE
+};
+
+const TvcSteeringConfig tvc_config_z = {
+    .y_angle = 0, 
+    .y_servo = 0, 
+    .z_angle=0, 
+    .z_servo=0,
+    .y_zero = TRUE,
+    .z_zero = FALSE
 };
 
 const system_characteristics prop_one_test_config = {
@@ -274,3 +294,13 @@ const system_characteristics prop_two_test_config = {
     .ktheta = 0, 
     .m = 0
 };
+
+//STATE TRANSITION CONSTS
+const double ascent_max_time = 10000; //TODO: update these numbers
+const double hover_max_time = 10000;
+
+const double terminal_descent_start_alt = 10; //TODO: update these numbers
+const double landing_start_alt = 1;
+
+const double r_yz_err_thresh = 1; //TODO: update these numbers (ask ethan lai?)
+const double x_axis_eigang_err_thresh = 15; // (in degrees)

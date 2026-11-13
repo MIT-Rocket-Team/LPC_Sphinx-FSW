@@ -127,7 +127,11 @@ C_INCLUDES = \
 -IApp/Algorithm/actuator/prop_steering \
 -IApp/Algorithm/actuator/tvc_steering \
 -IApp/Algorithm/actuator/tvc_moment_to_beta \
--IApp/Algorithm/actuator/thrust_scaling
+-IApp/Algorithm/actuator/thrust_scaling \
+-IApp/Algorithm/radio_send/alg_radio_send \
+-IApp/Algorithm/radio_receive/alg_radio_receive \
+-IApp/Algorithm/sphinx_health_alg_health_check 
+
 
 # Compile gcc flags
 CFLAGS += $(C_DEFS) $(C_INCLUDES) $(OPT) -Wall -fdata-sections -ffunction-sections

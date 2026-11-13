@@ -8,7 +8,8 @@
 typedef struct { 
     double magn_max[3];
     double magn_min[3];
-    double max_packets; //TODO: Define
+    double num_packets;
+    double max_packets;
 } MagnCalibrateContext;
 
 
@@ -17,7 +18,7 @@ typedef struct {
     MagnReadings* readings;
 } MagnCalibrateParams;
 
-void magn_calibrate_init(Algorithm* alg, MagnCalibrateParams* params, MagnCalibrateContext* context); 
+void magn_calibrate_init(Algorithm* alg, MagnCalibrateParams* params); 
 
 void magn_calibrate_start(Algorithm *self, PlatformRuntime *runtime); 
 void magn_calibrate_loop(Algorithm *self, PlatformRuntime *runtime); 

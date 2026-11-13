@@ -7,13 +7,13 @@
 
 typedef struct { 
     double gravity;  // Gravity is +9.81
-    double max_packets; // TODO: update
 } ImuCalibrateConfig;
 
 typedef struct { 
     double accel_total[3];
     double gyro_total[3];
     double num_packets;
+    double max_packets;
 } ImuCalibrateContext;
 
 
@@ -22,7 +22,7 @@ typedef struct {
     ImuReadings* readings;
 } ImuCalibrateParams;
 
-void imu_calibrate_init(Algorithm* alg, ImuCalibrateParams* params, const ImuCalibrateConfig* config, ImuCalibrateContext* context); 
+void imu_calibrate_init(Algorithm* alg, ImuCalibrateParams* params, const ImuCalibrateConfig* config); 
 
 void imu_calibrate_start(Algorithm *self, PlatformRuntime *runtime); 
 void imu_calibrate_loop(Algorithm *self, PlatformRuntime *runtime); 

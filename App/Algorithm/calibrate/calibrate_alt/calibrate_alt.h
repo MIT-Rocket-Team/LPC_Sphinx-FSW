@@ -9,9 +9,9 @@
 #include "states_config.h"
 
 typedef struct { 
-    double alt_max;
-    double alt_min;
-    double max_packets; // TODO: DEFINEEEE
+    double alt_total;
+    double num_packets;
+    double max_packets;
 } AltCalibrateContext;
 
 typedef struct {
@@ -19,7 +19,7 @@ typedef struct {
     AltimeterReadings* readings;
 } AltCalibrateParams;
 
-void alt_calibrate_init(Algorithm* alg, AltCalibrateParams* params, AltCalibrateContext* context); 
+void alt_calibrate_init(Algorithm* alg, AltCalibrateParams* params); 
 
 void alt_calibrate_start(Algorithm *self, PlatformRuntime *runtime); 
 void alt_calibrate_loop(Algorithm *self, PlatformRuntime *runtime); 

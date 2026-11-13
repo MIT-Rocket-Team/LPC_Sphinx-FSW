@@ -242,6 +242,9 @@ C_INCLUDES += -IApp/Algorithm/sphinx_health \
 -IApp/Algorithm/actuator/tvc_steering \
 -IApp/Algorithm/actuator/tvc_moment_to_beta \
 -IApp/Algorithm/actuator/thrust_scaling \
+-IApp/Algorithm/radio_send/alg_radio_send \
+-IApp/Algorithm/radio_receive/alg_radio_receive \
+-IApp/Algorithm/sphinx_health_alg_health_check 
 
 C_INCLUDES += -IApp/config \
 -IApp/utils \
