@@ -16,6 +16,7 @@ struct PlatformRuntime {
     SphinxIO *io; 
 
     bool enable_threads; 
+    uint32_t state_start_time; 
 };
 
 #endif
