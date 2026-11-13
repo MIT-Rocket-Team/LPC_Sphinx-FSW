@@ -61,7 +61,7 @@ uint32_t getTimeElapsed(PlatformRuntime *runtime) {
 }
 
 
-static double eigenangle() {
+double eigenangle() {
     VehicleState* s = (VehicleState*) sphinx_data.state_est;
     double q[4] = { s->qw, s->qx, s->qy, s->qz };
     quaternion_norm(q);                                   // q = [w, v]
