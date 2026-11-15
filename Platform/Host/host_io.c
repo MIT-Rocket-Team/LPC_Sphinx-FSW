@@ -108,3 +108,8 @@ int8_t radio_transmit(sensor_data_telemetry* packaged_data) {
     memcpy(&sim_link_command()->telemetry, packaged_data, sizeof(*packaged_data));
     return 0; 
 }
+
+RadioRxStatus radio_receive(sphinx_uplink *uplink_buf) {
+    memcpy(uplink_buf, &sim_link_state()->uplink, sizeof(*uplink_buf));
+    return 0; 
+}

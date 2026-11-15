@@ -32,7 +32,7 @@ int main() {
 
         .radio_init = NULL, 
         .radio_transmit = radio_transmit, 
-        .radio_receive = NULL,
+        .radio_receive = radio_receive,
 
         .health_check_power_supply_voltage = NULL, 
         .health_check_servo_voltage = NULL, 
@@ -77,7 +77,7 @@ int main() {
 
     state_setup(&host_runtime); 
 
-    host_state_machine_request_transition(&host_sm, &nav_test); 
+    host_state_machine_request_transition(&host_sm, &idle_state); 
 
 
     #ifdef DISABLE_LINK
