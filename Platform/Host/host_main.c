@@ -2,6 +2,7 @@
 #include "platform_runtime.h"
 #include "host_state_machine.h"
 #include "states_config.h"
+#include "sphinx_data.h"
 #include "host_io.h"
 #include "sim_link.h"
 #include <stdio.h>
@@ -76,7 +77,7 @@ int main() {
 
     state_setup(&host_runtime); 
 
-    host_state_machine_request_transition(&host_sm, &idle_state); 
+    host_state_machine_request_transition(&host_sm, &nav_test); 
 
 
     #ifdef DISABLE_LINK
@@ -95,6 +96,10 @@ int main() {
         while (sim_link_recv_state()) {
             printf("Starting one simulation loop. \r\n"); 
             loop_host_state_machine(&host_sm); 
+
+            VehicleState* e = sphinx_data.state_est;
+            fprintf(stderr, "EST,%.4f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n", sim_link_state()->sim_time_s,
+                    e->px, e->py, e->pz, e->vx, e->vy, e->vz, e->qw, e->qx, e->qy, e->qz);
 
             State* cur = host_state_machine_get_state(&host_sm); 
             if (cur != NULL) printf("Current State: %d\r\n", cur->state_id); 

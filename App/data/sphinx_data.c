@@ -2,10 +2,11 @@
 
 
 // identity quaternion (qw = 1) so attitude math is valid before the first update
-// TODO: UPDATE VALUES
-VehicleState state_est = { .qw = 1.0 }; // note: initalized to 1 bc if 0 then will never update
-VehicleState state_ref = { .qw = 1.0 };
 
+VehicleState state_est = { .qw = 1.0 }; // note: initalized to 1 bc if 0 then will never update
+VehicleState state_ref = { .px = 0.5, .qw = 1.0 }; //note: from v1
+
+// TODO: UPDATE VALUES
 control_output controller_output = {0};
 
 // sensor readings
