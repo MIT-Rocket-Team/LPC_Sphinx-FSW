@@ -79,7 +79,8 @@ void state_setup(PlatformRuntime *runtime) {
     magn_update_init(&alg_ekf_update_magn, &ekf_state, &kalman_magn_config, sphinx_data.magn_readings);
     alt_update_init(&alg_ekf_update_baro,&ekf_state, &kalman_altim_config, sphinx_data.baro_readings);
     alt_update_init(&alg_ekf_update_tof,&ekf_state, &kalman_altim_config, sphinx_data.tof_readings);
-
+    ekf_predict_init(&alg_ekf_predict_ground, &ekf_state, &ekf_predict_ground_config, &ekf_predict_params);
+    accel_update_init(&alg_ekf_update_accel_ground, &ekf_state, &kalman_accel_ground_config, sphinx_data.controller_output);
 
     for (int i = 0; i < 9; i++) ekf_state.covariance[i * 9 + i] = kalman_initial_cov_diag[i];
 

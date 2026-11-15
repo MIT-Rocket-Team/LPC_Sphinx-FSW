@@ -52,8 +52,8 @@ void accel_update_loop(Algorithm *self, PlatformRuntime *runtime) {
 
     double A_actual[3*1]; 
     // subtract by g_N, gravity in inertial frame
+    A_actual[0] = A_tot[0] + (accel_config->on_pad ? GRAVITY_ACCEL : 0.0);
     // being on the ground will cause this estimate to drift downwards, but our barometer should correct for it
-    A_actual[0] = A_tot[0];
     A_actual[1] = A_tot[1]; 
     A_actual[2] = A_tot[2]; 
 

@@ -24,10 +24,15 @@ void gps_read_loop(Algorithm *self, PlatformRuntime *runtime) {
     GpsLpfState *state = (GpsLpfState *)self->context;
     if (gps == NULL || runtime->io->gps_read == NULL) return;
 
+    // static int tick = 0;
+    // if (tick++ % 5 != 0) return;   // new fix every 100 ms
+
     // read w new value
     if (runtime->io->gps_read(gps) != 0) return;
 
     double alpha = gps_alpha(config, gps);
+
+    if (alpha <= 0.0) return;
 
     if (!state->initialized) {
         state->north_filtered_m = gps->north_m;

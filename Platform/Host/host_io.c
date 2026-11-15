@@ -7,7 +7,6 @@
 #include "interpolate.h"
 #include "prop_steering.h"
 
-
 uint32_t host_time_ms() {
     return (uint32_t)((clock() * 1000) / CLOCKS_PER_SEC);
 }
@@ -79,6 +78,8 @@ int8_t gps_read(GpsReadings* readings) {
     const SimToFcPacket* sim = sim_link_state();
     readings->north_m = sim->gps[0];
     readings->east_m = sim->gps[1];
+    readings->fix_quality = 1;
+    readings->num_sats = 10;
     return 0;
 }
 

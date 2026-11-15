@@ -55,6 +55,8 @@ Algorithm alg_ekf_update_magn;
 Algorithm alg_ekf_update_baro;
 Algorithm alg_ekf_update_tof;
 Algorithm alg_ekf_predict;
+Algorithm alg_ekf_predict_ground;
+Algorithm alg_ekf_update_accel_ground;
 
 Algorithm alg_board_health_check;
 Algorithm alg_radio_send;
@@ -184,14 +186,15 @@ State idle_state = {
         &alg_read_magn,
 
         // EKF
-        &alg_ekf_predict,
-        &alg_ekf_update_accel,
+        &alg_ekf_predict_ground,
+        &alg_ekf_update_accel_ground,
         &alg_ekf_update_magn,
         &alg_ekf_update_gps,
         &alg_ekf_update_tof,
+        &alg_ekf_update_baro
     },
-    .algorithm_count = 12, 
-    .algorithm_count = 12, 
+    .algorithm_count = 13, 
+    .algorithm_count = 13, 
     .alg_enabled = 0xFFFFFFFF, 
     .state_id = STATE_IDLE
 };
@@ -211,9 +214,10 @@ State startup_state = {
         &alg_ekf_update_magn,
         &alg_ekf_update_gps,
         &alg_ekf_update_tof,
+        &alg_ekf_update_baro
 
     },
-    .algorithm_count = 10, 
+    .algorithm_count = 11, 
     .alg_enabled = 0xFFFFFFFF, 
     .state_id = STATE_STARTUP
 };

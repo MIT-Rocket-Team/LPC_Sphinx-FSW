@@ -158,6 +158,8 @@ extern Algorithm alg_ekf_update_magn;
 extern Algorithm alg_ekf_update_baro;
 extern Algorithm alg_ekf_update_tof;
 extern Algorithm alg_ekf_predict;
+extern Algorithm alg_ekf_predict_ground;
+extern Algorithm alg_ekf_update_accel_ground;
 
 extern Algorithm alg_prop_steering;
 extern Algorithm alg_tvc_steering;

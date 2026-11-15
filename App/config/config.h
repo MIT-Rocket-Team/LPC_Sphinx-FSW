@@ -26,6 +26,8 @@ extern const KalmanGpsConfig kalman_gps_config;
 extern const KalmanMagnConfig kalman_magn_config;
 extern const KalmanAltimConfig kalman_altim_config;
 extern const EkfPredictConfig ekf_predict_config;
+extern const KalmanAccelConfig kalman_accel_ground_config;
+extern const EkfPredictConfig ekf_predict_ground_config;
 
 // pid configs
 extern const PID_config alt_ascent_config;

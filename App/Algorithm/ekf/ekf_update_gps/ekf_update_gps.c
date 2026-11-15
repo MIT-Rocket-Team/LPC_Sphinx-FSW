@@ -95,7 +95,6 @@ void gps_update_loop(Algorithm *self, PlatformRuntime *runtime) {
     state->cur_state->vy += x_diff[4];
     state->cur_state->vz += x_diff[5];
 
-
     // phi = last 3 vals of kalman output
     double phi[3] = {x_diff[6], x_diff[7], x_diff[8]}; 
 

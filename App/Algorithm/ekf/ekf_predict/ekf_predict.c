@@ -34,12 +34,12 @@ void ekf_predict_loop(Algorithm *self, PlatformRuntime *runtime) {
     static control_output no_thrust = {0};
     control_output *controller_output = params->controller_output ? params->controller_output : &no_thrust;
 
-    step_kalman_predict((kalman_config *)config->config, state, controller_output, (system_characteristics *)config->chars, omega, config->dt);
+    step_kalman_predict((kalman_config *)config->config, state, controller_output, (system_characteristics *)config->chars, omega, config->dt, config->on_pad);
 }
 
 void ekf_predict_stop(Algorithm *self, PlatformRuntime *runtime) {}
 
-void step_kalman_predict(kalman_config* config, kalman_state* state, control_output* controller_output, system_characteristics* chars, const double* omega_k, double dt) {
+void step_kalman_predict(kalman_config* config, kalman_state* state, control_output* controller_output, system_characteristics* chars, const double* omega_k, double dt, bool on_pad) {
 
     double q_k[4] = {state->cur_state->qw, state->cur_state->qx, state->cur_state->qy, state->cur_state->qz}; 
 
@@ -56,7 +56,8 @@ void step_kalman_predict(kalman_config* config, kalman_state* state, control_out
     compute_A_known(q_k, controller_output, chars->m, A_tot); 
 
     // divide by m to get inertial acceleration and subtract by g_N, gravity in inertial frame
-    A_tot[0] = A_tot[0] - GRAVITY_ACCEL; 
+    A_tot[0] = A_tot[0]; 
+    A_tot[0] -= (on_pad ? 0.0 : GRAVITY_ACCEL);
     A_tot[1] = A_tot[1]; 
     A_tot[2] = A_tot[2]; 
 
