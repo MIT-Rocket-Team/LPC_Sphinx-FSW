@@ -318,8 +318,8 @@ State ascent = {
         
         //actuator algs
         &alg_prop_steering,
-        &alg_tvc_steering,
         &alg_tvc_moment_to_beta,
+        &alg_tvc_steering,
         &alg_thrust_scaling
     },
     .algorithm_count = 23, 
@@ -357,8 +357,8 @@ State hover = {
         
         // actuator algs
         &alg_prop_steering,
-        &alg_tvc_steering,
         &alg_tvc_moment_to_beta,
+        &alg_tvc_steering,
         &alg_thrust_scaling
     }, 
     .algorithm_count=23,
@@ -395,8 +395,8 @@ State primary_descent = {
         
         //actuator algs
         &alg_prop_steering,
-        &alg_tvc_steering,
         &alg_tvc_moment_to_beta,
+        &alg_tvc_steering,
         &alg_thrust_scaling
     }, 
     .algorithm_count=23,
@@ -433,8 +433,8 @@ State terminal_descent = {
         
         //actuator algs
         &alg_prop_steering,
-        &alg_tvc_steering,
         &alg_tvc_moment_to_beta,
+        &alg_tvc_steering,
         &alg_thrust_scaling,
     }, 
     .algorithm_count=23,
@@ -471,8 +471,8 @@ State landing = {
         
         //actuator algs
         &alg_prop_steering,
-        &alg_tvc_steering,
         &alg_tvc_moment_to_beta,
+        &alg_tvc_steering,
         &alg_thrust_scaling,
     }, 
     .algorithm_count=23,
@@ -528,8 +528,8 @@ State tvc_polarity_checkout = {
         &alg_update_controllers,
         
         //actuator algs
-        &alg_tvc_steering,
         &alg_tvc_moment_to_beta,
+        &alg_tvc_steering,
         &alg_thrust_scaling,
     }, 
     .algorithm_count=23,
@@ -639,8 +639,8 @@ State TVCServoOneTest = {
         &alg_update_controllers,
         
         //actuator algs
-        &alg_tvc_servo_y,
         &alg_tvc_moment_to_beta,
+        &alg_tvc_servo_y,
         &alg_thrust_scaling,
     }, 
     .algorithm_count=23,
@@ -676,8 +676,8 @@ State TVCServoTwoTest = {
         &alg_update_controllers,
         
         //actuator algs
-        &alg_tvc_servo_z,
         &alg_tvc_moment_to_beta,
+        &alg_tvc_servo_z,
         &alg_thrust_scaling,
     }, 
     .algorithm_count=23,

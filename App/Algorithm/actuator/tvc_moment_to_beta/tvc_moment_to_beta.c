@@ -30,8 +30,8 @@ void tvc_moment_to_beta_loop(Algorithm* self, PlatformRuntime* runtime) {
     output->beta_y_rad = beta_y_rad; 
     output->beta_z_rad = beta_z_rad; 
     
-    output->tvc_y_deg = lround(interpolate(beta_y_rad, Y_angle, Y_servo) + Y_OFFSET) *RAD_TO_DEG;
-    output->tvc_z_deg = lround(interpolate(beta_z_rad, Z_angle, Z_servo) + Z_OFFSET) *RAD_TO_DEG;
+    output->tvc_y_deg = (uint16_t)lround(interpolate(beta_y_rad * RAD_TO_DEG, Y_angle, Y_servo) + Y_OFFSET);
+    output->tvc_z_deg = (uint16_t)lround(interpolate(beta_z_rad * RAD_TO_DEG, Z_angle, Z_servo) + Z_OFFSET);
 
 }
 

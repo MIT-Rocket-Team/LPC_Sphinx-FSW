@@ -3,7 +3,13 @@
 
 //pid setup
 //dt for PID control
-const double controller_dt = 1.0/50.0;
+#ifdef SIM
+#define CONTROLLER_DT 0.001
+#else
+#define CONTROLLER_DT (1.0/50.0)
+#endif
+
+const double controller_dt = CONTROLLER_DT;
 
 //alt configs
 //TODO: update values for each state
@@ -154,10 +160,10 @@ double Z_angle[SERVO_N] = {
 // TODO: tune these values, these are copied from v1
 // IMU Constants
 const system_characteristics vehicle_chars = {
-    .c = 1.12,
-    .kt = 2.28e-5,
-    .ktheta = 5.51e-7,
-    .m = 1.0   // TODO: real mass (kg). must be non-zero: compute_A_known divides by it
+    .c = 0.8,
+    .kt = 1.3617e-5,
+    .ktheta = 3.284e-7,
+    .m = 1.029655
 };
 
 // EKF noise (sensor values from v1 core.c kalman_conf)
@@ -237,66 +243,54 @@ const GpsLpfConfig gps_lpf_config = {
 
 // TODO: update ASAP
 const MagnLpfConfig magn_lpf_config = {
-    .alpha = 0
+    .alpha = 1
 };
 
 const system_characteristics prop_config = {
-    .c = 0, 
-    .kt =0, 
-    .ktheta = 0, 
-    .m = 0
+    .c = 1.12, 
+    .kt = 2.28e-5, 
+    .ktheta = 5.51e-7,
+    .m = 1.029655 //in kg
 };
 
 const system_characteristics thrust_scaling_config = {
-    .c = 0, 
-    .kt =0, 
-    .ktheta = 0, 
-    .m = 0
+    .c = 1.12, 
+    .kt = 2.28e-5, 
+    .ktheta = 5.51e-7,
+    .m = 1.029655 //in kg
 };
 
 const TvcSteeringConfig tvc_config = {
-    .y_angle = 0, 
-    .y_servo = 0, 
-    .z_angle=0, 
-    .z_servo=0,
-    .y_zero = FALSE,
+    .y_zero = FALSE, 
     .z_zero = FALSE
 };
 
 const TvcSteeringConfig tvc_config_y = {
-    .y_angle = 0, 
-    .y_servo = 0, 
-    .z_angle=0, 
-    .z_servo=0,
     .y_zero = FALSE,
     .z_zero = TRUE
 };
 
 const TvcSteeringConfig tvc_config_z = {
-    .y_angle = 0, 
-    .y_servo = 0, 
-    .z_angle=0, 
-    .z_servo=0,
     .y_zero = TRUE,
     .z_zero = FALSE
 };
 
 const system_characteristics prop_one_test_config = {
     .c = 0, 
-    .kt =0, 
-    .ktheta = 0, 
-    .m = 0
+    .kt = 2.28e-5, 
+    .ktheta = 5.51e-7,
+    .m = 1.029655 //in kg
 };
 
 const system_characteristics prop_two_test_config = {
     .c = 1, 
-    .kt =0, 
-    .ktheta = 0, 
-    .m = 0
+    .kt = 2.28e-5, 
+    .ktheta = 5.51e-7,
+    .m = 1.029655 //in kg
 };
 
 //STATE TRANSITION CONSTS
-const double ascent_max_time = 10000; //TODO: update these numbers
+const double ascent_max_time = 5000; //TODO: update these numbers
 const double hover_max_time = 10000;
 
 const double terminal_descent_start_alt = 10; //TODO: update these numbers
