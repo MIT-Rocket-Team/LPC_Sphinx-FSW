@@ -10,6 +10,7 @@
 // ---------------------------------------------------------------------------
 
 #include <stdint.h>
+#include "sphinx_data.h"
 
 // Default UDP port the flight software binds. Override with SIM_LINK_PORT env.
 #define SIM_LINK_FC_PORT      5800
@@ -51,6 +52,12 @@ typedef struct {
     uint32_t state_id;          // FlightStates value the fc is in
 
     // TODO: actuator commands (likely TVC gimbal angles) once the vehicle's actuators are defined
+    uint16_t pwm_top;  // top speed
+    uint16_t pwm_bot;  // bottom speed
+    double b_y;    // y servo
+    double b_z;    // z servo
+
+    sensor_data_telemetry telemetry; 
 } __attribute__((packed)) FcToSimPacket;
 
 // Both programs must agree byte-for-byte. If these fire, a compiler is padding
@@ -58,6 +65,6 @@ typedef struct {
 
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(SimToFcPacket) == 116, "SimToFcPacket layout changed");
-_Static_assert(sizeof(FcToSimPacket) == 4, "FcToSimPacket layout changed");
+_Static_assert(sizeof(FcToSimPacket) == 268, "FcToSimPacket layout changed");
 #endif
 #endif

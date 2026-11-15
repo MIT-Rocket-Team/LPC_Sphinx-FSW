@@ -8,6 +8,7 @@
 #include <math.h>
 
 
+
 void tvc_moment_to_beta_init(Algorithm *alg, control_output* output);
 
 void tvc_moment_to_beta_start(Algorithm *self, PlatformRuntime *runtime);

@@ -129,6 +129,11 @@ typedef struct {
     int16_t mag_lis[3];     // mag_lis = magnetometer (normalized: -1, 1) * 2^10
     int8_t gyro_bno[3];	    // gyro_bno = gyro (degrees)
 
+    // vehicle state
+    double px, py, pz; // position
+    double vx, vy, vz; // velocity
+    double qw, qx, qy, qz; // quaternion
+
     double lat_cd;		    // lat_cd = latitude (non-RTK)
     double lon_cd;		    // lon_cd = longitude (non-RTK)
     double lat_rtk;		    // lat_rtk = latitude (RTK)

@@ -12,7 +12,7 @@ int main() {
         printf("Running sim on windows\r\n"); 
     #endif
     #ifdef UNIX
-        printf("Runnign sim on unix\r\n");
+        printf("Running sim on unix\r\n");
     #endif 
     
     PlatformRuntime host_runtime = {0}; 
@@ -29,20 +29,39 @@ int main() {
 
         .get_time_ms = host_time_ms,
 
-        .baro_init = altimeter_init,
+        .radio_init = NULL, 
+        .radio_transmit = radio_transmit, 
+        .radio_receive = NULL,
+
+        .health_check_power_supply_voltage = NULL, 
+        .health_check_servo_voltage = NULL, 
+        .health_check_logic_voltage = NULL, 
+        .health_check_overview = NULL,
+        .health_check_temp = NULL, 
+
+        .imu_init = imu_init,
+        .imu_read = imu_read,
+
+        .baro_init = altimeter_init, 
         .baro_read = altimeter_read, 
         
         .tof_init = altimeter_tof_init,
         .tof_read = altimeter_tof_read,
 
-        .imu_init = imu_init,
-        .imu_read = imu_read,
-
         .magn_init = magn_init,
         .magn_read = magn_read,
 
         .gps_init = gps_init,
-        .gps_read = gps_read
+        .gps_read = gps_read,
+
+        .sd_init = NULL, 
+        .sd_write = NULL,
+
+        .tvc_y_write = tvc_y_write,
+        .tvc_z_write = tvc_z_write,
+
+        .pwm_top_write = pwm_top_write,
+        .pwm_bottom_write = pwm_bottom_write
     };
 
     // calls all the init() methods in io

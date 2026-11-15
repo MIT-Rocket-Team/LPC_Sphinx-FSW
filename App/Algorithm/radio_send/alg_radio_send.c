@@ -12,6 +12,20 @@ void packetize_sensor_data(SphinxData *data, sensor_data_telemetry *packet){
         packet->gyro_lsm[axis] = data->imu_readings->gyro_mdps[axis] / 70;
         packet->accel_lsm[axis] = data->imu_readings->accel_mg[axis] / 0.122;
     }
+    if (data->state_est != NULL) {
+        VehicleState *s = data->state_est; // EKF estimate
+        packet->px = s->px;
+        packet->py = s->py;
+        packet->pz = s->pz;
+        packet->vx = s->vx;
+        packet->vy = s->vy;
+        packet->vz = s->vz;
+        packet->qw = s->qw;
+        packet->qx = s->qx;
+        packet->qy = s->qy;
+        packet->qz = s->qz;
+    }
+
     packet->lat_cd = data->gps_readings->north_m; // lat_cd = latitude (non-RTK)
     packet->lon_cd = data->gps_readings->east_m;  // lon_cd = longitude (non-RTK)
 
