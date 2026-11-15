@@ -101,6 +101,9 @@ int main() {
             fprintf(stderr, "EST,%.4f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n", sim_link_state()->sim_time_s,
                     e->px, e->py, e->pz, e->vx, e->vy, e->vz, e->qw, e->qx, e->qy, e->qz);
 
+            fprintf(stderr, "SENDING,%.4f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n", sim_link_state()->sim_time_s,
+                    sim_link_command()->telemetry.px, sim_link_command()->telemetry.py, sim_link_command()->telemetry.pz, sim_link_command()->telemetry.vx, sim_link_command()->telemetry.vy, sim_link_command()->telemetry.vz, sim_link_command()->telemetry.qw, sim_link_command()->telemetry.qx, sim_link_command()->telemetry.qy, sim_link_command()->telemetry.qz);
+
             State* cur = host_state_machine_get_state(&host_sm); 
             if (cur != NULL) printf("Current State: %d\r\n", cur->state_id); 
             FcToSimPacket* cmd = sim_link_command(); 

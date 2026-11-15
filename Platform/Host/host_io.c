@@ -105,6 +105,6 @@ int8_t pwm_bottom_write(uint16_t pwm_us) {
 }
 
 int8_t radio_transmit(sensor_data_telemetry* packaged_data) {
-    memcpy(packaged_data, &sim_link_command()->telemetry, sizeof(*packaged_data));
+    memcpy(&sim_link_command()->telemetry, packaged_data, sizeof(*packaged_data));
     return 0; 
 }

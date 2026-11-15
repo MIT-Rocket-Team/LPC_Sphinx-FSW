@@ -172,11 +172,25 @@ Kinematics_Params kinematics_params = {
 State idle_state = {
     // ONLY READ RADIO ON IDLE STATE
     .algorithms = {
+        
         &alg_radio_receive, 
+
+        
+        &alg_read_baro,
+        &alg_read_tof,
+        &alg_read_gps,
+        &alg_read_imu,
+        &alg_read_magn,
+
+        &alg_ekf_predict,
+        &alg_ekf_update_accel,
+        &alg_ekf_update_magn,
+        &alg_ekf_update_gps,
+        &alg_ekf_update_tof,
 
         &alg_radio_send
     },
-    .algorithm_count = 2, 
+    .algorithm_count = 12, 
     .alg_enabled = 0xFFFFFFFF, 
     .state_id = STATE_IDLE
 };
@@ -702,8 +716,9 @@ State nav_test = {
         &alg_read_imu,
         &alg_read_magn,
 
-    }, 
-    .algorithm_count=11,
+        &alg_radio_send,
+    },
+    .algorithm_count=12,
     .alg_enabled = 0xFFFFFFFF, 
     .state_id = STATE_NAV_TEST
 };
