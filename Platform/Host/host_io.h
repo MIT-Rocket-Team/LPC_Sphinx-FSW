@@ -29,5 +29,6 @@ int8_t pwm_top_write(uint16_t pwm_us);
 int8_t pwm_bottom_write(uint16_t pwm_us);
 
 int8_t radio_transmit(sensor_data_telemetry* packaged_data); 
+RadioRxStatus radio_receive(sphinx_uplink *uplink_buf);
 
 #endif

@@ -43,6 +43,8 @@ typedef struct {
     double   altitude_tof_m;    // time-of-flight altitude          
 
     uint32_t sim_flags;         // SIM_FLAG_* bits
+
+    sphinx_uplink uplink; 
 } __attribute__((packed)) SimToFcPacket;
 
 // ---------------------------------------------------------------------------
@@ -64,7 +66,7 @@ typedef struct {
 // differently than expected and the structs need explicit padding members.
 
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(SimToFcPacket) == 116, "SimToFcPacket layout changed");
+_Static_assert(sizeof(SimToFcPacket) == 118, "SimToFcPacket layout changed");
 _Static_assert(sizeof(FcToSimPacket) == 268, "FcToSimPacket layout changed");
 #endif
 #endif
