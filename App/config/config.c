@@ -2,14 +2,9 @@
 #include "sphinx_data.h"
 
 //pid setup
-//dt for PID control
-#ifdef SIM
-#define CONTROLLER_DT 0.001
-#else
-#define CONTROLLER_DT (1.0/50.0)
-#endif
-
-const double controller_dt = CONTROLLER_DT;
+//dt for PID control and EKF predict: both run on THREAD_50HZ on every platform
+//(the host build emulates the STM thread rates on sim time)
+const double controller_dt = 1.0 / 50.0;
 
 //alt configs
 //TODO: update values for each state
@@ -171,12 +166,12 @@ const kalman_config kalman_conf = {
     // TODO: tune. must be non-zero or P never grows
     // order: px py pz vx vy vz phi_x phi_y phi_z
     .process_noise_cov = {
-        1e-10,0,0,0,0,0,0,0,0,
-        0,1e-10,0,0,0,0,0,0,0,
-        0,0,1e-10,0,0,0,0,0,0,
-        0,0,0,1e-10,0,0,0,0,0,
-        0,0,0,0,1e-10,0,0,0,0,
-        0,0,0,0,0,1e-10,0,0,0,
+        1e-6,0,0,0,0,0,0,0,0,
+        0,1e-6,0,0,0,0,0,0,0,
+        0,0,1e-6,0,0,0,0,0,0,
+        0,0,0,1e-6,0,0,0,0,0,
+        0,0,0,0,1e-6,0,0,0,0,
+        0,0,0,0,0,1e-6,0,0,0,
         0,0,0,0,0,0,1e-5,0,0,
         0,0,0,0,0,0,0,1e-5,0,
         0,0,0,0,0,0,0,0,1e-5

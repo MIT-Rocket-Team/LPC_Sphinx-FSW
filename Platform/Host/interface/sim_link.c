@@ -146,8 +146,8 @@ bool sim_link_recv_state(void) {
 
     last_state = pkt;
 
-    // Start each tick's reply from zero so stale fields never go out.
-    memset(&out_command, 0, sizeof(out_command));
+    // out_command is NOT cleared per tick: actuators are only written when their
+    // thread runs, and like real servos/ESCs they hold the last command in between.
 
     if (pkt.sim_flags & SIM_FLAG_SHUTDOWN) {
         printf("sim_link: simulator requested shutdown at t=%.3fs\r\n",

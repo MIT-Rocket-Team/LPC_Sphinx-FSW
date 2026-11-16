@@ -706,6 +706,11 @@ State TVCServoTwoTest = {
 
 State nav_test = {
     .algorithms = {
+
+        
+        &alg_radio_receive, 
+        &alg_radio_send,
+
         //ekf algs
         &alg_ekf_predict,
         &alg_ekf_update_accel,
@@ -720,10 +725,8 @@ State nav_test = {
         &alg_read_gps,
         &alg_read_imu,
         &alg_read_magn,
-
-        &alg_radio_send,
     },
-    .algorithm_count=12,
+    .algorithm_count=13,
     .alg_enabled = 0xFFFFFFFF, 
     .state_id = STATE_NAV_TEST
 };

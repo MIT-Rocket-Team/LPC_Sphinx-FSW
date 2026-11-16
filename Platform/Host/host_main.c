@@ -73,7 +73,7 @@ int main() {
     host_runtime.io = &io;
     host_runtime.request_transition = (StateTransitionRequestFn)host_state_machine_request_transition; 
     host_runtime.get_state = (CurrentStateGetFn)host_state_machine_get_state; 
-    host_runtime.enable_threads = false; // this is kinda stupid rn 
+    host_runtime.enable_threads = true; // host_state_machine runs each thread group at its STM rate
 
     state_setup(&host_runtime); 
 
@@ -98,11 +98,11 @@ int main() {
             loop_host_state_machine(&host_sm); 
 
             VehicleState* e = sphinx_data.state_est;
-            fprintf(stderr, "EST,%.4f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n", sim_link_state()->sim_time_s,
-                    e->px, e->py, e->pz, e->vx, e->vy, e->vz, e->qw, e->qx, e->qy, e->qz);
+            // fprintf(stderr, "EST,%.4f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n", sim_link_state()->sim_time_s,
+            //         e->px, e->py, e->pz, e->vx, e->vy, e->vz, e->qw, e->qx, e->qy, e->qz);
 
-            fprintf(stderr, "SENDING,%.4f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n", sim_link_state()->sim_time_s,
-                    sim_link_command()->telemetry.px, sim_link_command()->telemetry.py, sim_link_command()->telemetry.pz, sim_link_command()->telemetry.vx, sim_link_command()->telemetry.vy, sim_link_command()->telemetry.vz, sim_link_command()->telemetry.qw, sim_link_command()->telemetry.qx, sim_link_command()->telemetry.qy, sim_link_command()->telemetry.qz);
+            // fprintf(stderr, "SENDING,%.4f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n", sim_link_state()->sim_time_s,
+            //         sim_link_command()->telemetry.px, sim_link_command()->telemetry.py, sim_link_command()->telemetry.pz, sim_link_command()->telemetry.vx, sim_link_command()->telemetry.vy, sim_link_command()->telemetry.vz, sim_link_command()->telemetry.qw, sim_link_command()->telemetry.qx, sim_link_command()->telemetry.qy, sim_link_command()->telemetry.qz);
 
             State* cur = host_state_machine_get_state(&host_sm); 
             if (cur != NULL) printf("Current State: %d\r\n", cur->state_id); 

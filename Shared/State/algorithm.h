@@ -6,14 +6,22 @@
 // Worker thread an algorithm runs on. Values index the STM worker threads
 // (see Platform/STM/stm_main.c), so keep them contiguous from 0.
 typedef enum {
-    THREAD_20HZ  = 0, // 50 ms period
-    THREAD_30HZ  = 1, // 33 ms period
-    THREAD_50HZ  = 2, // 20 ms period
-    THREAD_100HZ = 3, // 10 ms period
-    THREAD_RADIO_SEND = 4, // 100ms period
-    THREAD_RADIO_RECV = 5, // 100ms period
+    THREAD_10HZ  = 0, // 100 ms period
+    THREAD_20HZ  = 1, // 50 ms period
+    THREAD_30HZ  = 2, // 33 ms period
+    THREAD_50HZ  = 3, // 20 ms period
+    THREAD_100HZ = 4, // 10 ms period
+    THREAD_RADIO_SEND = 5, // RADIO_SEND_THREAD_PERIOD
+    THREAD_RADIO_RECV = 6, // 100 ms period
     THREAD_COUNT
 } ThreadIdx;
+
+// radio send period (ms); the sim sends as fast as possible for debugging
+#ifdef SIM
+#define RADIO_SEND_THREAD_PERIOD 10
+#else
+#define RADIO_SEND_THREAD_PERIOD 500
+#endif
 
 typedef struct Algorithm Algorithm;
 typedef struct PlatformRuntime PlatformRuntime; 

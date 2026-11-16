@@ -72,7 +72,8 @@ static StmStateMachine stm_sm;
 
 // worker thread configs (thread_idx must match Algorithm.thread_idx)
 static StmThreadConfig thread_radio_recv  = { .ctx = &stm_sm, .thread_idx = THREAD_RADIO_RECV,  .period_ms = 100 };
-static StmThreadConfig thread_radio_send  = { .ctx = &stm_sm, .thread_idx = THREAD_RADIO_SEND,  .period_ms = 500 };
+static StmThreadConfig thread_radio_send  = { .ctx = &stm_sm, .thread_idx = THREAD_RADIO_SEND,  .period_ms = RADIO_SEND_THREAD_PERIOD };
+static StmThreadConfig thread_10hz  = { .ctx = &stm_sm, .thread_idx = THREAD_10HZ,  .period_ms = 100 };
 static StmThreadConfig thread_20hz  = { .ctx = &stm_sm, .thread_idx = THREAD_20HZ,  .period_ms = 50 };
 static StmThreadConfig thread_30hz  = { .ctx = &stm_sm, .thread_idx = THREAD_30HZ,  .period_ms = 33 };
 static StmThreadConfig thread_50hz  = { .ctx = &stm_sm, .thread_idx = THREAD_50HZ,  .period_ms = 20 };
@@ -106,6 +107,7 @@ STM_THREAD(sm_master,  MASTER_STACK_BYTES, osPriorityAboveNormal1);
 STM_THREAD(sm_radio_send,  WORKER_STACK_BYTES, osPriorityAboveNormal1);
 STM_THREAD(sm_radio_recv,  WORKER_STACK_BYTES, osPriorityAboveNormal1);
 
+STM_THREAD(sm_w10hz,   WORKER_STACK_BYTES, osPriorityAboveNormal1);
 STM_THREAD(sm_w20hz,   WORKER_STACK_BYTES, osPriorityAboveNormal1);
 STM_THREAD(sm_w30hz,   WORKER_STACK_BYTES, osPriorityAboveNormal2);
 STM_THREAD(sm_w50hz,   WORKER_STACK_BYTES, osPriorityAboveNormal3);
@@ -139,6 +141,7 @@ static void stm_init_thread(void *argument) {
     osThreadNew(stm_state_machine_thread, &thread_radio_recv,  &sm_radio_recv_attr);
 
 
+    osThreadNew(stm_state_machine_thread, &thread_10hz,  &sm_w10hz_attr);
     osThreadNew(stm_state_machine_thread, &thread_20hz,  &sm_w20hz_attr);
     osThreadNew(stm_state_machine_thread, &thread_30hz,  &sm_w30hz_attr);
     osThreadNew(stm_state_machine_thread, &thread_50hz,  &sm_w50hz_attr);

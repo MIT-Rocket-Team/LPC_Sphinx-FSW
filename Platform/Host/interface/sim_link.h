@@ -41,7 +41,7 @@ bool sim_link_send_command(void);
 const SimToFcPacket* sim_link_state(void);
 
 // Outgoing command frame for this tick -- algorithms and IO write into it and
-// sim_link_send_command() ships it. Zeroed at the start of every tick.
+// sim_link_send_command() ships it. Holds its last values between writes.
 FcToSimPacket* sim_link_command(void);
 
 // True once at least one state packet has arrived.

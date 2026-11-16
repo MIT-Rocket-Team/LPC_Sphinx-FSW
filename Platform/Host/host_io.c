@@ -8,7 +8,12 @@
 #include "prop_steering.h"
 
 uint32_t host_time_ms() {
+#ifdef DISABLE_LINK
     return (uint32_t)((clock() * 1000) / CLOCKS_PER_SEC);
+#else
+    // the sim drives the clock: thread scheduling and state timers run on sim time
+    return (uint32_t)(sim_link_state()->sim_time_s * 1000.0 + 0.5);
+#endif
 }
 
 int8_t altimeter_init() {

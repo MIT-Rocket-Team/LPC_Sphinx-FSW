@@ -2,6 +2,7 @@
 #include "states_transitions.h"
 #include <stdio.h>
 #include <time.h>
+#include <string.h>
 
 
 void loop_host_state_machine(HostStateMachine* context) {
@@ -15,9 +16,23 @@ void loop_host_state_machine(HostStateMachine* context) {
         context->next_state = NULL; 
     }
     
-    // do the loop step for the current states (thread 0 since we don't have threads enabled here)
-    // runs all the algs basically
-    if (context->cur_state != NULL) state_loop(context->runtime, THREAD_20HZ, context->cur_state); 
+    // emulate the STM worker threads (stm_main.c) on sim time: the sim still exchanges
+    // a packet every tick, but each thread group only runs once its period has elapsed
+    static const struct { ThreadIdx idx; uint32_t period_ms; } threads[] = {
+        { THREAD_100HZ, 10 }, { THREAD_50HZ, 20 }, { THREAD_30HZ, 33 },   // STM priority order;
+        { THREAD_20HZ, 50 }, { THREAD_10HZ, 100 }, { THREAD_RADIO_RECV, 100 }, { THREAD_RADIO_SEND, RADIO_SEND_THREAD_PERIOD }, // periods match stm_main.c
+    };
+    static uint32_t next_run_ms[THREAD_COUNT];
+    static uint32_t last_now_ms;
+    uint32_t now = context->runtime->io->get_time_ms();
+    if (now < last_now_ms) memset(next_run_ms, 0, sizeof(next_run_ms));   // sim restarted
+    last_now_ms = now;
+
+    for (size_t i = 0; context->cur_state != NULL && i < sizeof(threads) / sizeof(threads[0]); i++) {
+        if (now < next_run_ms[threads[i].idx]) continue;
+        next_run_ms[threads[i].idx] = now + threads[i].period_ms;
+        state_loop(context->runtime, threads[i].idx, context->cur_state);
+    }
 
 
     // after state loop, check for transitions
