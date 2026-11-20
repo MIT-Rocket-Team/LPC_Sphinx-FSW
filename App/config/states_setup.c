@@ -20,8 +20,8 @@ void state_setup(PlatformRuntime *runtime) {
     generic_pid_update_init(&alg_pid_alt_ascent, &alt_ascent_config, &state_pid_alt, &alt_params);
     generic_pid_update_init(&alg_pid_alt_hover, &alt_hover_config, &state_pid_alt, &alt_params);
     generic_pid_update_init(&alg_pid_alt_primary_descent, &alt_primary_descent_config, &state_pid_alt, &alt_params);
-    generic_pid_update_init(&alg_pid_alt_primary_descent, &alt_terminal_descent_config, &state_pid_alt, &alt_params);
-    generic_pid_update_init(&alg_pid_alt_primary_descent, &alt_landing_config, &state_pid_alt, &alt_params);
+    generic_pid_update_init(&alg_pid_alt_terminal_descent, &alt_terminal_descent_config, &state_pid_alt, &alt_params);
+    generic_pid_update_init(&alg_pid_alt_landing, &alt_landing_config, &state_pid_alt, &alt_params);
 
     generic_pid_update_init(&alg_pid_y_pos,  &y_pos_config,  &state_pid_y_pos, &y_pos_params);
     generic_pid_update_init(&alg_pid_z_pos,  &z_pos_config,  &state_pid_z_pos, &z_pos_params);

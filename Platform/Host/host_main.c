@@ -77,7 +77,7 @@ int main() {
 
     state_setup(&host_runtime); 
 
-    host_state_machine_request_transition(&host_sm, &idle_state); 
+    host_state_machine_request_transition(&host_sm, &primary_descent); 
 
 
     #ifdef DISABLE_LINK

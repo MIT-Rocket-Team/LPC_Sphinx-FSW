@@ -166,24 +166,24 @@ const kalman_config kalman_conf = {
     // TODO: tune. must be non-zero or P never grows
     // order: px py pz vx vy vz phi_x phi_y phi_z
     .process_noise_cov = {
-        1e-6,0,0,0,0,0,0,0,0,
-        0,1e-6,0,0,0,0,0,0,0,
-        0,0,1e-6,0,0,0,0,0,0,
-        0,0,0,1e-6,0,0,0,0,0,
+        1e-8,0,0,0,0,0,0,0,0,
+        0,1e-8,0,0,0,0,0,0,0,
+        0,0,1e-8,0,0,0,0,0,0,
+        0,0,0,1e-5,0,0,0,0,0,
         0,0,0,0,1e-6,0,0,0,0,
         0,0,0,0,0,1e-6,0,0,0,
-        0,0,0,0,0,0,1e-5,0,0,
-        0,0,0,0,0,0,0,1e-5,0,
-        0,0,0,0,0,0,0,0,1e-5
+        0,0,0,0,0,0,1e-7,0,0,
+        0,0,0,0,0,0,0,1e-7,0,
+        0,0,0,0,0,0,0,0,1e-7
     },
     // TODO: recharacterize these values, they are from v1 core.c kalman_conf
-    .accel_cov = { 2e-4, 0, 0,   0, 7e-5, 0,   0, 0, 3.6e-4 },
+    .accel_cov = { 1, 0, 0,   0, 1, 0,   0, 0, 1 },   // large: commanded-thrust prediction makes this update tilt the estimate in flight
     .magn_cov  = { 7e-5, 0, 0,   0, 1.5e-5, 0, 0, 0, 1.5e-5 },
     .gps_cov   = { 1.35e-2, 0,   0, 1.35e-2 },
     .altim_cov = { 1.35e-2 },
 };
 
-const double kalman_initial_cov_diag[9] = { 1, 1, 1, 0.1, 0.1, 0.1, 0.01, 0.01, 0.01 };
+const double kalman_initial_cov_diag[9] = { 10, 10, 10, 1e-3, 1e-3, 1e-3, 1e-5, 1e-5, 1e-5 };
 
 // GPS EKF config
 const KalmanGpsConfig kalman_gps_config = {
@@ -224,19 +224,19 @@ const KalmanAltimConfig kalman_altim_config = {
 };
 
 const AltLpfConfig baro_lpf_config = {
-    .alpha = 0.17, 
+    .alpha = 1.0,
     .alt_type = BAROMETER  
 };
 
 const AltLpfConfig tof_lpf_config = {
-    .alpha = 0.49, //TODO tune (this number from claude, redo them later)
+    .alpha = 1.0, //TODO tune (this number from claude, redo them later)
     .alt_type = TOF
 };
 
 
 const ImuLpfConfig imu_lpf_config = {
-    .accel_alpha = 0.61,
-    .gyro_alpha = 0.13
+    .accel_alpha = 1.0,
+    .gyro_alpha = 1.0
 };
 
 const GpsLpfConfig gps_lpf_config = {
@@ -249,7 +249,7 @@ const GpsLpfConfig gps_lpf_config = {
 
 // TODO: update ASAP
 const MagnLpfConfig magn_lpf_config = {
-    .alpha = 1
+    .alpha = 1,//1
 };
 
 const system_characteristics prop_config = {
