@@ -62,6 +62,14 @@ Algorithm alg_board_health_check;
 Algorithm alg_radio_send;
 Algorithm alg_radio_receive;
 
+// flight status detectors
+Algorithm alg_target_detect;
+Algorithm alg_landing_detect;
+TargetDetectParams target_detect_params;
+LandingDetectParams landing_detect_params;
+uint32_t target_detect_since_ms;   // context: (time condition became true + 1), 0 = not true
+uint32_t landing_detect_since_ms;
+
 // ACTUATORs
 Algorithm alg_prop_steering;
 Algorithm alg_tvc_steering;
@@ -314,10 +322,11 @@ State emergency_landing_state = {
         &alg_ekf_update_magn,
         &alg_ekf_update_gps,
         &alg_ekf_update_tof,
-        &alg_ekf_update_baro
+        &alg_ekf_update_baro,
 
+        &alg_landing_detect,
     },
-    .algorithm_count = 13, 
+    .algorithm_count = 14, 
     .alg_enabled = 0xFFFFFFFF, 
     .state_id = STATE_EMERGENCY_LANDING
 };
@@ -397,9 +406,10 @@ State hover = {
         &alg_prop_steering,
         &alg_tvc_moment_to_beta,
         &alg_tvc_steering,
-        &alg_thrust_scaling
+        &alg_thrust_scaling,
+        &alg_target_detect,
     }, 
-    .algorithm_count=25,
+    .algorithm_count=26,
     .alg_enabled = 0xFFFFFFFF, 
     .state_id = STATE_HOVER
 };
@@ -518,8 +528,9 @@ State landing = {
         &alg_tvc_moment_to_beta,
         &alg_tvc_steering,
         &alg_thrust_scaling,
+        &alg_landing_detect,
     }, 
-    .algorithm_count=25,
+    .algorithm_count=26,
     .alg_enabled = 0xFFFFFFFF, 
     .state_id = STATE_LANDING
 };

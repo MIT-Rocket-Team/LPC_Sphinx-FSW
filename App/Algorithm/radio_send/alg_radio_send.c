@@ -7,6 +7,8 @@
 void packetize_sensor_data(SphinxData *data, sensor_data_telemetry *packet){
     packet->altitude_bmp = data->baro_readings->altitude_meters * 10; // altitude_bmp = altitude (m) * 10
     packet->altitude_tof = data->tof_readings->altitude_meters * 1000; // altitude_tof = altitude (mm)
+    packet->target_achieved_flag = data->target_achieved_flag;
+    packet->landing_successful_flag = data->landing_successful_flag;
 
     for (int axis = 0; axis < 3; axis++) {
         packet->gyro_lsm[axis] = data->imu_readings->gyro_mdps[axis] / 70;

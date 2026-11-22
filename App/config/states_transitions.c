@@ -60,7 +60,7 @@ State* state_check_for_transitions(PlatformRuntime *runtime, State *curState) {
             }
             break;
         case STATE_HOVER:
-            if (getTimeElapsed(runtime) > hover_max_time){ //TODO: and target achieved flag?
+            if (getTimeElapsed(runtime) > hover_max_time && sphinx_data.target_achieved_flag){
                 next = &primary_descent;
             }
             if(r_yz_err() > r_yz_err_thresh){
@@ -90,12 +90,18 @@ State* state_check_for_transitions(PlatformRuntime *runtime, State *curState) {
             if(r_yz_err() > r_yz_err_thresh){
                 next = &abort_state;
             }
+            if(sphinx_data.landing_successful_flag){
+                next = &system_safe;
+            }
             break;
 
         case STATE_EMERGENCY_LANDING:
-            // if (landing_successful()) {
-            //     next = &system_safe;
-            // }
+            if(r_yz_err() > r_yz_err_thresh){
+                next = &abort_state;
+            }
+            if(sphinx_data.landing_successful_flag){
+                next=&system_safe;
+            }
             break;
         }
         

@@ -159,6 +159,12 @@ extern Algorithm alg_ekf_update_baro;
 extern Algorithm alg_ekf_update_tof;
 extern Algorithm alg_ekf_predict;
 extern Algorithm alg_ekf_predict_ground;
+extern Algorithm alg_target_detect;
+extern Algorithm alg_landing_detect;
+extern TargetDetectParams target_detect_params;
+extern LandingDetectParams landing_detect_params;
+extern uint32_t target_detect_since_ms;
+extern uint32_t landing_detect_since_ms;
 extern Algorithm alg_ekf_update_accel_ground;
 
 extern Algorithm alg_prop_steering;

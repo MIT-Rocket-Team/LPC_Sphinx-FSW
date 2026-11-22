@@ -13,6 +13,8 @@
 #include "read_gps.h"
 #include "read_magn.h"
 #include "tvc_steering.h"
+#include "landing_detect.h"
+#include "target_detect.h"
 
 extern const PID_config altitude_controller_configs;
 
@@ -74,4 +76,8 @@ extern const double landing_start_alt;
 
 extern const double r_yz_err_thresh;
 extern const double x_axis_eigang_err_thresh;
+
+// flight status detectors (App/Algorithm/flight_status)
+extern const TargetDetectConfig target_detect_config;
+extern const LandingDetectConfig landing_detect_config;
 #endif

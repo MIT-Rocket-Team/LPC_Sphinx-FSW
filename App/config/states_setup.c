@@ -99,5 +99,19 @@ void state_setup(PlatformRuntime *runtime) {
     tvc_steering_init(&alg_tvc_servo_z, &tvc_config_z, sphinx_data.controller_output);
 
     
+    // FLIGHT STATUS (set the flags read by states_transitions.c)
+    target_detect_params = (TargetDetectParams){
+        .state_est = sphinx_data.state_est,
+        .state_ref = sphinx_data.state_ref,
+        .flag = &sphinx_data.target_achieved_flag
+    };
+    landing_detect_params = (LandingDetectParams){
+        .state_est = sphinx_data.state_est,
+        .imu = sphinx_data.imu_readings,
+        .flag = &sphinx_data.landing_successful_flag
+    };
+    target_detect_init(&alg_target_detect, &target_detect_config, &target_detect_params, &target_detect_since_ms);
+    landing_detect_init(&alg_landing_detect, &landing_detect_config, &landing_detect_params, &landing_detect_since_ms);
+
     // more setup if we'd like (ie. global state)
 }

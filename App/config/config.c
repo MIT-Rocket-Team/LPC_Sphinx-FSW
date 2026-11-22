@@ -304,3 +304,18 @@ const double landing_start_alt = 1;
 
 const double r_yz_err_thresh = 1; //TODO: update these numbers (ask ethan lai?)
 const double x_axis_eigang_err_thresh = 15; // (in degrees)
+
+// FLIGHT STATUS DETECTORS (set target_achieved_flag and landing_successful_flag)
+// TODO: tune these in sim
+const TargetDetectConfig target_detect_config = {
+    .pos_tol_m = 0.3,      // in meters
+    .vel_tol_mps = 0.2,    // in m/s
+    .hold_ms = 2000        // in ms
+};
+
+const LandingDetectConfig landing_detect_config = {
+    .max_alt_m = 0.15,     // in meters
+    .max_speed_mps = 0.2,  // in m/s
+    .accel_tol_g = 0.1,    // in g
+    .hold_ms = 1000        // in ms
+};

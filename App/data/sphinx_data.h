@@ -112,6 +112,9 @@ typedef struct {
     AltimeterReadings *baro_readings;  // pressure altimeter
     AltimeterReadings *tof_readings;   // time-of-flight altimeter
 
+    bool target_achieved_flag;        //TODO: set this (by checking if we've gotten within a certain distance of target for a certain time?)
+    bool landing_successful_flag;     //TODO: set this 
+
 } SphinxData; 
 
 
@@ -161,6 +164,8 @@ typedef struct {
     // uint8_t count;
     uint16_t state;
 
+    uint8_t target_achieved_flag;
+    uint8_t landing_successful_flag;
 } __attribute__((packed)) sensor_data_telemetry;
 
 
